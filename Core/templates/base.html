@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Excel Tech - Top Tech Shop{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="font-sans">
+    <!-- Header -->
+    <header class="bg-black text-white py-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center px-4">
+            <!-- Logo -->
+            <div class="text-2xl font-bold">
+                <a href="#">Excel Tech</a>
+            </div>
+            <!-- Search Bar (Hidden on Mobile, Toggleable) -->
+            <div class="hidden md:flex flex-1 mx-4">
+                <input type="text" placeholder="Search..." class="w-full p-2 rounded-l-md text-black">
+                <button class="bg-orange-500 p-2 rounded-r-md">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <!-- Navigation (Desktop) -->
+            <nav class="hidden md:flex space-x-4">
+                <a href="#" class="hover:text-orange-500">Offers</a>
+                <a href="#" class="hover:text-orange-500">New Arrivals</a>
+                <a href="#" class="hover:text-orange-500">Track Order</a>
+                <a href="#" class="hover:text-orange-500">Cart</a>
+            </nav>
+            <!-- Mobile Menu Toggle -->
+            <div class="md:hidden flex items-center space-x-3">
+                <!-- Search Toggle for Mobile -->
+                <button @click="showSearch = !showSearch" x-data="{ showSearch: false }" class="focus:outline-none">
+                    <i class="fas fa-search text-xl"></i>
+                </button>
+                <!-- Hamburger Menu -->
+                <button @click="open = !open" x-data="{ open: false }" class="focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div x-show="showSearch" x-data="{ showSearch: false }" class="md:hidden bg-black p-4">
+            <div class="flex">
+                <input type="text" placeholder="Search..." class="w-full p-2 rounded-l-md text-black">
+                <button class="bg-orange-500 p-2 rounded-r-md">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu with Backdrop -->
+        <div x-data="{ open: false }">
+            <!-- Backdrop -->
+            <div x-show="open" @click="open = false" class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"></div>
+            <!-- Mobile Menu -->
+            <div x-show="open" 
+                 x-transition:enter="transform transition ease-in-out duration-300"
+                 x-transition:enter-start="translate-x-full"
+                 x-transition:enter-end="translate-x-0"
+                 x-transition:leave="transform transition ease-in-out duration-300"
+                 x-transition:leave-start="translate-x-0"
+                 x-transition:leave-end="translate-x-full"
+                 class="fixed top-0 right-0 w-64 h-full bg-black text-white p-4 z-50 md:hidden">
+                <div class="flex justify-end">
+                    <button @click="open = false" class="text-2xl focus:outline-none">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <nav class="flex flex-col space-y-4 mt-4">
+                    <a href="#" class="hover:text-orange-500 text-lg">Offers</a>
+                    <a href="#" class="hover:text-orange-500 text-lg">New Arrivals</a>
+                    <a href="#" class="hover:text-orange-500 text-lg">Track Order</a>
+                    <a href="#" class="hover:text-orange-500 text-lg">Cart</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    {% block content %}
+    <!-- Content will be inserted here -->
+    {% endblock %}
+
+    <!-- Footer can be added here if needed -->
+     <!-- Footer -->
+     <footer class="bg-black text-white py-10">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                    <h3 class="text-lg font-bold mb-4">About Us</h3>
+                    <p>GadgetZone is the top gadget shop in Bangladesh, offering a wide range of products from smartphones to accessories.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-orange-500">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-orange-500">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-orange-500">Return Policy</a></li>
+                        <li><a href="#" class="hover:text-orange-500">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Contact Info</h3>
+                    <p>Phone: 0123-456-789</p>
+                    <p>Email: support@gadgetzone.com</p>
+                    <p>Address: 123 Gadget Street, Dhaka, Bangladesh</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Newsletter</h3>
+                    <p>Subscribe to our newsletter for the latest updates.</p>
+                    <input type="email" placeholder="Your Email" class="w-full p-2 mt-2 rounded-md text-black">
+                    <button class="bg-orange-500 text-white px-4 py-2 mt-2 rounded-md hover:bg-orange-600">Subscribe</button>
+                </div>
+            </div>
+            <div class="mt-6 text-center">
+                <p>© 2025 GadgetZone. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

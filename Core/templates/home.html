@@ -1,0 +1,225 @@
+<!-- core/templates/home.html -->
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<div>
+
+    <h2>Home Page</h2>
+    <div class="welcome">{{ welcome_message }}</div>
+    {% if user.is_authenticated %}
+        <form class="logout-form" method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">Logout</button>
+        </form>
+    {% else %}
+        <p>
+            <a href="{% url 'login' %}">Login</a> | 
+            <a href="{% url 'register' %}">Register</a>
+        </p>
+    {% endif %}
+</div>
+    <!-- Hero Section -->
+    <section class="bg-gray-100 py-10">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-2/3">
+                    <img src="https://via.placeholder.com/800x400?text=Galaxy+S25+Ultra" alt="Galaxy S25 Ultra" class="w-full rounded-md">
+                </div>
+                <div class="md:w-1/3 mt-4 md:mt-0 md:ml-4 flex flex-col space-y-4">
+                    <img src="https://via.placeholder.com/400x200?text=Galaxy+Buds+3+Pro" alt="Galaxy Buds 3 Pro" class="w-full rounded-md">
+                    <img src="https://via.placeholder.com/400x200?text=Huawei+Band+9" alt="Huawei Band 9" class="w-full rounded-md">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="py-10">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-6 text-center">Featured Categories</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-8 gap-4">
+                <div class="text-center">
+                    <img src="https://via.placeholder.com/100?text=Phones" alt="Phones" class="mx-auto">
+                    <p class="mt-2">Phones & Tablets</p>
+                </div>
+                <div class="text-center">
+                    <img src="https://via.placeholder.com/100?text=Laptops" alt="Laptops" class="mx-auto">
+                    <p class="mt-2">Laptops</p>
+                </div>
+                <div class="text-center">
+                    <img src="https://via.placeholder.com/100?text=Smart+Watch" alt="Smart Watch" class="mx-auto">
+                    <p class="mt-2">Smart Watch</p>
+                </div>
+                <div class="text-center">
+                    <img src="https://via.placeholder.com/100?text=AirPods" alt="AirPods" class="mx-auto">
+                    <p class="mt-2">AirPods</p>
+                </div>
+                <div class="text-center">
+                    <img src="https://via.placeholder.com/100?text=Headphones" alt="Headphones" class="mx-auto">
+                    <p class="mt-2">Headphones</p>
+                </div>
+                <div class="text-center">
+                    <img src="https://via.placeholder.com/100?text=Power+Bank" alt="Power Bank" class="mx-auto">
+                    <p class="mt-2">Power Bank</p>
+                </div>
+                <div class="text-center">
+                    <img src="https://via.placeholder.com/100?text=Chargers" alt="Chargers" class="mx-auto">
+                    <p class="mt-2">Chargers</p>
+                </div>
+                <div class="text-center">
+                    <img src="https://via.placeholder.com/100?text=Speakers" alt="Speakers" class="mx-auto">
+                    <p class="mt-2">Speakers</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ready to Order Section -->
+    <section class="bg-gray-100 py-10">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-6 text-center">Ready to Order</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=iPhone+14+Pro" alt="iPhone 14 Pro" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">iPhone 14 Pro</h3>
+                    <p class="text-orange-500 font-bold">৳ 120,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=Samsung+S23" alt="Samsung S23" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">Samsung S23</h3>
+                    <p class="text-orange-500 font-bold">৳ 90,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=MacBook+Pro" alt="MacBook Pro" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">MacBook Pro</h3>
+                    <p class="text-orange-500 font-bold">৳ 200,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=AirPods+Pro" alt="AirPods Pro" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">AirPods Pro</h3>
+                    <p class="text-orange-500 font-bold">৳ 25,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=Apple+Watch" alt="Apple Watch" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">Apple Watch</h3>
+                    <p class="text-orange-500 font-bold">৳ 45,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products Section -->
+    <section class="py-10">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-6 text-center">Featured Products</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=Samsung+S24" alt="Samsung S24" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">Samsung S24</h3>
+                    <p class="text-orange-500 font-bold">৳ 100,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=iPhone+15" alt="iPhone 15" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">iPhone 15</h3>
+                    <p class="text-orange-500 font-bold">৳ 130,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=Redmi+Note+12" alt="Redmi Note 12" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">Redmi Note 12</h3>
+                    <p class="text-orange-500 font-bold">৳ 35,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=Galaxy+Tab+S9" alt="Galaxy Tab S9" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">Galaxy Tab S9</h3>
+                    <p class="text-orange-500 font-bold">৳ 80,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=MacBook+Air" alt="MacBook Air" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">MacBook Air</h3>
+                    <p class="text-orange-500 font-bold">৳ 150,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Banner Section -->
+    <section class="py-10 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <img src="https://via.placeholder.com/600x300?text=Pixel+8+Pro" alt="Pixel 8 Pro" class="w-full rounded-md">
+                </div>
+                <div>
+                    <img src="https://via.placeholder.com/600x300?text=Redmi+14+Pro" alt="Redmi 14 Pro" class="w-full rounded-md">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Arrivals Section -->
+    <section class="py-10">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-6 text-center">New Arrivals</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=Huawei+Band+9" alt="Huawei Band 9" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">Huawei Band 9</h3>
+                    <p class="text-orange-500 font-bold">৳ 5,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=AirPods+3" alt="AirPods 3" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">AirPods 3</h3>
+                    <p class="text-orange-500 font-bold">৳ 20,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=Sony+WH-1000XM5" alt="Sony WH-1000XM5" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">Sony WH-1000XM5</h3>
+                    <p class="text-orange-500 font-bold">৳ 40,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=Anker+Charger" alt="Anker Charger" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">Anker Charger</h3>
+                    <p class="text-orange-500 font-bold">৳ 3,000</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+                <div class="bg-white p-4 rounded-md shadow-md text-center">
+                    <img src="https://via.placeholder.com/150?text=Defender+Fan" alt="Defender Fan" class="mx-auto">
+                    <h3 class="mt-2 font-semibold">Defender Fan</h3>
+                    <p class="text-orange-500 font-bold">৳ 2,500</p>
+                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Top Brands Section -->
+    <section class="py-10 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold mb-6 text-center">Top Brands</h2>
+            <div class="flex flex-wrap justify-center gap-6">
+                <img src="https://via.placeholder.com/100?text=Apple" alt="Apple" class="h-12">
+                <img src="https://via.placeholder.com/100?text=Samsung" alt="Samsung" class="h-12">
+                <img src="https://via.placeholder.com/100?text=Google" alt="Google" class="h-12">
+                <img src="https://via.placeholder.com/100?text=Sony" alt="Sony" class="h-12">
+                <img src="https://via.placeholder.com/100?text=Anker" alt="Anker" class="h-12">
+            </div>
+        </div>
+    </section>
+
+   
+    {% endblock %}
