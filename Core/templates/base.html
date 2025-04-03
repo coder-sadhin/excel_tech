@@ -4,124 +4,192 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Excel Tech - Top Tech Shop{% endblock %}</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js CDN -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     {% block extra_css %}{% endblock %}
 </head>
 <body class="font-sans">
-    <!-- Header -->
-    <header class="bg-black text-white py-4 sticky top-0 z-50">
-        <div class="container mx-auto flex justify-between items-center px-4">
-            <!-- Logo -->
-            <div class="text-2xl font-bold">
-                <a href="#">Excel Tech</a>
-            </div>
-            <!-- Search Bar (Hidden on Mobile, Toggleable) -->
-            <div class="hidden md:flex flex-1 mx-4">
-                <input type="text" placeholder="Search..." class="w-full p-2 rounded-l-md text-black">
-                <button class="bg-orange-500 p-2 rounded-r-md">
-                    <i class="fas fa-search"></i>
-                </button>
-            </div>
-            <!-- Navigation (Desktop) -->
-            <nav class="hidden md:flex space-x-4">
-                <a href="#" class="hover:text-orange-500">Offers</a>
-                <a href="#" class="hover:text-orange-500">New Arrivals</a>
-                <a href="#" class="hover:text-orange-500">Track Order</a>
-                <a href="#" class="hover:text-orange-500">Cart</a>
-            </nav>
-            <!-- Mobile Menu Toggle -->
-            <div class="md:hidden flex items-center space-x-3">
-                <!-- Search Toggle for Mobile -->
-                <button @click="showSearch = !showSearch" x-data="{ showSearch: false }" class="focus:outline-none">
-                    <i class="fas fa-search text-xl"></i>
-                </button>
-                <!-- Hamburger Menu -->
-                <button @click="open = !open" x-data="{ open: false }" class="focus:outline-none">
-                    <i class="fas fa-bars text-2xl"></i>
-                </button>
-            </div>
-        </div>
+    <nav x-data="{ isOpen: false, cartCount: 1, isSearchFocused: false }" class="bg-black shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'home' %}" class="text-2xl font-bold text-orange-500">Excel Tech</a>
+                </div>
 
-        <!-- Mobile Search Bar -->
-        <div x-show="showSearch" x-data="{ showSearch: false }" class="md:hidden bg-black p-4">
-            <div class="flex">
-                <input type="text" placeholder="Search..." class="w-full p-2 rounded-l-md text-black">
-                <button class="bg-orange-500 p-2 rounded-r-md">
-                    <i class="fas fa-search"></i>
-                </button>
-            </div>
-        </div>
+                <div class="flex flex-1 items-center justify-center px-2 lg:ml-6">
+                    <div class="w-full max-w-xl">
+                        <div class="relative">
+                            <input type="text" 
+                                placeholder="Search"
+                                class="w-full pl-10 pr-4 py-2 rounded-lg border focus:outline-none focus:border-gray-400 transition-all"
+                                x-bind:class="{ 'w-64': isSearchFocused }"
+                                @focus="isSearchFocused = true"
+                                @blur="isSearchFocused = false">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
+                                <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-        <!-- Mobile Menu with Backdrop -->
-        <div x-data="{ open: false }">
-            <!-- Backdrop -->
-            <div x-show="open" @click="open = false" class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"></div>
-            <!-- Mobile Menu -->
-            <div x-show="open" 
-                 x-transition:enter="transform transition ease-in-out duration-300"
-                 x-transition:enter-start="translate-x-full"
-                 x-transition:enter-end="translate-x-0"
-                 x-transition:leave="transform transition ease-in-out duration-300"
-                 x-transition:leave-start="translate-x-0"
-                 x-transition:leave-end="translate-x-full"
-                 class="fixed top-0 right-0 w-64 h-full bg-black text-white p-4 z-50 md:hidden">
-                <div class="flex justify-end">
-                    <button @click="open = false" class="text-2xl focus:outline-none">
-                        <i class="fas fa-times"></i>
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="{% url 'offers' %}" class="flex items-center text-orange-500 hover:text-orange-400">
+                        <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="text-sm">Offers</span>
+                    </a>
+                    <a  class="flex items-center text-orange-500 hover:text-orange-400">
+                        <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span class="text-sm">Cart (<span x-text="cartCount"></span>)</span>
+                    </a>
+                    <a  class="flex items-center text-orange-500 hover:text-orange-400">
+                        <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                        </svg>
+                        <span class="text-sm">Pre-Order</span>
+                    </a>
+
+                    <div x-data="{ isAccountOpen: false }" class="relative">
+                        <button @click="isAccountOpen = !isAccountOpen" @click.away="isAccountOpen = false" 
+                                class="flex items-center text-orange-500 hover:text-orange-400">
+                            <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            <span class="text-sm">Account</span>
+                        </button>
+                        
+                        <div x-show="isAccountOpen" 
+                             class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50"
+                             x-transition:enter="transition ease-out duration-100"
+                             x-transition:enter-start="transform opacity-0 scale-95"
+                             x-transition:enter-end="transform opacity-100 scale-100"
+                             x-transition:leave="transition ease-in duration-75"
+                             x-transition:leave-start="transform opacity-100 scale-100"
+                             x-transition:leave-end="transform opacity-0 scale-95">
+                            
+                            {% if user.is_authenticated %}
+                                <div class="px-4 py-2 text-sm text-gray-700 border-b">
+                                    Welcome, {{ user.first_name|default:user.username }}
+                                </div>
+                                <a  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Dashboard</a>
+                                <a  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                                <form method="POST" action="{% url 'logout' %}" class="block">
+                                    {% csrf_token %}
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</button>
+                                </form>
+                            {% else %}
+                                <a href="{% url 'login' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Login</a>
+                                <a href="{% url 'register' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Register</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:hidden flex items-center">
+                    <button @click="isOpen = !isOpen" class="text-orange-500 hover:text-orange-400">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
                     </button>
                 </div>
-                <nav class="flex flex-col space-y-4 mt-4">
-                    <a href="#" class="hover:text-orange-500 text-lg">Offers</a>
-                    <a href="#" class="hover:text-orange-500 text-lg">New Arrivals</a>
-                    <a href="#" class="hover:text-orange-500 text-lg">Track Order</a>
-                    <a href="#" class="hover:text-orange-500 text-lg">Cart</a>
-                </nav>
             </div>
         </div>
-    </header>
 
-    {% block content %}
-    <!-- Content will be inserted here -->
-    {% endblock %}
+        <div class="md:hidden" x-show="isOpen" @click.away="isOpen = false">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="{% url 'offers' %}" class="block px-3 py-2 text-orange-500 hover:text-orange-400">Offers</a>
+                <a  class="block px-3 py-2 text-orange-500 hover:text-orange-400">
+                    Cart (<span x-text="cartCount"></span>)
+                </a>
+                <a  class="block px-3 py-2 text-orange-500 hover:text-orange-400">Pre-Order</a>
+                
+                <div x-data="{ isMobileAccountOpen: false }" class="relative">
+                    <button @click="isMobileAccountOpen = !isMobileAccountOpen" 
+                            class="flex items-center w-full px-3 py-2 text-orange-500 hover:text-orange-400">
+                        <span>Account</span>
+                        <svg class="ml-auto h-5 w-5" :class="{ 'transform rotate-180': isMobileAccountOpen }" 
+                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    
+                    <div x-show="isMobileAccountOpen" class="px-4 py-2">
+                        {% if user.is_authenticated %}
+                            <div class="text-sm text-orange-500 mb-2">Welcome, {{ user.first_name|default:user.username }}</div>
+                            <a  class="block py-2 text-orange-500 hover:text-orange-400">Dashboard</a>
+                            <a  class="block py-2 text-orange-500 hover:text-orange-400">Profile</a>
+                            <form method="POST" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full text-left py-2 text-orange-500 hover:text-orange-400">Logout</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="block py-2 text-orange-500 hover:text-orange-400">Login</a>
+                            <a href="{% url 'register' %}" class="block py-2 text-orange-500 hover:text-orange-400">Register</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
 
-    <!-- Footer can be added here if needed -->
-     <!-- Footer -->
-     <footer class="bg-black text-white py-10">
-        <div class="container mx-auto px-4">
+    <main class="max-w-7xl mx-auto px-4 py-6 pt-20 min-h-[calc(100vh-150px)]">
+        {% block content %}{% endblock %}
+    </main>
+
+    <div class="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50">
+        <a href="https://api.whatsapp.com/send/?phone=8801738577737&text=Hello!%20I%20need%20help!" 
+           target="_blank"
+           class="bg-green-500 hover:bg-green-600 text-white p-4 md:p-5 rounded-full shadow-lg flex items-center justify-center transition transform hover:scale-110 duration-300 ease-in-out">
+            <svg class="w-6 h-6 md:w-7 md:h-7 fill-current" viewBox="0 0 24 24">
+                <path d="M12 0C5.383 0 0 5.383 0 12c0 2.023.511 4.018 1.484 5.766L0 24l6.531-1.469A11.94 11.94 0 0 0 12 24c6.617 0 12-5.383 12-12S18.617 0 12 0zm5.348 16.118c-.236.666-1.296 1.283-1.815 1.36-.492.07-1.138.1-1.84-.14-.424-.14-1.087-.357-1.998-.826-3.518-1.821-5.819-4.928-6.008-5.152-.173-.214-1.435-1.75-1.435-3.347 0-1.6.894-2.385 1.21-2.717.317-.333.693-.416.924-.416h.707c.23 0 .538-.045.825.63.317.723 1.08 2.507 1.172 2.69.092.184.154.4.03.646-.123.246-.184.4-.369.615-.184.215-.385.48-.553.646-.184.185-.377.385-.162.769.215.385.954 1.577 2.05 2.555 1.41 1.26 2.589 1.652 2.982 1.846.396.193.615.162.846-.092.23-.255.974-1.135 1.23-1.524.256-.385.492-.307.815-.184.324.123 2.076.977 2.435 1.154.359.178.604.26.707.4.092.138.092.717-.143 1.383z"/>
+            </svg>
+        </a>
+    </div>
+
+    <footer class="bg-black text-white">
+        <div class="container mx-auto px-4 md:px-20 py-6 pt-20">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <div>
                     <h3 class="text-lg font-bold mb-4">About Us</h3>
-                    <p>GadgetZone is the top gadget shop in Bangladesh, offering a wide range of products from smartphones to accessories.</p>
+                    <p>Excel Tech is the top gadget shop in Bangladesh, offering a wide range of products from smartphones to accessories.</p>
                 </div>
                 <div>
                     <h3 class="text-lg font-bold mb-4">Quick Links</h3>
                     <ul class="space-y-2">
-                        <li><a href="#" class="hover:text-orange-500">Privacy Policy</a></li>
-                        <li><a href="#" class="hover:text-orange-500">Terms of Service</a></li>
-                        <li><a href="#" class="hover:text-orange-500">Return Policy</a></li>
-                        <li><a href="#" class="hover:text-orange-500">Contact Us</a></li>
+                        <li><a  class="hover:text-orange-500">Privacy Policy</a></li>
+                        <li><a  class="hover:text-orange-500">Terms of Service</a></li>
+                        <li><a  class="hover:text-orange-500">Return Policy</a></li>
+                        <li><a  class="hover:text-orange-500">Contact Us</a></li>
                     </ul>
                 </div>
                 <div>
                     <h3 class="text-lg font-bold mb-4">Contact Info</h3>
                     <p>Phone: 0123-456-789</p>
-                    <p>Email: support@gadgetzone.com</p>
-                    <p>Address: 123 Gadget Street, Dhaka, Bangladesh</p>
+                    <p>Email: support@exceltech.com</p>
+                    <p>Address: 123 Excel Tech Street, Dhaka, Bangladesh</p>
                 </div>
                 <div>
                     <h3 class="text-lg font-bold mb-4">Newsletter</h3>
                     <p>Subscribe to our newsletter for the latest updates.</p>
-                    <input type="email" placeholder="Your Email" class="w-full p-2 mt-2 rounded-md text-black">
-                    <button class="bg-orange-500 text-white px-4 py-2 mt-2 rounded-md hover:bg-orange-600">Subscribe</button>
+                    <form method="POST" >
+                        
+                        <input type="email" name="email" placeholder="Your Email" required
+                               class="w-full p-2 mt-2 rounded-md text-black">
+                        <button type="submit" 
+                                class="bg-orange-500 text-white px-4 py-2 mt-2 rounded-md hover:bg-orange-600 w-full">
+                            Subscribe
+                        </button>
+                    </form>
                 </div>
             </div>
             <div class="mt-6 text-center">
-                <p>© 2025 GadgetZone. All rights reserved.</p>
+                <p>© {% now "Y" %} Excel Tech. All rights reserved.</p>
             </div>
         </div>
     </footer>
