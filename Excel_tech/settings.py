@@ -1,15 +1,8 @@
-
 import os
 from pathlib import Path
+from django.contrib.messages import constants as messages # type: ignore
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-x2dkd)+*nwksh3=t!&=ap83*bcsbbg_v91x=l(av6kk7yq)0(w'
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -19,7 +12,6 @@ ALLOWED_HOSTS = ['*','127.0.0.1', 'localhost']
 
 
 # Application definition
-
 INSTALLED_APPS = [
     'jazzmin',
     'django.contrib.admin',
@@ -31,6 +23,7 @@ INSTALLED_APPS = [
     'django_extensions',
     'Core',
     'accounts',
+    'products',
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
@@ -115,9 +108,6 @@ USE_TZ = True
 STATIC_URL = 'static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static')
-]
 
 AUTHENTICATION_BACKENDS = [
     'accounts.backends.EmailBackend',
@@ -144,7 +134,6 @@ SITE_NAME = 'Excel Tech'
 
 
 # Messages framework (for success/error messages)
-from django.contrib.messages import constants as messages
 MESSAGE_TAGS = {
     messages.DEBUG: 'alert-info',
     messages.INFO: 'alert-info',
