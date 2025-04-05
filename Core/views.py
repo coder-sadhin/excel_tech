@@ -13,3 +13,13 @@ class HomeView(TemplateView):
         else:
             context['welcome_message'] = "Welcome to our site! Please log in or register."
         return context
+    
+    
+class OfferingView(TemplateView):
+    template_name = 'offers.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        return context
+    
+    
