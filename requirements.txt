@@ -1,5 +1,5 @@
 asgiref==3.8.1
-Django==5.1.7
+Django==5.2
 django-extensions==3.2.3
 django-jazzmin==3.0.1
 MarkupSafe==3.0.2
