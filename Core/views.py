@@ -1,7 +1,7 @@
 from django.shortcuts import render
-
 # Create your views here.
 from django.views.generic import TemplateView
+from products.models import Device, Device_Brand
 
 class HomeView(TemplateView):
     template_name = 'home.html'
@@ -12,6 +12,16 @@ class HomeView(TemplateView):
             context['welcome_message'] = f"Welcome, {self.request.user.first_name} ({self.request.user.email})!"
         else:
             context['welcome_message'] = "Welcome to our site! Please log in or register."
+
+        # Add other context variables
+        context['site_title'] = "Mobile Device Shop"
+        context['featured_products'] = Device.objects.filter(is_featured=True)[:6]
+        context['categories'] = Device.objects.all()
+        context['brands'] = Device_Brand.objects.all()
+        context['devices'] = Device.objects.filter(available=True).select_related('brand', 'description')
+        context['discount_message'] = "Up to 30% off on select devices!"
+
+
         return context
     
     

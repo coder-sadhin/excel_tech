@@ -10,6 +10,12 @@
         <div class="container mx-auto px-4">
             <h2 class="text-2xl font-bold mb-6 text-center">Featured Categories</h2>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-8 gap-4">
+                {% for category in categories %}
+                    <i class="{{ category.icon_class }} fa-2x"></i>
+                    <p>{{ category.name }}</p>
+                {% endfor %}
+
+
                 <div class="text-center">
                     <img src="https://via.placeholder.com/100?text=Phones" alt="Phones" class="mx-auto">
                     <p class="mt-2">Phones & Tablets</p>
@@ -182,11 +188,9 @@
         <div class="container mx-auto px-4">
             <h2 class="text-2xl font-bold mb-6 text-center">Top Brands</h2>
             <div class="flex flex-wrap justify-center gap-6">
-                <img src="https://via.placeholder.com/100?text=Apple" alt="Apple" class="h-12">
-                <img src="https://via.placeholder.com/100?text=Samsung" alt="Samsung" class="h-12">
-                <img src="https://via.placeholder.com/100?text=Google" alt="Google" class="h-12">
-                <img src="https://via.placeholder.com/100?text=Sony" alt="Sony" class="h-12">
-                <img src="https://via.placeholder.com/100?text=Anker" alt="Anker" class="h-12">
+                {% for brand in brands %}
+                    <img src="{{brand.image.url}}" alt="{{brand.brand}}" class="h-12">
+                {% endfor %}
             </div>
         </div>
     </section>

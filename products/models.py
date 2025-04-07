@@ -13,6 +13,12 @@ class BaseModel(models.Model):
 
 class Device_Brand(BaseModel):
     brand = models.CharField(max_length=100)
+    image = models.ImageField(
+        upload_to="brands/",
+        blank=True,
+        null=True,
+        help_text="Upload one representative image for brands."
+    )
 
     def __str__(self):
         return self.brand
@@ -21,6 +27,7 @@ class Device_Brand(BaseModel):
 class Category(BaseModel):
     name = models.CharField(max_length=100, unique=True, db_index=True)
     delivery_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    icon_class = models.CharField(max_length=100, default="", help_text="e.g. fa-solid fa-mobile")
 
     def __str__(self):
         return self.name
@@ -37,6 +44,7 @@ class Color(BaseModel):
 class Device(BaseModel):
     device_ref = models.CharField(max_length=20, unique=True, primary_key=True)
     brand = models.ForeignKey(Device_Brand, on_delete=models.CASCADE, related_name="devices")
+    is_featured = models.BooleanField(default=False, help_text="Is this device featured?")
     model_name = models.CharField(max_length=150)
     made_by = models.CharField(max_length=100, help_text="e.g., International version, Chinese version, Indian version, etc.")
     available = models.BooleanField(default=True, help_text="Is the device available for sale?")
