@@ -130,13 +130,13 @@ class NetworkInfo(BaseModel):
     technology = models.CharField(max_length=100)
     speed = models.CharField(max_length=100)
 
-    bands_2g = models.CharField(max_length=200)
-    bands_3g_india = models.CharField(max_length=200)
-    bands_3g_global = models.CharField(max_length=200)
-    bands_4g_india = models.TextField()
-    bands_4g_global = models.TextField()
-    bands_5g_india = models.TextField()
-    bands_5g_global = models.TextField()
+    bands_2g = models.CharField(max_length=200,blank=True,null=True, help_text="e.g., GSM 850 / 900 / 1800 / 1900 - SIM 1 & SIM 2")
+    bands_3g_india = models.CharField(max_length=200,blank=True,null=True)
+    bands_3g_global = models.CharField(max_length=200,blank=True,null=True)
+    bands_4g_india = models.TextField(max_length=200,blank=True,null=True)
+    bands_4g_global = models.TextField(max_length=200,blank=True,null=True)
+    bands_5g_india = models.TextField(max_length=200,blank=True,null=True)
+    bands_5g_global = models.TextField(max_length=200,blank=True,null=True)
 
     def __str__(self):
         return f"Network info for {self.device}"
@@ -159,7 +159,8 @@ class BodyInfo(BaseModel):
     )
 
     sim_options = models.TextField(
-        help_text="e.g., Nano-SIM + eSIM or Nano-SIM + Nano-SIM"
+        help_text="e.g., Nano-SIM + eSIM or Nano-SIM + Nano-SIM",
+        max_length=200,blank=True,null=True
     )
     ip_rating = models.CharField(
         max_length=50,
@@ -231,6 +232,7 @@ class Platform(BaseModel):
 
     chipset_version_1 = models.CharField(
         max_length=100,
+        blank=True,null=True,
         help_text="Chipset for version 1 (e.g., Mediatek Dimensity 7300).",
     )
     chipset_version_2 = models.CharField(
@@ -366,18 +368,23 @@ class Connectivity(BaseModel):
     )
     wlan = models.CharField(
         max_length=255,
+        blank=True,null=True,
         help_text="Details about WLAN, e.g., 'Wi-Fi 802.11 a/b/g/n/ac/6, dual-band'",
     )
     bluetooth = models.CharField(
+        blank=True,null=True,
         max_length=100, help_text="Details about Bluetooth, e.g., '5.4, A2DP, LE'"
     )
     gps = models.CharField(
+        blank=True,null=True,
         max_length=100, help_text="Details about GPS, e.g., 'GPS, GLONASS, GALILEO'"
     )
     nfc = models.CharField(
+        blank=True,null=True,
         max_length=50, help_text="NFC support, e.g., 'Yes (market/region dependent)'"
     )
     fm_radio = models.CharField(
+        blank=True,null=True,
         max_length=50, help_text="FM Radio availability, e.g., 'No'"
     )
     usb = models.CharField(
@@ -409,6 +416,7 @@ class Features(BaseModel):
     )
     sensors = models.CharField(
         max_length=255,
+        blank=True,null=True,
         help_text="List of sensors available in the device (e.g.,  accelerometer, gyro, proximity, compass')",
     )
     smart_connect = models.CharField(
@@ -432,6 +440,7 @@ class Battery(BaseModel):
     )
     type = models.CharField(
         max_length=100,
+        blank=True,null=True,
         help_text="The type of the battery, e.g., 'Non-removable Li-Po'.",
     )
     capacity = models.CharField(
@@ -492,6 +501,7 @@ class DeviceDescription(BaseModel):
         help_text="Intro summary of the device features and capabilities."
     )
     features = models.JSONField(
+        blank=True,null=True,
         help_text="A list of product features (JSON format, e.g., ['Feature 1', 'Feature 2'])"
     )
     starting_price_bdt = models.DecimalField(
@@ -506,3 +516,27 @@ class DeviceDescription(BaseModel):
 
     def __str__(self):
         return f"Description for {self.device.model_name}"
+
+
+# class Cart(BaseModel):
+#     user = models.OneToOneField(self.request.user.email, on_delete=models.CASCADE, related_name="cart")
+#     shipping_method = models.CharField(max_length=20, choices=SHIPPING_CHOICES, default='standard')
+
+
+#     def __str__(self):
+#         return f"Cart of {self.user.username}"
+
+# class CartItem(BaseModel):
+#     cart = models.ForeignKey(Cart, related_name="items", on_delete=models.CASCADE)
+#     product = models.ForeignKey('Product', on_delete=models.CASCADE)
+#     quantity = models.PositiveIntegerField(default=1)
+#     color = models.CharField(max_length=50, blank=True, null=True)
+#     size = models.CharField(max_length=20, blank=True, null=True)
+
+#     def total_price(self):
+#         price = int(self.product.price)
+#         total_price = price * self.quantity
+#         return total_price
+    
+#     def __str__(self):
+#         return f"{self.quantity} x {self.product.name} in {self.cart.user.username}'s cart"

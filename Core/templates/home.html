@@ -11,8 +11,12 @@
             <h2 class="text-2xl font-bold mb-6 text-center">Featured Categories</h2>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-8 gap-4">
                 {% for category in categories %}
-                    <i class="{{ category.icon_class }} fa-2x"></i>
-                    <p>{{ category.name }}</p>
+                    <div>
+                        <i class="{{ category.icon_class }} fa-2x bg-red-600"></i>
+                        <p>{{ category.name }}</p>
+                    </div>
+                {% empty %}
+                    <p>No categories available.</p>
                 {% endfor %}
 
 

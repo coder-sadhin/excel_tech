@@ -114,6 +114,11 @@ AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',  # Fallback to default backend
 ]
 
+# AUTH_USER_MODEL = 'auth.User'
+# # Authentication settings
+# LOGIN_REDIRECT_URL = 'home_page'  # Replace with your homepage URL name
+# LOGOUT_REDIRECT_URL = 'accounts:login'
+
 
 # Email settings for Gmail
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
