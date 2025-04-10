@@ -9,7 +9,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('Core.urls')),
     path('accounts/', include('accounts.urls')),
-    path('products/', include('products.urls')),
 ]
 
 urlpatterns += staticfiles_urlpatterns()
