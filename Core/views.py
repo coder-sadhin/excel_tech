@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render
 # Create your views here.
 from django.views.generic.detail import DetailView
-from django.views.generic import TemplateView
+from django.views.generic import TemplateView, View
 from products.models import Category, Device, Device_Brand
 
 class HomeView(TemplateView):
@@ -87,3 +87,150 @@ class ProductDetailView(DetailView):
 #             'variants', 'colors', 'images', 'main_camera_info', 'selfie_camera_info',
 #             'sound_info', 'connectivity_info', 'features_info', 'batteries'
 #         )
+
+
+class CartView(TemplateView):
+    template_name = 'cart/cart.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        
+        # Get cart from session or initialize empty cart
+        cart = self.request.session.get('cart', {})
+        cart_items = []
+        total = 0
+        
+        # Process cart items
+        for device_ref, item_data in cart.items():
+            device = get_object_or_404(Device, device_ref=device_ref)
+            quantity = item_data.get('quantity', 1)
+            variant_id = item_data.get('variant_id')
+            color_id = item_data.get('color_id')
+            
+            # Calculate item total
+            item_total = device.price * quantity
+            total += item_total
+            
+            cart_items.append({
+                'device': device,
+                'quantity': quantity,
+                'variant_id': variant_id,
+                'color_id': color_id,
+                'item_total': item_total
+            })
+        
+        context['cart_items'] = cart_items
+        context['subtotal'] = total
+        context['total'] = total  # Will be updated if you add shipping, discounts, etc.
+        
+        return context
+
+
+class AddToCartView(View):
+    def post(self, request, *args, **kwargs):
+        device_ref = request.POST.get('device_ref')
+        quantity = int(request.POST.get('quantity', 1))
+        variant_id = request.POST.get('variant_id')
+        color_id = request.POST.get('color_id')
+        
+        # Get or initialize the cart
+        cart = request.session.get('cart', {})
+        
+        # Add or update item in cart
+        cart[device_ref] = {
+            'quantity': quantity,
+            'variant_id': variant_id,
+            'color_id': color_id
+        }
+        
+        # Save cart to session
+        request.session['cart'] = cart
+        request.session.modified = True
+        
+        messages.success(request, "Item added to cart successfully!")
+        
+        # Return JSON response for AJAX requests
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Item added to cart',
+                'cart_count': sum(item['quantity'] for item in cart.values())
+            })
+        
+        # Redirect to cart page for regular requests
+        return redirect('cart')
+
+
+class UpdateCartView(View):
+    def post(self, request, *args, **kwargs):
+        device_ref = request.POST.get('device_ref')
+        quantity = int(request.POST.get('quantity', 1))
+        
+        # Get cart from session
+        cart = request.session.get('cart', {})
+        
+        # Update quantity if item exists
+        if device_ref in cart:
+            cart[device_ref]['quantity'] = quantity
+            request.session['cart'] = cart
+            request.session.modified = True
+            
+            messages.success(request, "Cart updated successfully!")
+        
+        # Return JSON response for AJAX requests
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Cart updated',
+                'cart_count': sum(item['quantity'] for item in cart.values())
+            })
+        
+        # Redirect to cart page for regular requests
+        return redirect('cart')
+
+
+class RemoveFromCartView(View):
+    def post(self, request, *args, **kwargs):
+        device_ref = request.POST.get('device_ref')
+        
+        # Get cart from session
+        cart = request.session.get('cart', {})
+        
+        # Remove item if it exists
+        if device_ref in cart:
+            del cart[device_ref]
+            request.session['cart'] = cart
+            request.session.modified = True
+            
+            messages.success(request, "Item removed from cart!")
+        
+        # Return JSON response for AJAX requests
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Item removed from cart',
+                'cart_count': sum(item['quantity'] for item in cart.values())
+            })
+        
+        # Redirect to cart page for regular requests
+        return redirect('cart')
+
+
+class ClearCartView(View):
+    def post(self, request, *args, **kwargs):
+        # Clear the cart
+        if 'cart' in request.session:
+            del request.session['cart']
+            request.session.modified = True
+            
+            messages.success(request, "Cart cleared successfully!")
+        
+        # Return JSON response for AJAX requests
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Cart cleared'
+            })
+        
+        # Redirect to cart page for regular requests
+        return redirect('cart')

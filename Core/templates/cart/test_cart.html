@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8" x-data="{ 
+    updateQuantity(deviceRef, quantity) {
+        if (quantity < 1) return;
+        
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{% url 'update_cart' %}';
+        
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = '{{ csrf_token }}';
+        
+        const deviceInput = document.createElement('input');
+        deviceInput.type = 'hidden';
+        deviceInput.name = 'device_ref';
+        deviceInput.value = deviceRef;
+        
+        const quantityInput = document.createElement('input');
+        quantityInput.type = 'hidden';
+        quantityInput.name = 'quantity';
+        quantityInput.value = quantity;
+        
+        form.appendChild(csrfInput);
+        form.appendChild(deviceInput);
+        form.appendChild(quantityInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    },
+    
+    removeItem(deviceRef) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{% url 'remove_from_cart' %}';
+        
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = '{{ csrf_token }}';
+        
+        const deviceInput = document.createElement('input');
+        deviceInput.type = 'hidden';
+        deviceInput.name = 'device_ref';
+        deviceInput.value = deviceRef;
+        
+        form.appendChild(csrfInput);
+        form.appendChild(deviceInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}">
+    <h1 class="text-2xl font-bold mb-6">Shopping Cart</h1>
+    
+    {% if cart_items %}
+    <!-- Cart Items -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+        <!-- Table Header -->
+        <div class="hidden md:grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b text-sm font-medium text-gray-600">
+            <div class="col-span-1">Image</div>
+            <div class="col-span-3">Product Name</div>
+            <div class="col-span-3">Model</div>
+            <div class="col-span-2 text-center">Quantity</div>
+            <div class="col-span-1 text-right">Unit Price</div>
+            <div class="col-span-2 text-right">Total</div>
+        </div>
+        
+        <!-- Cart Items -->
+        {% for item in cart_items %}
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 border-b items-center">
+            <!-- Mobile View: Product Info -->
+            <div class="md:hidden grid grid-cols-3 gap-4 mb-4">
+                <div class="col-span-1">
+                    {% if item.device.images.first %}
+                    <img src="{{ item.device.images.first.image.url }}" alt="{{ item.device.name }}" class="w-20 h-20 object-contain">
+                    {% else %}
+                    <img src="{% static 'images/no-image.png' %}" alt="No Image" class="w-20 h-20 object-contain">
+                    {% endif %}
+                </div>
+                <div class="col-span-2">
+                    <h3 class="font-medium">{{ item.device.name }}</h3>
+                    <p class="text-sm text-gray-600">Brand: <span class="text-orange-500">{{ item.device.brand.name }}</span></p>
+                    <p class="text-sm text-gray-600">{{ item.device.storage_ram }}</p>
+                    <div class="flex justify-between mt-2">
+                        <span class="text-sm">Price: {{ item.device.price }}</span>
+                        <span class="text-sm font-medium">Total: {{ item.item_total }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Desktop View -->
+            <div class="hidden md:block col-span-1">
+                {% if item.device.images.first %}
+                <img src="{{ item.device.images.first.image.url }}" alt="{{ item.device.name }}" class="w-16 h-16 object-contain">
+                {% else %}
+                <img src="{% static 'images/no-image.png' %}" alt="No Image" class="w-16 h-16 object-contain">
+                {% endif %}
+            </div>
+            <div class="hidden md:block col-span-3">
+                <span class="font-medium">{{ item.device.name }}</span>
+            </div>
+            <div class="hidden md:block col-span-3 text-sm text-gray-600">
+                <div>Brand: <span class="text-orange-500">{{ item.device.brand.name }}</span></div>
+                <div>{{ item.device.storage_ram }}</div>
+            </div>
+            
+            <!-- Quantity Controls (Both Views) -->
+            <div class="md:col-span-2 flex justify-center items-center">
+                <button @click="updateQuantity('{{ item.device.device_ref }}', {{ item.quantity }} - 1)" 
+                        class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-l hover:bg-gray-100">-</button>
+                <input type="text" value="{{ item.quantity }}" 
+                       class="w-10 h-8 text-center border-t border-b border-gray-300" readonly>
+                <button @click="updateQuantity('{{ item.device.device_ref }}', {{ item.quantity }} + 1)" 
+                        class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-r hover:bg-gray-100">+</button>
+            </div>
+            
+            <div class="hidden md:block md:col-span-1 text-right">{{ item.device.price }}</div>
+            <div class="md:col-span-2 flex justify-end items-center">
+                <span class="hidden md:inline mr-2">{{ item.item_total }}</span>
+                <button @click="removeItem('{{ item.device.device_ref }}')" class="text-gray-500 hover:text-red-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Order Summary -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+        <div class="p-4 space-y-3">
+            <div class="flex justify-between">
+                <span class="font-medium">Sub-Total:</span>
+                <span class="text-orange-500 font-medium">BDT {{ subtotal }}</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-medium">Delivery Charge:</span>
+                <span class="text-gray-500">(will be added)</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-medium">Total Discount:</span>
+                <span>0</span>
+            </div>
+            <div class="flex justify-between pt-2 border-t">
+                <span class="font-bold">Total:</span>
+                <span class="text-orange-500 font-bold">BDT {{ total }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Coupon and Voucher -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="flex">
+            <input type="text" placeholder="Promo / Coupon Code" 
+                   class="flex-grow px-4 py-2 border border-gray-300 rounded-l focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+            <button class="bg-white border border-orange-500 border-l-0 text-orange-500 px-4 py-2 rounded-r hover:bg-orange-50 transition">
+                APPLY COUPON
+            </button>
+        </div>
+        <div class="flex">
+            <input type="text" placeholder="Gift Voucher" 
+                   class="flex-grow px-4 py-2 border border-gray-300 rounded-l focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+            <button class="bg-white border border-orange-500 border-l-0 text-orange-500 px-4 py-2 rounded-r hover:bg-orange-50 transition">
+                APPLY VOUCHER
+            </button>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row justify-between">
+        <a href="{% url 'home' %}" class="bg-orange-500 text-white px-6 py-3 rounded mb-4 sm:mb-0 text-center hover:bg-orange-600 transition">
+            Continue Shopping
+        </a>
+        <form method="POST" action="{% url 'clear_cart' %}" class="mb-4 sm:mb-0 sm:mx-2">
+            {% csrf_token %}
+            <button type="submit" class="w-full bg-gray-500 text-white px-6 py-3 rounded text-center hover:bg-gray-600 transition">
+                Clear Cart
+            </button>
+        </form>
+        <a href="#" class="bg-orange-500 text-white px-6 py-3 rounded text-center hover:bg-orange-600 transition">
+            Check Out
+        </a>
+    </div>
+    
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="bg-white rounded-lg shadow-md p-8 text-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <h2 class="text-xl font-medium mb-2">Your Shopping Cart is Empty</h2>
+        <p class="text-gray-500 mb-6">Looks like you haven't added any products to your cart yet.</p>
+        <a href="{% url 'home' %}" class="bg-orange-500 text-white px-6 py-3 rounded inline-block hover:bg-orange-600 transition">
+            Continue Shopping
+        </a>
+    </div>
+    {% endif %}
+    
+    <!-- Display Messages -->
+    {% if messages %}
+    <div class="mt-6">
+        {% for message in messages %}
+        <div class="p-4 mb-4 rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-700{% elif message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8" x-data="{ 
+    cart: [
+        {
+            id: 1,
+            name: 'Galaxy S25 Ultra 5G',
+            model: 'SAMSUNG 12/256GB, Dual, Titanium Whitesilver',
+            image: '',
+            price: 122500,
+            quantity: 1
+        }
+    ],
+    
+    decreaseQuantity(item) {
+        if (item.quantity > 1) {
+            item.quantity--;
+        }
+    },
+    
+    increaseQuantity(item) {
+        item.quantity++;
+    },
+    
+    removeItem(itemId) {
+        this.cart = this.cart.filter(item => item.id !== itemId);
+    },
+    
+    get subtotal() {
+        return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+    },
+    
+    get total() {
+        return this.subtotal;
+    },
+    
+    couponCode: '',
+    giftVoucher: ''
+}">
+    <h1 class="text-2xl font-bold mb-6">Shopping Cart</h1>
+    
+    <!-- Cart Items -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+        <!-- Table Header -->
+        <div class="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b text-sm font-medium text-gray-600">
+            <div class="col-span-1">Image</div>
+            <div class="col-span-3">Product Name</div>
+            <div class="col-span-3">Model</div>
+            <div class="col-span-2 text-center">Quantity</div>
+            <div class="col-span-1 text-right">Unit Price</div>
+            <div class="col-span-2 text-right">Total</div>
+        </div>
+        
+        <!-- Cart Items -->
+        <template x-for="item in cart" :key="item.id">
+            <div class="grid grid-cols-12 gap-4 p-4 border-b items-center">
+                <div class="col-span-1">
+                    <img :src="item.image" alt="Product Image" class="w-16 h-16 object-contain" onerror="this.src=''">
+                </div>
+                <div class="col-span-3">
+                    <span x-text="item.name" class="font-medium"></span>
+                </div>
+                <div class="col-span-3 text-sm text-gray-600">
+                    <div>Brand: <span class="text-orange-500" x-text="item.model.split(',')[0]"></span></div>
+                    <div x-text="item.model.split(',')[1]"></div>
+                </div>
+                <div class="col-span-2 flex justify-center items-center">
+                    <button @click="decreaseQuantity(item)" class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-l hover:bg-gray-100">-</button>
+                    <input type="text" x-model.number="item.quantity" class="w-10 h-8 text-center border-t border-b border-gray-300" readonly>
+                    <button @click="increaseQuantity(item)" class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-r hover:bg-gray-100">+</button>
+                </div>
+                <div class="col-span-1 text-right" x-text="item.price.toLocaleString()"></div>
+                <div class="col-span-2 flex justify-end items-center">
+                    <span x-text="(item.price * item.quantity).toLocaleString()" class="mr-2"></span>
+                    <button @click="removeItem(item.id)" class="text-gray-500 hover:text-red-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </template>
+        
+        <!-- Empty Cart Message -->
+        <div x-show="cart.length === 0" class="p-8 text-center text-gray-500">
+            Your shopping cart is empty.
+        </div>
+    </div>
+    
+    <!-- Order Summary -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+        <div class="p-4 space-y-3">
+            <div class="flex justify-between">
+                <span class="font-medium">Sub-Total:</span>
+                <span class="text-orange-500 font-medium">BDT <span x-text="subtotal.toLocaleString()"></span></span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-medium">Delivery Charge:</span>
+                <span class="text-gray-500">(will be added)</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="font-medium">Total Discount:</span>
+                <span>0</span>
+            </div>
+            <div class="flex justify-between pt-2 border-t">
+                <span class="font-bold">Total:</span>
+                <span class="text-orange-500 font-bold">BDT <span x-text="total.toLocaleString()"></span></span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Coupon and Voucher -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="flex">
+            <input type="text" x-model="couponCode" placeholder="Promo / Coupon Code" class="flex-grow px-4 py-2 border border-gray-300 rounded-l focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+            <button class="bg-white border border-orange-500 border-l-0 text-orange-500 px-4 py-2 rounded-r hover:bg-orange-50 transition">APPLY COUPON</button>
+        </div>
+        <div class="flex">
+            <input type="text" x-model="giftVoucher" placeholder="Gift Voucher" class="flex-grow px-4 py-2 border border-gray-300 rounded-l focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+            <button class="bg-white border border-orange-500 border-l-0 text-orange-500 px-4 py-2 rounded-r hover:bg-orange-50 transition">APPLY VOUCHER</button>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row justify-between">
+        <a  class="bg-orange-500 text-white px-6 py-3 rounded mb-4 sm:mb-0 text-center hover:bg-orange-600 transition">Continue Shopping</a>
+        <a  class="bg-orange-500 text-white px-6 py-3 rounded text-center hover:bg-orange-600 transition">Check Out</a>
+    </div>
+</div>
+{% endblock %}
