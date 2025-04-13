@@ -15,7 +15,42 @@
             <p class="mt-2 text-gray-500">Sign in to continue</p>
         </div>
         
-        <form method="POST" x-data="{ usernameError: false, passwordError: false, formError: false }">
+        <form method="POST" x-data="{ 
+            usernameError: false, 
+            passwordError: false, 
+            formError: false,
+            rememberMe: false,
+            init() {
+                const savedData = localStorage.getItem('rememberedCredentials');
+                if (savedData) {
+                    try {
+                        const { username, password, timestamp } = JSON.parse(savedData);
+                        const now = new Date().getTime();
+                        if (now - timestamp < 24 * 60 * 60 * 1000) {
+                            document.getElementById('id_username').value = username;
+                            document.getElementById('id_password').value = password;
+                            this.rememberMe = true;
+                        } else {
+                            localStorage.removeItem('rememberedCredentials');
+                        }
+                    } catch (e) {
+                        localStorage.removeItem('rememberedCredentials');
+                    }
+                }
+            },
+            saveCredentials() {
+                if (this.rememberMe) {
+                    const credentials = {
+                        username: document.getElementById('id_username').value,
+                        password: document.getElementById('id_password').value,
+                        timestamp: new Date().getTime()
+                    };
+                    localStorage.setItem('rememberedCredentials', JSON.stringify(credentials));
+                } else {
+                    localStorage.removeItem('rememberedCredentials');
+                }
+            }
+        }" @submit="saveCredentials()">
             {% csrf_token %}
             
             <div class="mb-6">
@@ -47,7 +82,8 @@
             
             <div class="flex items-center justify-between mb-6">
                 <div class="flex items-center">
-                    <input id="remember" name="remember" type="checkbox" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                    <input id="remember" name="remember" type="checkbox" class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded"
+                           x-model="rememberMe">
                     <label for="remember" class="ml-2 block text-sm text-gray-700">Remember me</label>
                 </div>
                 

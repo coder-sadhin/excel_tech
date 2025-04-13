@@ -8,6 +8,67 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     {% block extra_css %}{% endblock %}
+    <style>
+        /* Custom styles for specific elements */
+        .discount-badge {
+            background-color: #f97316;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
+        .thumbnail {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+        }
+        .thumbnail.selected {
+            border: 2px solid #f97316;
+        }
+        .color-option {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .color-option.selected {
+            border-color: #f97316;
+        }
+        .storage-option {
+            padding: 6px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .storage-option.selected {
+            background-color: #f97316;
+            color: white;
+            border-color: #f97316;
+        }
+        .quantity-btn {
+            border: 1px solid #e5e7eb;
+            padding: 6px 12px;
+            font-size: 16px;
+        }
+        /* Ensure thumbnails stay within the card */
+        .thumbnail-container {
+            overflow-x: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+        .thumbnail-container::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, and Opera */
+        }
+    </style>
 </head>
 <body class="font-sans">
     <nav x-data="{ isOpen: false, cartCount: 1, isSearchFocused: false }" class="bg-black shadow-sm">
