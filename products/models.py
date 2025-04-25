@@ -388,18 +388,26 @@ class Cart(BaseModel):
 class CartItem(BaseModel):
     cart = models.ForeignKey(Cart, related_name="items", on_delete=models.CASCADE)
     product = models.ForeignKey('Device', on_delete=models.CASCADE)
+    variant = models.ForeignKey(DeviceVariant, on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField(default=1)
-    color = models.CharField(max_length=50, blank=True, null=True)
-    size = models.CharField(max_length=20, blank=True, null=True)
+    color = models.ForeignKey(Color, on_delete=models.CASCADE)
 
+    @property
+    def price(self):
+        return self.variant.price
+
+    @property
     def total_price(self):
-        price = int(self.variants.price)
-        total_price = price * self.quantity
-        return total_price
+        return self.quantity * self.price
+
+    def __str__(self):
+        return f"{self.quantity} x {self.variant} in {self.cart.user.username}'s cart"
     
     def __str__(self):
         return f"{self.quantity} x {self.product.model_name} in {self.cart.user.username}'s cart"
-    
+
+
+# i will work on this section from tomorrow
 STATUS_CHOICES = [
     ('pending', 'Pending'), 
     ('processing', 'Processing'),

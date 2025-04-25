@@ -1,6 +1,6 @@
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
-from products.models import Device
+from products.models import Cart, CartItem, Device, DeviceVariant
 
 # Create your views here.
 # def homepage(request):
@@ -26,3 +26,29 @@ from products.models import Device
 #     ), device_ref=device_ref)
 
 #     return render(request, 'products/product_detail.html', {'device': device})
+
+
+# this is the view for adding items to the cart
+# def add_to_cart(request):
+# def add_to_cart(request):
+#     if request.method == 'POST':
+#         variant_id = request.POST.get('variant_id')
+#         quantity = int(request.POST.get('quantity', 1))
+
+#         variant = DeviceVariant.objects.select_related('device', 'color').get(id=variant_id)
+#         device = variant.device
+#         color = variant.color
+
+#         cart, _ = Cart.objects.get_or_create(user=request.user)
+
+#         cart_item, created = CartItem.objects.get_or_create(
+#             cart=cart,
+#             product=device,
+#             variant=variant,
+#             color=color  # ✅ Save the color here too
+#         )
+
+#         cart_item.quantity = quantity if created else cart_item.quantity + quantity
+#         cart_item.save()
+
+#         return redirect('cart_view')
