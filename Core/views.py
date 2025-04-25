@@ -1,8 +1,10 @@
-from django.shortcuts import get_object_or_404, render
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 # Create your views here.
 from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
 from products.models import Category, Device, Device_Brand
+from django.contrib import messages
 
 class HomeView(TemplateView):
     template_name = 'home.html'
@@ -19,7 +21,7 @@ class HomeView(TemplateView):
         context['featured_products'] = Device.objects.filter(is_featured=True)[:6]
         context['categories'] = Category.objects.all()
         context['brands'] = Device_Brand.objects.all()
-        context['devices'] = Device.objects.filter(available=True).select_related('brand').prefetch_related('variants', 'images')
+        context['devices'] = Device.objects.filter(available=True).prefetch_related('variants', 'images')
         context['discount_message'] = "Up to 30% off on select devices!"
 
         print("25",context['devices'])
@@ -42,10 +44,17 @@ class ProductDetailView(DetailView):
     slug_field = 'device_ref'
     slug_url_kwarg = 'device_ref'
 
+    # def get_queryset(self):
+    #     return Device.objects.select_related(
+    #         'brand', 'device_type', 'description', 'platform_info',
+    #         'display_info', 'network_info', 'body_info', 'expert_rating'
+    #     ).prefetch_related(
+    #         'variants', 'colors', 'images', 'main_camera_info', 'selfie_camera_info',
+    #         'sound_info', 'connectivity_info', 'features_info', 'batteries'
+    #     )
     def get_queryset(self):
         return Device.objects.select_related(
-            'brand', 'device_type', 'description', 'platform_info',
-            'display_info', 'network_info', 'body_info', 'expert_rating'
+            'device_type', 'platform_info', 'display_info', 'body_info'
         ).prefetch_related(
             'variants', 'colors', 'images', 'main_camera_info', 'selfie_camera_info',
             'sound_info', 'connectivity_info', 'features_info', 'batteries'
@@ -72,21 +81,30 @@ class ProductDetailView(DetailView):
         return context
 
 
-# class ProductDetailView(DetailView):
-#     model = Device
-#     template_name = 'product/details_page.html'
-#     context_object_name = 'device'
-#     slug_field = 'device_ref'
-#     slug_url_kwarg = 'device_ref'
+class ProductDetailView(DetailView):
+    model = Device
+    template_name = 'product/details_page.html'
+    context_object_name = 'device'
+    slug_field = 'device_ref'
+    slug_url_kwarg = 'device_ref'
 
-#     def get_queryset(self):
-#         return Device.objects.select_related(
-#             'brand', 'device_type', 'description', 'platform_info',
-#             'display_info', 'network_info', 'body_info', 'expert_rating'
-#         ).prefetch_related(
-#             'variants', 'colors', 'images', 'main_camera_info', 'selfie_camera_info',
-#             'sound_info', 'connectivity_info', 'features_info', 'batteries'
-#         )
+    def get_queryset(self):
+        return Device.objects.select_related(
+            'device_type',  # This is a ForeignKey
+            'platform_info',  # Platform info is linked via OneToOneField
+            'display_info',   # Display info is linked via OneToOneField
+            'body_info'       # Body info is linked via OneToOneField
+        ).prefetch_related(
+            'variants',  # Variants are linked via a reverse relation from DeviceVariant
+            'colors',    # Colors are linked via a ManyToManyField
+            'images',    # Images are linked via a reverse relation from DeviceImage
+            'main_camera_info',  # Main camera info is linked via a ForeignKey
+            'selfie_camera_info',  # Selfie camera info is linked via a ForeignKey
+            'sound_info',         # Sound info is linked via a ForeignKey
+            'connectivity_info',  # Connectivity info is linked via a ForeignKey
+            'features_info',      # Features info is linked via a ForeignKey
+            'batteries'           # Batteries are linked via a reverse relation from Battery
+        )
 
 
 class CartView(TemplateView):
