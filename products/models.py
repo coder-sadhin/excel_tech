@@ -52,7 +52,7 @@ class Color(BaseModel):
 
 # this is the model for device
 class Device(BaseModel):
-    device_ref = models.CharField(max_length=20, unique=True, primary_key=True)
+    device_ref = models.CharField(max_length=20, unique=True, primary_key=True, blank=True, help_text="Auto generated device reference number")
     brand = models.CharField(max_length=20, unique=True, help_text="Write Product Brand Name")
     is_featured = models.BooleanField(default=False, help_text="Is this device featured?")
     

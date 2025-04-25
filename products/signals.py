@@ -13,6 +13,6 @@ def device_pre_save(sender, instance, **kwargs):
         now = timezone.now()
         last_device = Device.objects.order_by("-created_at").first()
         order_number = 1 if not last_device else int(last_device.device_ref[-4:]) + 1
-        instance.device_ref = f"etl{now.year % 100:02d}{order_number:04d}"
+        instance.device_ref = f"etl{now.year % 100:02d}{order_number:06d}"
 
     instance.brand = instance.brand.upper()
