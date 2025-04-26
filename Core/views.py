@@ -76,7 +76,7 @@ class ProductDetailView(DetailView):
             context['connectivity_info'] = device.connectivity_info.first()
         except Connectivity.DoesNotExist:
             context['connectivity_info'] = None
-            
+
         try:
             context['features_info'] = device.features_info.first()
         except Features.DoesNotExist:
