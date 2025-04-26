@@ -1,9 +1,12 @@
 from django.db import models
 from django.utils import timezone
+from datetime import datetime
 from django.utils.timezone import now
 from django.conf import settings
 from decimal import Decimal
 import math
+from django.db.models import Sum, F
+from django.core.validators import MinValueValidator
 
 
 # Create your models here.
@@ -379,6 +382,9 @@ class Battery(BaseModel):
     def __str__(self):
         return f"{self.device.brand} {self.device.model_name} - Battery Info"
 
+
+
+# this is the model for cart
 class Cart(BaseModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
 
@@ -388,9 +394,9 @@ class Cart(BaseModel):
 class CartItem(BaseModel):
     cart = models.ForeignKey(Cart, related_name="items", on_delete=models.CASCADE)
     product = models.ForeignKey('Device', on_delete=models.CASCADE)
-    variant = models.ForeignKey(DeviceVariant, on_delete=models.CASCADE)
+    variant = models.ForeignKey(DeviceVariant, on_delete=models.CASCADE, null=True, blank=True)
+    color = models.ForeignKey(Color, on_delete=models.CASCADE, null=True, blank=True)
     quantity = models.PositiveIntegerField(default=1)
-    color = models.ForeignKey(Color, on_delete=models.CASCADE)
 
     @property
     def price(self):
@@ -405,67 +411,3 @@ class CartItem(BaseModel):
     
     def __str__(self):
         return f"{self.quantity} x {self.product.model_name} in {self.cart.user.username}'s cart"
-
-
-# i will work on this section from tomorrow
-STATUS_CHOICES = [
-    ('pending', 'Pending'), 
-    ('processing', 'Processing'),
-    ('confirmed', 'Confirmed'),
-    ('packed', 'Packed'),
-    ('logistics', 'In Logistics'),
-    ('waiting', 'Waiting for Delivery'),
-    ('shipped', 'Shipped'), 
-    ('delivered', 'Delivered'),
-    ('cancelled', 'Cancelled'),
-    ('completed', 'Completed')
-]
-class Order(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    cart = models.ForeignKey('Cart', on_delete=models.CASCADE)
-    order_ref = models.CharField(max_length=20, unique=True, primary_key=True)
-
-    # Add payment fields
-    recipient_name = models.CharField(max_length=255)
-    phone_number = models.CharField(max_length=20)
-    email = models.EmailField()
-    city = models.CharField(max_length=100)
-    postal_code = models.CharField(max_length=20)
-    shipping_address = models.TextField()
-
-    order_status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    order_date = models.DateTimeField(default=timezone.now)
-    total_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
-
-    def save(self, *args, **kwargs):
-        if not self.order_ref:
-            now = timezone.now()
-            order_number = Order.objects.filter(order_date__year=now.year).count() + 1
-            self.order_ref = f"{now.year % 100:02d}{now.month:02d}{now.day:02d}{self.user.username}{order_number:02d}"
-        # Recalculate total_amount based on related OrderItems
-        self.total_amount = sum(item.total_price() for item in self.order_items.all())
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"Order {self.order_ref} by {self.user.username}"
-
-class OrderItem(BaseModel):
-    order = models.ForeignKey(Order, related_name="order_items", on_delete=models.CASCADE)
-    product = models.ForeignKey('Device', on_delete=models.CASCADE)
-    quantity = models.PositiveIntegerField()
-    color = models.CharField(max_length=50, blank=True, null=True)
-    size = models.CharField(max_length=20, blank=True, null=True)
-
-    # def total_price(self):
-    #     # Return Decimal without converting to int to preserve cents
-    #     return self.quantity * self.product.price
-    
-    # def save(self, *args, **kwargs):
-    #     # Save the OrderItem first
-    #     super().save(*args, **kwargs)
-    #     # Update the total amount of the related order
-    #     if self.order:
-    #         self.order.total_amount = sum(item.total_price() for item in self.order.order_items.all())
-    #         self.order.save()
-    def __str__(self):
-        return f"{self.quantity} x {self.product.model_name} in Order {self.order.order_ref}"
