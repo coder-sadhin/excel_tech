@@ -3,41 +3,45 @@
   <div
     class="bg-white rounded-xl shadow-lg overflow-hidden md:flex md:space-x-8"
   >
-    <!-- Product Images -->
-    <div
-      class="md:w-1/2"
-      x-data="{
-            activeThumbnail: 0,
-            switching: false,
-            images: [
-                'https://images.unsplash.com/photo-1601784551446-20b8b8f41937?w=400',
-                'https://images.unsplash.com/photo-1610945415295-d9bbf0670d17?w=400',
+<!-- Product Images -->
+<div
+  class="md:w-1/2"
+  x-data="{
+        activeThumbnail: 0,
+        switching: false,
+        images: [
+            {% if device.images.all %}
+                {% for image in device.images.all %}
+                    '{{ image.image_url.url }}'{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            {% else %}
                 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400',
                 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400'
-            ]
-        }"
-    >
-      <div class="relative bg-gray-100 rounded-xl overflow-hidden">
-        <img
-          :src="images[activeThumbnail]"
-          alt="Product Image"
-          class="w-full h-96 object-contain transition-opacity duration-300"
-          :class="{ 'opacity-0': switching }"
-          @click="switching = true; setTimeout(() => { activeThumbnail = (activeThumbnail + 1) % images.length; switching = false }, 150)"
-        />
-      </div>
-      <div class="flex space-x-3 mt-4 px-2">
-        <template x-for="(image, index) in images" :key="index">
-          <img
-            :src="image.replace('?w=400', '?w=80')"
-            alt="Thumbnail"
-            class="w-16 h-16 object-cover rounded-md cursor-pointer border-2 transition-all"
-            :class="activeThumbnail === index ? 'border-orange-500 scale-105' : 'border-transparent hover:border-gray-200'"
-            @click="activeThumbnail = index"
-          />
-        </template>
-      </div>
-    </div>
+            {% endif %}
+        ]
+    }"
+>
+  <div class="relative bg-gray-100 rounded-xl overflow-hidden">
+    <img
+      :src="images[activeThumbnail]"
+      alt="Product Image"
+      class="w-full h-96 object-contain transition-opacity duration-300"
+      :class="{ 'opacity-0': switching }"
+      @click="switching = true; setTimeout(() => { activeThumbnail = (activeThumbnail + 1) % images.length; switching = false }, 150)"
+    />
+  </div>
+  <div class="flex space-x-3 mt-4 px-2">
+    <template x-for="(image, index) in images" :key="index">
+      <img
+        :src="image.replace('?w=400', '?w=80')"
+        alt="Thumbnail"
+        class="w-16 h-16 object-cover rounded-md cursor-pointer border-2 transition-all"
+        :class="activeThumbnail === index ? 'border-orange-500 scale-105' : 'border-transparent hover:border-gray-200'"
+        @click="activeThumbnail = index"
+      />
+    </template>
+  </div>
+</div>
 
     <!-- Product Details -->
     <div
@@ -61,27 +65,64 @@
         >
         <span class="text-gray-500 text-sm">Product Code: AGL28742</span>
       </div>
-      <!-- Color Selection -->
-      <div class="mt-6">
-        <p class="text-gray-800 font-semibold">Color:</p>
-        <div class="flex space-x-3 mt-3">
-          <template
-            x-for="color in [
-                        {name: 'black', bg: 'bg-black'},
-                        {name: 'gray', bg: 'bg-gray-300'},
-                        {name: 'green', bg: 'bg-green-200'},
-                        {name: 'white', bg: 'bg-white border border-gray-200'}
-                    ]"
-          >
-            <div
-              class="w-8 h-8 rounded-full cursor-pointer transition-transform"
-              :class="[color.bg, selectedColor === color.name ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : 'hover:scale-105']"
-              @click="selectedColor = color.name"
-              :title="color.name.charAt(0).toUpperCase() + color.name.slice(1)"
-            ></div>
-          </template>
-        </div>
-      </div>
+     <!-- Color Selection -->
+<div class="mt-6">
+    <p class="text-gray-800 font-semibold">Color:</p>
+    
+    <!-- Debug display to show selected color -->
+    <div class="text-xs text-gray-500 mb-2">Selected color: <span x-text="selectedColor"></span></div>
+    
+    <div class="flex space-x-3 mt-3">
+      {% if device.variants.all %}
+        {% with has_colors=False %}
+          {% for variant in device.variants.all %}
+            {% if variant.color %}
+              {% with has_colors=True %}{% endwith %}
+            {% endif %}
+          {% endfor %}
+          
+          {% if has_colors %}
+            <template
+              x-for="color in [
+                {% for variant in device.variants.all %}
+                  {% if variant.color %}
+                    {name: '{{ variant.color|lower }}', bg: '{% if variant.color|lower == "black" %}bg-black{% elif variant.color|lower == "white" %}bg-white border border-gray-200{% elif variant.color|lower == "gray" %}bg-gray-300{% elif variant.color|lower == "green" %}bg-green-200{% elif variant.color|lower == "blue" %}bg-blue-200{% elif variant.color|lower == "red" %}bg-red-200{% elif variant.color|lower == "yellow" %}bg-yellow-200{% elif variant.color|lower == "purple" %}bg-purple-200{% elif variant.color|lower == "pink" %}bg-pink-200{% else %}bg-gray-100 border border-gray-200{% endif %}'}{% if not forloop.last %},{% endif %}
+                  {% endif %}
+                {% endfor %}
+              ]"
+            >
+              <div
+                class="w-8 h-8 rounded-full cursor-pointer transition-transform"
+                :class="[color.bg, selectedColor === color.name ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : 'hover:scale-105']"
+                @click="selectedColor = color.name"
+                :title="color.name.charAt(0).toUpperCase() + color.name.slice(1)"
+              ></div>
+            </template>
+          {% else %}
+            <!-- Default colors when variants exist but no colors specified -->
+            <div class="w-8 h-8 rounded-full cursor-pointer transition-transform bg-black hover:scale-105" 
+                 :class="selectedColor === 'black' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : ''"
+                 @click="selectedColor = 'black'" 
+                 title="Black"></div>
+            <div class="w-8 h-8 rounded-full cursor-pointer transition-transform bg-white border border-gray-200 hover:scale-105" 
+                 :class="selectedColor === 'white' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : ''"
+                 @click="selectedColor = 'white'" 
+                 title="White"></div>
+          {% endif %}
+        {% endwith %}
+      {% else %}
+        <!-- Default colors when no variants exist -->
+        <div class="w-8 h-8 rounded-full cursor-pointer transition-transform bg-black hover:scale-105" 
+             :class="selectedColor === 'black' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : ''"
+             @click="selectedColor = 'black'" 
+             title="Black"></div>
+        <div class="w-8 h-8 rounded-full cursor-pointer transition-transform bg-white border border-gray-200 hover:scale-105" 
+             :class="selectedColor === 'white' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : ''"
+             @click="selectedColor = 'white'" 
+             title="White"></div>
+      {% endif %}
+    </div>
+  </div>
 
       <!-- SIM Selection -->
       <div class="mt-6">
@@ -89,24 +130,35 @@
         <button
           class="px-4 py-2 border border-orange-500 bg-orange-500 text-white rounded-lg font-medium mt-2"
         >
-          Dual
+        {% if device.body_info.sim_options %}{{ device.body_info.sim_options }}{% else %}none{% endif %}
         </button>
       </div>
 
       <!-- Storage Selection -->
-      <div class="mt-6">
-        <p class="text-gray-800 font-semibold">Storage:</p>
-        <div class="flex flex-wrap gap-2 mt-3">
-          <template x-for="storage in ['12/1TB', '12/256GB', '12/512GB']">
-            <button
-              class="px-4 py-2 border rounded-lg font-medium transition-all"
-              :class="selectedStorage === storage ? 'bg-orange-500 text-white border-orange-500' : 'text-gray-700 border-gray-300 hover:bg-gray-50'"
-              @click="selectedStorage = storage"
-              x-text="storage"
-            ></button>
-          </template>
-        </div>
-      </div>
+<div class="mt-6">
+    <p class="text-gray-800 font-semibold">Storage:</p>
+    <div class="flex flex-wrap gap-2 mt-3">
+      {% if device.variants.all %}
+        <template x-for="storage in [{% for variant in device.variants.all %}'{{ variant.ram }} / {{ variant.storage}}'{% if not forloop.last %}, {% endif %}{% endfor %}]">
+          <button
+            class="px-4 py-2 border rounded-lg font-medium transition-all"
+            :class="selectedStorage === storage ? 'bg-orange-500 text-white border-orange-500' : 'text-gray-700 border-gray-300 hover:bg-gray-50'"
+            @click="selectedStorage = storage"
+            x-text="storage"
+          ></button>
+        </template>
+      {% else %}
+        <template x-for="storage in [none]">
+          <button
+            class="px-4 py-2 border rounded-lg font-medium transition-all"
+            :class="selectedStorage === storage ? 'bg-orange-500 text-white border-orange-500' : 'text-gray-700 border-gray-300 hover:bg-gray-50'"
+            @click="selectedStorage = storage"
+            x-text="storage"
+          ></button>
+        </template>
+      {% endif %}
+    </div>
+  </div>
 
       <!-- Quantity and Buttons -->
       <div class="mt-8 flex items-center space-x-4 pb-4">
@@ -237,8 +289,14 @@
       </div>
       <div class="divide-y">
         <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Unofficial</div>
-          <div>8GB 128GB ৳42,000 / 8GB 256GB ৳45,000</div>
+          <div class="font-medium">{% if device.price_info.price_type %}{{ device.price_info.price_type }}{% else %}Unofficial{% endif %}</div>
+          <div>{% if device.price_info.price_details %}{{ device.price_info.price_details }}{% else %}none{% endif %}</div>
+          {% if device.price_info.additional_prices %}
+    <div class="grid grid-cols-2 p-4">
+      <div class="font-medium">Additional Options</div>
+      <div>{{ device.price_info.additional_prices }}</div>
+    </div>
+    {% endif %}
         </div>
       </div>
     </div>
@@ -267,11 +325,11 @@
       <div class="divide-y">
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Announced</div>
-          <div>2025, March 11</div>
+          <div>{% if device.launch_info.announced_date %}{{ device.launch_info.announced_date }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Status</div>
-          <div>Available. Released 2025, March 19</div>
+          <div>{% if device.launch_info.status %}{{ device.launch_info.status }}{% else %}none{% endif %}</div>
         </div>
       </div>
     </div>
@@ -300,26 +358,26 @@
       <div class="divide-y">
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Dimensions</div>
-          <div>163.7 x 75.9 x 8 mm (6.44 x 2.99 x 0.31 in)</div>
+          <div>{% if device.body_info.dimensions %}{{ device.body_info.dimensions }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Weight</div>
-          <div>196 g (6.91 oz)</div>
+          <div>{% if device.body_info.weight %}{{ device.body_info.weight }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Build</div>
           <div>
-            Glass front (Schott Xensation Up), plastic back, plastic frame
+            {% if device.body_info.build %}{{ device.body_info.build }}{% else %}none{% endif %}
           </div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">SIM</div>
-          <div>Nano-SIM + Nano-SIM</div>
+          <div>{% if device.body_info.sim_options %}{{ device.body_info.sim_options }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Others</div>
           <div>
-            IP65 dust tight and water resistant (low pressure water jets)
+            {% if device.body_info.ip_rating %}{{ device.body_info.ip_rating }}{% else %}none{% endif %}
           </div>
         </div>
       </div>
@@ -349,23 +407,35 @@
       <div class="divide-y">
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Type</div>
-          <div>AMOLED, 1B colors, 144Hz, HDR10+, 4500 nits (peak)</div>
+          <div>{% if device.display_info.display_type %}{{ device.display_info.display_type }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Size</div>
-          <div>6.78 inches, 111.5 cm2 (~89.7% screen-to-body ratio)</div>
+          <div>{% if device.display_info.size %}{{ device.display_info.size }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Resolution</div>
-          <div>1260 x 2800 pixels, 20:9 ratio (~452 ppi density)</div>
+          <div>{% if device.display_info.resolution %}{{ device.display_info.resolution }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Protection</div>
-          <div>Schott Xensation Up</div>
+          <div>{% if device.display_info.protection %}{{ device.display_info.protection }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Features</div>
-          <div>Always-on display</div>
+          <div class="font-medium">Refresh Rate</div>
+          <div>{% if device.display_info.refresh_rate %}{{ device.display_info.refresh_rate }}{% else %}none{% endif %}</div>
+        </div>
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Pixel Density</div>
+          <div>{% if device.display_info.pixel_density %}{{ device.display_info.pixel_density }}{% else %}none{% endif %}</div>
+        </div>
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Aspect Ratio</div>
+          <div>{% if device.display_info.aspect_ratio %}{{ device.display_info.aspect_ratio }}{% else %}none{% endif %}</div>
+        </div>
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Screen To Body Ratio</div>
+          <div>{% if device.display_info.screen_to_body_ratio %}{{ device.display_info.screen_to_body_ratio }}{% else %}none{% endif %}</div>
         </div>
       </div>
     </div>
@@ -394,22 +464,21 @@
       <div class="divide-y">
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">OS</div>
-          <div>Android 15, up to 3 major Android upgrades, Funtouch 15</div>
+          <div>{% if device.platform_info.os %}{{ device.platform_info.os }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Chipset</div>
-          <div>Qualcomm SM8635 Snapdragon 8s Gen 3 (4 nm)</div>
+          <div>{% if device.platform_info.chipset_version_1 %}{{ device.platform_info.chipset_version_1 }}{% else %}none{% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">CPU</div>
           <div>
-            Octa-core (1x3.0 GHz Cortex-X4 & 4x2.8 GHz Cortex-A720 & 3x2.0 GHz
-            Cortex-A520)
+            {% if device.platform_info.cpu_version_1%}{{ device.platform_info.cpu_version_1 }}{% else %}none{% endif %}
           </div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">GPU</div>
-          <div>Adreno 735</div>
+          <div>{% if device.platform_info.gpu %}{{ device.platform_info.gpu }}{% else %}none{% endif %}</div>
         </div>
       </div>
     </div>
@@ -443,19 +512,45 @@
       </div>
       <div class="divide-y">
         <div class="grid grid-cols-2 p-4 bg-yellow-50">
-          <div class="font-medium">Dual</div>
+          <div class="font-medium">{% if main_cameras %}
+            {% for camera in main_cameras %}
+              {{ camera.camera_count }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          {% else %}
+            none
+          {% endif %}</div>
           <div>
-            <div>50 MP, f/1.8, (wide), 1/1.95", 0.8μm, PDAF, OIS</div>
-            <div>8 MP, f/2.2, (ultrawide), 1/4.0", 1.12μm</div>
+            <div>
+                {% if main_cameras %}
+                {% for camera in main_cameras %}
+                  {{ camera.camera_specs }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+              {% else %}
+                none
+              {% endif %}
+            </div>
+            
           </div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Features</div>
-          <div>LED flash, panorama, HDR</div>
+          <div>{% if main_cameras %}
+            {% for camera in main_cameras %}
+              {{ camera.features }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          {% else %}
+            none
+          {% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Video</div>
-          <div>4K@30/60fps, 1080p, gyro-EIS, OIS</div>
+          <div>{% if main_cameras %}
+            {% for camera in main_cameras %}
+              {{ camera.video_specs }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          {% else %}
+            none
+          {% endif %}</div>
         </div>
       </div>
     </div>
@@ -483,12 +578,30 @@
       </div>
       <div class="divide-y">
         <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Single</div>
-          <div>32 MP, f/2.5, (wide), 1/3.1", 0.7μm</div>
+          <div class="font-medium">{% if selfie_cameras %}
+            {% for camera in selfie_cameras %}
+              {{ camera.camera_count }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          {% else %}
+            none
+          {% endif %}</div>
+          <div>{% if selfie_cameras %}
+            {% for camera in selfie_cameras %}
+              {{ camera.camera_specs }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          {% else %}
+            none
+          {% endif %}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Video</div>
-          <div>4K@30/60fps, 1080p, gyro-EIS</div>
+          <div>{% if selfie_cameras %}
+            {% for camera in selfie_cameras %}
+              {{ camera.video_specs }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          {% else %}
+            Node
+          {% endif %}</div>
         </div>
       </div>
     </div>
@@ -553,10 +666,6 @@
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">NFC</div>
             <div>{{ connectivity_info.nfc }}</div>
-        </div>
-        <div class="grid grid-cols-2 p-4">
-            <div class="font-medium">Radio</div>
-            <div>{{ connectivity_info.radio }}</div>
         </div>
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">USB</div>

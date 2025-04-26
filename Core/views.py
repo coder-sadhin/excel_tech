@@ -68,17 +68,17 @@ class ProductDetailView(DetailView):
         
         # Fix: For one-to-one relationships, check if they exist
         try:
-            context['sound_info'] = device.sound_info
+            context['sound_info'] = device.sound_info.first()
         except Sound.DoesNotExist:
             context['sound_info'] = None
             
         try:
-            context['connectivity_info'] = device.connectivity_info
+            context['connectivity_info'] = device.connectivity_info.first()
         except Connectivity.DoesNotExist:
             context['connectivity_info'] = None
             
         try:
-            context['features_info'] = device.features_info
+            context['features_info'] = device.features_info.first()
         except Features.DoesNotExist:
             context['features_info'] = None
             
