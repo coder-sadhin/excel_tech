@@ -244,7 +244,7 @@ CAMERA_COUNT_CHOICES = [
 
 # this is the model for cameraInfo
 class MainCamera(BaseModel):
-    device = models.ForeignKey(
+    device = models.OneToOneField(
         "Device",
         on_delete=models.CASCADE,
         related_name="main_camera_info",
@@ -266,7 +266,7 @@ class MainCamera(BaseModel):
         return f"{self.device.model_name} - Main Camera"
 
 class SelfieCamera(BaseModel):
-    device = models.ForeignKey(
+    device = models.OneToOneField(
         "Device",
         on_delete=models.CASCADE,
         related_name="selfie_camera_info",
@@ -286,7 +286,7 @@ class SelfieCamera(BaseModel):
 
 # this is the model for soundInfo
 class Sound(BaseModel):
-    device = models.ForeignKey(
+    device = models.OneToOneField(
         "Device",
         on_delete=models.CASCADE,
         related_name="sound_info",
@@ -304,7 +304,7 @@ class Sound(BaseModel):
 
 # this is the model for connectivityInfo
 class Connectivity(BaseModel):
-    device = models.ForeignKey(
+    device = models.OneToOneField(
         "Device",
         on_delete=models.CASCADE,
         related_name="connectivity_info",
@@ -338,7 +338,7 @@ class Connectivity(BaseModel):
 
 # this is the model for featuresInfo
 class Features(BaseModel):
-    device = models.ForeignKey(
+    device = models.OneToOneField(
         "Device",
         on_delete=models.CASCADE,
         related_name="features_info",
@@ -363,7 +363,7 @@ class Features(BaseModel):
 
 # this is the model for batteryInfo
 class Battery(BaseModel):
-    device = models.ForeignKey(
+    device = models.OneToOneField(
         "Device",
         on_delete=models.CASCADE,
         related_name="batteries",

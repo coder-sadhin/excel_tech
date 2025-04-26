@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 # Create your views here.
 from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
-from products.models import Category, Device, Device_Brand
+from products.models import Category, Device, Device_Brand, Features, Sound, Memory, Battery, Connectivity, MainCamera, SelfieCamera
 from django.contrib import messages
 
 class HomeView(TemplateView):
@@ -24,7 +24,7 @@ class HomeView(TemplateView):
         context['devices'] = Device.objects.filter(available=True).prefetch_related('variants', 'images')
         context['discount_message'] = "Up to 30% off on select devices!"
 
-        print("25",context['devices'])
+        # Remove debug print statement
         return context
     
     
@@ -36,6 +36,7 @@ class OfferingView(TemplateView):
         return context
     
     
+
 # this is the view for the product detail page
 class ProductDetailView(DetailView):
     model = Device
@@ -44,14 +45,6 @@ class ProductDetailView(DetailView):
     slug_field = 'device_ref'
     slug_url_kwarg = 'device_ref'
 
-    # def get_queryset(self):
-    #     return Device.objects.select_related(
-    #         'brand', 'device_type', 'description', 'platform_info',
-    #         'display_info', 'network_info', 'body_info', 'expert_rating'
-    #     ).prefetch_related(
-    #         'variants', 'colors', 'images', 'main_camera_info', 'selfie_camera_info',
-    #         'sound_info', 'connectivity_info', 'features_info', 'batteries'
-    #     )
     def get_queryset(self):
         return Device.objects.select_related(
             'device_type', 'platform_info', 'display_info', 'body_info'
@@ -64,6 +57,33 @@ class ProductDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         device = self.get_object()
 
+        # Add all related data to context
+        context['variants'] = device.variants.all().order_by('price')
+        context['colors'] = device.colors.all()
+        context['images'] = device.images.all()
+        
+        # Fix: Use proper attribute checking and handle relationships correctly
+        context['main_cameras'] = device.main_camera_info.all() if hasattr(device, 'main_camera_info') and device.main_camera_info.exists() else []
+        context['selfie_cameras'] = device.selfie_camera_info.all() if hasattr(device, 'selfie_camera_info') and device.selfie_camera_info.exists() else []
+        
+        # Fix: For one-to-one relationships, check if they exist
+        try:
+            context['sound_info'] = device.sound_info
+        except Sound.DoesNotExist:
+            context['sound_info'] = None
+            
+        try:
+            context['connectivity_info'] = device.connectivity_info
+        except Connectivity.DoesNotExist:
+            context['connectivity_info'] = None
+
+        try:
+            context['features_info'] = device.features_info
+        except Features.DoesNotExist:
+            context['features_info'] = None
+            
+        context['batteries'] = device.batteries.all() if hasattr(device, 'batteries') and device.batteries.exists() else []
+        
         # Welcome message
         if self.request.user.is_authenticated:
             context['welcome_message'] = f"Welcome, {self.request.user.first_name} ({self.request.user.email})!"
@@ -79,32 +99,6 @@ class ProductDetailView(DetailView):
         ).exclude(device_ref=device.device_ref)[:4]
 
         return context
-
-
-class ProductDetailView(DetailView):
-    model = Device
-    template_name = 'product/details_page.html'
-    context_object_name = 'device'
-    slug_field = 'device_ref'
-    slug_url_kwarg = 'device_ref'
-
-    def get_queryset(self):
-        return Device.objects.select_related(
-            'device_type',  # This is a ForeignKey
-            'platform_info',  # Platform info is linked via OneToOneField
-            'display_info',   # Display info is linked via OneToOneField
-            'body_info'       # Body info is linked via OneToOneField
-        ).prefetch_related(
-            'variants',  # Variants are linked via a reverse relation from DeviceVariant
-            'colors',    # Colors are linked via a ManyToManyField
-            'images',    # Images are linked via a reverse relation from DeviceImage
-            'main_camera_info',  # Main camera info is linked via a ForeignKey
-            'selfie_camera_info',  # Selfie camera info is linked via a ForeignKey
-            'sound_info',         # Sound info is linked via a ForeignKey
-            'connectivity_info',  # Connectivity info is linked via a ForeignKey
-            'features_info',      # Features info is linked via a ForeignKey
-            'batteries'           # Batteries are linked via a reverse relation from Battery
-        )
 
 
 class CartView(TemplateView):
@@ -125,14 +119,22 @@ class CartView(TemplateView):
             variant_id = item_data.get('variant_id')
             color_id = item_data.get('color_id')
             
-            # Calculate item total
-            item_total = device.price * quantity
+            # Fix: Get variant and use its price instead of device.price
+            variant = None
+            if variant_id:
+                variant = get_object_or_404(device.variants, id=variant_id)
+                item_total = variant.price * quantity
+            else:
+                # Fallback to first variant if none specified
+                variant = device.variants.first()
+                item_total = variant.price * quantity if variant else 0
+                
             total += item_total
             
             cart_items.append({
                 'device': device,
+                'variant': variant,
                 'quantity': quantity,
-                'variant_id': variant_id,
                 'color_id': color_id,
                 'item_total': item_total
             })
