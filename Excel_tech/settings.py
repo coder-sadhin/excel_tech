@@ -24,10 +24,9 @@ INSTALLED_APPS = [
     'Core',
     'accounts',
     'products',
-    'Coupon',
+    'Accessories',
     'Order',
     'Wallet'
-
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'

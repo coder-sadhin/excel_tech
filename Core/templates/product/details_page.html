@@ -63,7 +63,7 @@
           class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full"
           >In Stock</span
         >
-        <span class="text-gray-500 text-sm">Product Code: AGL28742</span>
+        <span class="text-gray-500 text-sm">Product Code: {{device.device_ref|upper }}</span>
       </div>
      <!-- Color Selection -->
 <div class="mt-6">
@@ -136,7 +136,7 @@
 
       <!-- Storage Selection -->
 <div class="mt-6">
-    <p class="text-gray-800 font-semibold">Storage:</p>
+    <p class="text-gray-800 font-semibold">Storage: (RAM / ROM)</p>
     <div class="flex flex-wrap gap-2 mt-3">
       {% if device.variants.all %}
         <template x-for="storage in [{% for variant in device.variants.all %}'{{ variant.ram }} / {{ variant.storage}}'{% if not forloop.last %}, {% endif %}{% endfor %}]">
@@ -211,67 +211,67 @@
   </div>
 
   <!-- Pros and Cons Section -->
-<div class="mt-8">
+  <div class="mt-8  hidden">
     <h2 class="text-2xl font-bold text-gray-900 pb-2 border-b-4 border-blue-500 inline-block">Pro and cons</h2>
     
     <div class="grid md:grid-cols-2 gap-6 mt-4">
-        <!-- Pros Column -->
-        <div class="bg-green-500 rounded-lg overflow-hidden">
-            <div class="bg-green-500 text-white text-xl font-bold p-3">Pros</div>
-            <div class="bg-white p-4">
-                <ul class="space-y-3">
-                    {% if device.pros %}
-                        {% for pro in device.pros.all %}
-                        <li class="flex items-start">
-                            <span class="text-green-500 mr-2">✓</span>
-                            <span>{{ pro.description }}</span>
-                        </li>
-                        {% endfor %}
-                    {% else %}
-                        <li class="flex items-start">
-                            <span class="text-green-500 mr-2">✓</span>
-                            <span>{{ device.display_info.display_type }}, {{ device.display_info.refresh_rate }} refresh.</span>
-                        </li>
-                        <li class="flex items-start">
-                            <span class="text-green-500 mr-2">✓</span>
-                            <span>{{ device.platform_info.chipset_version_1 }}</span>
-                        </li>
-                    {% endif %}
-                </ul>
-            </div>
+      <!-- Pros Column -->
+      <div class="bg-green-500 rounded-lg overflow-hidden">
+        <div class="bg-green-500 text-white text-xl font-bold p-3">Pros</div>
+          <div class="bg-white p-4">
+            <ul class="space-y-3">
+              {% if device.pros %}
+                  {% for pro in device.pros.all %}
+                  <li class="flex items-start">
+                      <span class="text-green-500 mr-2">✓</span>
+                      <span>{{ pro.description }}</span>
+                  </li>
+                  {% endfor %}
+              {% else %}
+                  <li class="flex items-start">
+                      <span class="text-green-500 mr-2">✓</span>
+                      <span>{{ device.display_info.display_type }}, {{ device.display_info.refresh_rate }} refresh.</span>
+                  </li>
+                  <li class="flex items-start">
+                      <span class="text-green-500 mr-2">✓</span>
+                      <span>{{ device.platform_info.chipset_version_1 }}</span>
+                  </li>
+              {% endif %}
+            </ul>
+          </div>
         </div>
-        
+      
         <!-- Cons Column -->
         <div class="bg-red-500 rounded-lg overflow-hidden">
-            <div class="bg-red-500 text-white text-xl font-bold p-3">Cons</div>
+          <div class="bg-red-500 text-white text-xl font-bold p-3">Cons</div>
             <div class="bg-white p-4">
-                <ul class="space-y-3">
-                    {% if device.cons %}
-                        {% for con in device.cons.all %}
-                        <li class="flex items-start">
-                            <span class="text-red-500 mr-2">✕</span>
-                            <span>{{ con.description }}</span>
-                        </li>
-                        {% endfor %}
-                    {% else %}
-                        {% if sound_info.jack_3_5mm == 'No' %}
-                        <li class="flex items-start">
-                            <span class="text-red-500 mr-2">✕</span>
-                            <span>No 3.5mm audio jack.</span>
-                        </li>
-                        {% endif %}
-                        {% if connectivity_info.nfc == 'No' %}
-                        <li class="flex items-start">
-                            <span class="text-red-500 mr-2">✕</span>
-                            <span>No NFC connectivity.</span>
-                        </li>
-                        {% endif %}
+              <ul class="space-y-3">
+                {% if device.cons %}
+                    {% for con in device.cons.all %}
+                    <li class="flex items-start">
+                        <span class="text-red-500 mr-2">✕</span>
+                        <span>{{ con.description }}</span>
+                    </li>
+                    {% endfor %}
+                {% else %}
+                    {% if sound_info.jack_3_5mm == 'No' %}
+                    <li class="flex items-start">
+                        <span class="text-red-500 mr-2">✕</span>
+                        <span>No 3.5mm audio jack.</span>
+                    </li>
                     {% endif %}
-                </ul>
+                    {% if connectivity_info.nfc == 'No' %}
+                    <li class="flex items-start">
+                        <span class="text-red-500 mr-2">✕</span>
+                        <span>No NFC connectivity.</span>
+                    </li>
+                    {% endif %}
+                {% endif %}
+              </ul>
             </div>
-        </div>
-    </div>
-</div>
+          </div>
+      </div>
+  </div>
 
   <!-- Specifications Section -->
   <div class="mt-8">

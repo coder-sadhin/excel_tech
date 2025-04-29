@@ -8,7 +8,7 @@ import math
 from django.db.models import Sum, F
 from django.core.validators import MinValueValidator
 
-from Coupon.models import Coupon
+from Core.models import Coupon
 from products.models import Cart, Device, DeviceVariant
 
 

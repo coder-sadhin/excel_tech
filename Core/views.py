@@ -3,7 +3,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 # Create your views here.
 from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
-from products.models import Category, Device, Device_Brand, Features, Sound, Memory, Battery, Connectivity, MainCamera, SelfieCamera
+from Core.models import Brand, Category, Color
+from products.models import Device, Features, Sound, Memory, Battery, Connectivity, MainCamera, SelfieCamera
 from django.contrib import messages
 
 class HomeView(TemplateView):
@@ -20,7 +21,7 @@ class HomeView(TemplateView):
         context['site_title'] = "Mobile Device Shop"
         context['featured_products'] = Device.objects.filter(is_featured=True)[:6]
         context['categories'] = Category.objects.all()
-        context['brands'] = Device_Brand.objects.all()
+        context['brands'] = Brand.objects.all()
         context['devices'] = Device.objects.filter(available=True).prefetch_related('variants', 'images')
         context['discount_message'] = "Up to 30% off on select devices!"
 
@@ -68,17 +69,17 @@ class ProductDetailView(DetailView):
         
         # Fix: For one-to-one relationships, check if they exist
         try:
-            context['sound_info'] = device.sound_info.first()
+            context['sound_info'] = device.sound_info
         except Sound.DoesNotExist:
             context['sound_info'] = None
             
         try:
-            context['connectivity_info'] = device.connectivity_info.first()
+            context['connectivity_info'] = device.connectivity_info
         except Connectivity.DoesNotExist:
             context['connectivity_info'] = None
 
         try:
-            context['features_info'] = device.features_info.first()
+            context['features_info'] = device.features_info
         except Features.DoesNotExist:
             context['features_info'] = None
             

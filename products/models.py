@@ -8,6 +8,8 @@ import math
 from django.db.models import Sum, F
 from django.core.validators import MinValueValidator
 
+from Core.models import Category, Color
+
 
 # Create your models here.
 class BaseModel(models.Model):
@@ -16,42 +18,6 @@ class BaseModel(models.Model):
 
     class Meta:
         abstract = True
-
-
-class Device_Brand(BaseModel):
-    brand = models.CharField(max_length=100)
-    image = models.ImageField(
-        upload_to="brands/",
-        blank=True,
-        null=True,
-        help_text="Upload one representative image for brands."
-    )
-
-    def __str__(self):
-        return self.brand
-
-
-# this is the model for category
-class Category(BaseModel):
-    name = models.CharField(max_length=100, unique=True, db_index=True)
-    image = models.ImageField(
-        upload_to='category_images/', 
-        blank=True, 
-        null=True,
-        help_text="Upload one representative image for Category."
-    )
-
-    def __str__(self):
-        return self.name
-
-
-# this is the model for color
-class Color(BaseModel):
-    name = models.CharField(max_length=50, unique=True, db_index=True)
-    hex_code = models.CharField(max_length=7, default="#FFFFFF")
-
-    def __str__(self):
-        return self.name
 
 # this is the model for device
 class Device(BaseModel):
@@ -97,23 +63,29 @@ class DeviceVariant(BaseModel):
         Device, on_delete=models.CASCADE, related_name="variants"
     )
 
-    ram = models.CharField(max_length=50, null=True, blank=True,)  # e.g., 8GB
-    storage = models.CharField(max_length=50, null=True, blank=True,)  # e.g., 256GB, 1TB
+    ram = models.CharField(max_length=50, null=True, blank=True)  # e.g., 8GB
+    storage = models.CharField(max_length=50, null=True, blank=True)  # e.g., 256GB, 1TB
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    stock = models.PositiveIntegerField(default=0, help_text="Available stock for this variant")
 
     @property
     def final_price_bdt(self):
         delivery_cost = self.device.device_type.delivery_cost
         profit_margin = self.device.profit_margin
-
-        # Base price + delivery cost + profit
         return self.price + delivery_cost + profit_margin
 
     def __str__(self):
-        return (
-            f"{self.device.model_name} - {self.ram}+{self.storage} - {self.price} BDT"
-        )
+        return f"{self.device.model_name} - {self.ram}+{self.storage} - {self.price} BDT"
+    
+# this is the model for color base stock
+class ColorStock(BaseModel):
+    variant = models.ForeignKey(
+        DeviceVariant, on_delete=models.CASCADE, related_name="color_stocks"
+    )
+    color = models.CharField(max_length=50)  # e.g., "Black", "Silver"
+    stock = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.variant} - {self.color}: {self.stock}"
 
 # this is the model for device image
 class DeviceImage(BaseModel):  # Inherit from BaseModel

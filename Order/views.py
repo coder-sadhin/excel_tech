@@ -1,6 +1,6 @@
 from django.shortcuts import render
 
-from Coupon.models import Coupon
+from Core.models import Coupon
 
 # Create your views here.
 
