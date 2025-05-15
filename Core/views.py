@@ -136,6 +136,7 @@ class AccessoriseDetailView(DetailView):
         # Add all related data to context
         context['images'] = accessorise.images.all()
         context['colors'] = accessorise.colors.all()
+        context['accessory'] = accessorise
         
         # Welcome message
         if self.request.user.is_authenticated:
