@@ -116,26 +116,12 @@ class CartItemInline(admin.TabularInline):
 
 @admin.register(Cart)
 class CartAdmin(admin.ModelAdmin):
-    list_display = ('user', 'created_at', 'updated_at', 'item_count')
-    inlines = [CartItemInline]
-
-    def item_count(self, obj):
-        return obj.items.count()
-    item_count.short_description = 'Number of Items'
+    list_display = ('user', 'total_price', 'coupon', 'discount')
+    readonly_fields = ('total_price',)
+    search_fields = ('user__username',)
 
 
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):
-    list_display = ('cart', 'product', 'variant', 'color', 'quantity', 'price', 'total_price')
-    list_filter = ('cart', 'product', 'variant', 'color')
-    search_fields = ('cart__user__username', 'product__model_name', 'variant__sku')
-
-    readonly_fields = ('price', 'total_price')
-
-    @admin.display(description='Price')
-    def price(self, obj):
-        return obj.price
-
-    @admin.display(description='Total Price')
-    def total_price(self, obj):
-        return obj.total_price
+    list_display = ('cart', 'product',  'quantity', 'unit_price', 'total_price')
+    autocomplete_fields = ['product']

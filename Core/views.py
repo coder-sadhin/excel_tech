@@ -139,6 +139,7 @@ class AccessoriseDetailView(DetailView):
         # Add all related data to context
         context['images'] = accessorise.images.all()
         context['colors'] = accessorise.colors.all()
+        context['accessory'] = accessorise
         
         # Add price information
         context['price'] = accessorise.price
