@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import HomeView, OfferingView, ProductDetailView , CartView, AddToCartView, UpdateCartView, RemoveFromCartView, ClearCartView
+from .views import AccessoriseDetailView, HomeView, OfferingView, ProductDetailView , CartView, AddToCartView, UpdateCartView, RemoveFromCartView, ClearCartView
 
 urlpatterns = [
     # Add other URL patterns as needed
@@ -8,6 +8,7 @@ urlpatterns = [
 
     # this is the all urls form products app
     path('device/<str:device_ref>/', ProductDetailView.as_view(), name='product_detail'),
+    path('accessory/<slug:device_ref>/', AccessoriseDetailView.as_view(), name='accessory_detail'),
     
     
     

@@ -2,6 +2,7 @@ from django.db import models
 from decimal import Decimal
 from django.core.validators import MinValueValidator
 from products.models import Category, Color
+from django.utils import timezone
 
 
 # Create your models here.
@@ -15,8 +16,8 @@ class BaseModel(models.Model):
 # this is the model for device
 class Accessorise(BaseModel):
     name= models.CharField(max_length=100, help_text="e.g., 'iPhone 12 Pro Max'")
-    device_ref = models.CharField(max_length=20, unique=True, primary_key=True, blank=True, help_text="Auto generated device reference number")
-    is_featured = models.BooleanField(default=False, help_text="Is this device featured?")
+    device_ref = models.CharField(max_length=20, unique=True, primary_key=True, blank=True, editable=False)
+    is_featured = models.BooleanField(default=False, help_text="Is this device featured?") 
     
     available = models.BooleanField(
         default=True, help_text="Is the device available for sale?"
@@ -44,9 +45,21 @@ class Accessorise(BaseModel):
         delivery_cost = Decimal(self.delivery_cost)
         profit_margin = Decimal(self.profit_margin)
         return self.price + delivery_cost + profit_margin
+    
+    def save(self, *args, **kwargs):
+        if not self.device_ref:
+            now = timezone.now()
+            last_device = Accessorise.objects.order_by("-created_at").first()
+            try:
+                last_number = int(last_device.device_ref[-6:]) if last_device and last_device.device_ref else 0
+            except (ValueError, AttributeError):
+                last_number = 0
+            order_number = last_number + 1
+            self.device_ref = f"etl-a-{now.year % 100:02d}{order_number:06d}"
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.brand} {self.model_name}"
+        return f"{self.name}"
 
 
 # this is the model for device image
@@ -55,7 +68,7 @@ class AccessoriseImage(BaseModel):  # Inherit from BaseModel
     image_url = models.ImageField(upload_to="accessorise/")
 
     def __str__(self):
-        return f"{self.device.model_name} Image"
+        return f"{self.accessorise.name} Image"
     
 class AFeatures(BaseModel):
     accessorise = models.OneToOneField(
