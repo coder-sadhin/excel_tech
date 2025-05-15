@@ -395,7 +395,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
       {% for item in related_accessories %}
       <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-        <a href="{% url 'accessorise_detail' item.device_ref %}">
+        <a href="{% url 'accessory_detail' item.device_ref %}">
           {% if item.images.first %}
           <img src="{{ item.images.first.image_url.url }}" alt="{{ item.name }}" class="w-full h-48 object-cover">
           {% else %}

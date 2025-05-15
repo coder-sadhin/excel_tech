@@ -130,7 +130,7 @@ class AccessoriseDetailView(DetailView):
             'device_type', 'features'
         ).prefetch_related(
             'images', 'colors'
-        )
+        ).order_by('-created_at')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -146,21 +146,21 @@ class AccessoriseDetailView(DetailView):
         context['final_price'] = accessorise.final_price_bdt
         
         # Add color stock information (if you implement a stock system for accessories)
-        color_stocks = []
-        for color in accessorise.colors.all():
-            # You might need to create a ColorStock model for accessories
-            # For now, we'll assume all colors are in stock
-            color_stocks.append({
-                'color': color,
-                'stock': 10,  # Default stock value
-                'is_available': True
-            })
-        context['color_stocks'] = color_stocks
+        # color_stocks = []
+        # for color in accessorise.colors.all():
+        #     # You might need to create a ColorStock model for accessories
+        #     # For now, we'll assume all colors are in stock
+        #     color_stocks.append({
+        #         'color': color,
+        #         'stock': 10,  # Default stock value
+        #         'is_available': True
+        #     })
+        # context['color_stocks'] = color_stocks
         
         # Add features information
         try:
             context['features'] = accessorise.features
-        except AFeatures.DoesNotExist:
+        except Features.DoesNotExist:
             context['features'] = None
         
         # Welcome message
