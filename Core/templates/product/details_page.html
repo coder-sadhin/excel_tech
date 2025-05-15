@@ -56,7 +56,12 @@
         {{ device.brand }} {{ device.model_name }}
       </h1>
       <div class="flex items-center space-x-3 mt-3">
-        <p class="text-orange-600 font-bold text-xl">122500৳</p>
+        <p class="text-orange-600 font-bold text-2xl">
+          {% if device.price_info.price_details %}{{ device.price_info.price_details }}{% else %}None{% endif %}
+        </p>
+        {% if device.price_info.additional_prices %}
+        <span class="text-gray-500 text-sm line-through">{{ device.price_info.additional_prices }}</span>
+        {% endif %}
       </div>
       <div class="flex items-center space-x-4 mt-3">
         <span
@@ -65,64 +70,41 @@
         >
         <span class="text-gray-500 text-sm">Product Code: {{device.device_ref|upper }}</span>
       </div>
-     <!-- Color Selection -->
+<!-- Color Selection -->
 <div class="mt-6">
-    <p class="text-gray-800 font-semibold">Color:</p>
-    
-    <!-- Debug display to show selected color -->
-    <div class="text-xs text-gray-500 mb-2">Selected color: <span x-text="selectedColor"></span></div>
-    
-    <div class="flex space-x-3 mt-3">
-      {% if device.variants.all %}
-        {% with has_colors=False %}
-          {% for variant in device.variants.all %}
-            {% if variant.color %}
-              {% with has_colors=True %}{% endwith %}
-            {% endif %}
-          {% endfor %}
-          
-          {% if has_colors %}
-            <template
-              x-for="color in [
-                {% for variant in device.variants.all %}
-                  {% if variant.color %}
-                    {name: '{{ variant.color|lower }}', bg: '{% if variant.color|lower == "black" %}bg-black{% elif variant.color|lower == "white" %}bg-white border border-gray-200{% elif variant.color|lower == "gray" %}bg-gray-300{% elif variant.color|lower == "green" %}bg-green-200{% elif variant.color|lower == "blue" %}bg-blue-200{% elif variant.color|lower == "red" %}bg-red-200{% elif variant.color|lower == "yellow" %}bg-yellow-200{% elif variant.color|lower == "purple" %}bg-purple-200{% elif variant.color|lower == "pink" %}bg-pink-200{% else %}bg-gray-100 border border-gray-200{% endif %}'}{% if not forloop.last %},{% endif %}
-                  {% endif %}
-                {% endfor %}
-              ]"
-            >
-              <div
-                class="w-8 h-8 rounded-full cursor-pointer transition-transform"
-                :class="[color.bg, selectedColor === color.name ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : 'hover:scale-105']"
-                @click="selectedColor = color.name"
-                :title="color.name.charAt(0).toUpperCase() + color.name.slice(1)"
-              ></div>
-            </template>
-          {% else %}
-            <!-- Default colors when variants exist but no colors specified -->
-            <div class="w-8 h-8 rounded-full cursor-pointer transition-transform bg-black hover:scale-105" 
-                 :class="selectedColor === 'black' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : ''"
-                 @click="selectedColor = 'black'" 
-                 title="Black"></div>
-            <div class="w-8 h-8 rounded-full cursor-pointer transition-transform bg-white border border-gray-200 hover:scale-105" 
-                 :class="selectedColor === 'white' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : ''"
-                 @click="selectedColor = 'white'" 
-                 title="White"></div>
-          {% endif %}
-        {% endwith %}
-      {% else %}
-        <!-- Default colors when no variants exist -->
-        <div class="w-8 h-8 rounded-full cursor-pointer transition-transform bg-black hover:scale-105" 
-             :class="selectedColor === 'black' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : ''"
-             @click="selectedColor = 'black'" 
-             title="Black"></div>
-        <div class="w-8 h-8 rounded-full cursor-pointer transition-transform bg-white border border-gray-200 hover:scale-105" 
-             :class="selectedColor === 'white' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : ''"
-             @click="selectedColor = 'white'" 
-             title="White"></div>
-      {% endif %}
-    </div>
+  <p class="text-gray-800 font-semibold">Color:</p>
+  
+  <div class="flex flex-wrap gap-3 mt-3">
+    {% if colors %}
+      {% for color in colors %}
+        <div 
+          class="w-8 h-8 rounded-full cursor-pointer transition-transform border relative"
+          style="background-color: {% if color.name|lower == 'black' %}#000000{% elif color.name|lower == 'white' %}#FFFFFF{% elif color.name|lower == 'gray' %}#808080{% elif color.name|lower == 'green' %}#00A651{% elif color.name|lower == 'blue' %}#0066CC{% elif color.name|lower == 'red' %}#FF0000{% elif color.name|lower == 'yellow' %}#FFFF00{% elif color.name|lower == 'purple' %}#800080{% elif color.name|lower == 'pink' %}#FFC0CB{% else %}#CCCCCC{% endif %};"
+          :class="selectedColor === '{{ color.name|lower }}' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : 'hover:scale-105'"
+          @click="selectedColor = '{{ color.name|lower }}'"
+          title="{{ color.name }}"
+        >
+          <div x-show="getColorStock('{{ color.name|lower }}') <= 0" class="absolute inset-0 bg-gray-500 bg-opacity-50 rounded-full flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <!-- ... existing code ... -->
+    {% endif %}
   </div>
+  
+  <!-- Color name display with stock information -->
+  <div class="text-sm text-gray-700 mt-2">
+    <span x-text="selectedColor.charAt(0).toUpperCase() + selectedColor.slice(1)"></span>
+    <span x-show="getColorStock(selectedColor) <= 0" class="text-red-500 ml-2">(Out of Stock)</span>
+    <span x-show="getColorStock(selectedColor) > 0 && getColorStock(selectedColor) <= 5" class="text-orange-500 ml-2">(Low Stock: <span x-text="getColorStock(selectedColor)"></span> left)</span>
+  </div>
+</div>
+
+
 
       <!-- SIM Selection -->
       <div class="mt-6">
