@@ -3,9 +3,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 # Create your views here.
 from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
+from Accessories.models import Accessorise
 from Core.models import Brand, Category, Color
 from products.models import Device, Features, Sound, Memory, Battery, Connectivity, MainCamera, SelfieCamera
 from django.contrib import messages
+from itertools import chain
+from operator import attrgetter
+from django.http import HttpResponseRedirect
+from django.urls import reverse
 
 class HomeView(TemplateView):
     template_name = 'home.html'
@@ -16,13 +21,22 @@ class HomeView(TemplateView):
             context['welcome_message'] = f"Welcome, {self.request.user.first_name} ({self.request.user.email})!"
         else:
             context['welcome_message'] = "Welcome to our site! Please log in or register."
+        
+        device = Device.objects.filter(available=True).prefetch_related('variants', 'images')
+        accessorise = Accessorise.objects.filter(available=True).prefetch_related('images', "features")
+
+        combined_items = sorted(
+            chain(device, accessorise),
+            key=attrgetter('created_at'),
+            reverse=True
+        )
 
         # Add other context variables
         context['site_title'] = "Mobile Device Shop"
         context['featured_products'] = Device.objects.filter(is_featured=True)[:6]
         context['categories'] = Category.objects.all()
         context['brands'] = Brand.objects.all()
-        context['devices'] = Device.objects.filter(available=True).prefetch_related('variants', 'images')
+        context['devices'] = combined_items
         context['discount_message'] = "Up to 30% off on select devices!"
 
         # Remove debug print statement
@@ -63,9 +77,8 @@ class ProductDetailView(DetailView):
         context['colors'] = device.colors.all()
         context['images'] = device.images.all()
         
-        # Fix: Use proper attribute checking and handle relationships correctly
-        context['main_cameras'] = device.main_camera_info.all() if hasattr(device, 'main_camera_info') and device.main_camera_info.exists() else []
-        context['selfie_cameras'] = device.selfie_camera_info.all() if hasattr(device, 'selfie_camera_info') and device.selfie_camera_info.exists() else []
+        context['main_cameras'] = [device.main_camera_info] if device.main_camera_info else []
+        context['selfie_cameras'] = [device.selfie_camera_info] if device.selfie_camera_info else []
         
         # Fix: For one-to-one relationships, check if they exist
         try:
@@ -83,7 +96,7 @@ class ProductDetailView(DetailView):
         except Features.DoesNotExist:
             context['features_info'] = None
             
-        context['batteries'] = device.batteries.all() if hasattr(device, 'batteries') and device.batteries.exists() else []
+        context['batteries'] = [device.batteries] if hasattr(device, 'batteries') else []
         
         # Welcome message
         if self.request.user.is_authenticated:
@@ -100,6 +113,41 @@ class ProductDetailView(DetailView):
         ).exclude(device_ref=device.device_ref)[:4]
 
         return context
+    
+
+class AccessoriseDetailView(DetailView):
+    model = Accessorise
+    template_name = 'product/details_page_for_acc.html'
+    context_object_name = 'accessorise'
+    slug_field = 'device_ref'
+    slug_url_kwarg = 'device_ref'
+
+    def get_queryset(self):
+        return Accessorise.objects.select_related(
+            'device_type', 'features'
+        ).prefetch_related(
+            'images', 'colors'
+        )
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        accessorise = self.get_object()
+
+        # Add all related data to context
+        context['images'] = accessorise.images.all()
+        context['colors'] = accessorise.colors.all()
+        
+        # Welcome message
+        if self.request.user.is_authenticated:
+            context['welcome_message'] = f"Welcome, {self.request.user.first_name} ({self.request.user.email})!"
+        else:
+            context['welcome_message'] = "Welcome to our site! Please log in or register."
+
+        # Extra context
+        context['site_title'] = "Mobile Device Shop"
+
+        return context
+
 
 
 class CartView(TemplateView):

@@ -48,11 +48,11 @@ class Device(BaseModel):
             models.Index(fields=["available"]),
         ]
     
-    @property
-    def final_price_bdt(self):
-        delivery_cost = Decimal(self.device_type.delivery_cost)
-        profit_margin = Decimal(self.profit_margin)
-        return self.price + delivery_cost + profit_margin
+    # @property
+    # def final_price_bdt(self):
+    #     delivery_cost = Decimal(self.device_type.delivery_cost)
+    #     profit_margin = Decimal(self.profit_margin)
+    #     return self.price + delivery_cost + profit_margin
 
     def __str__(self):
         return f"{self.brand} {self.model_name}"

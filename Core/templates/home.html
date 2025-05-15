@@ -85,11 +85,16 @@
                             {% endif %}
                         {% endwith %}
 
-
                         {% if device.device_ref %}
-                            <a href="{% url 'product_detail' device.device_ref %}" class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">
-                                Go Details
-                            </a>
+                            {% if device.device_type.name == "Mobile" or device.device_type.name == "Laptop" %}
+                                <a href="{% url 'product_detail' device.device_ref %}" class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">
+                                    Go Details
+                                </a>
+                            {% else %}
+                                <a href="{% url 'accessory_detail' device.device_ref %}" class="mt-2 bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600">
+                                    Go Details
+                                </a>
+                            {% endif %}
                         {% else %}
                             <span class="mt-2 inline-block bg-gray-400 text-white px-4 py-2 rounded-md cursor-not-allowed">
                                 No Details

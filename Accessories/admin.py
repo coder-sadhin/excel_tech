@@ -20,11 +20,10 @@ class AccessoriseAdmin(admin.ModelAdmin):
     list_display = ('device_ref', 'name', 'brand_and_model', 'price', 'available', 'is_featured')
     list_filter = ('available', 'is_featured', 'device_type', 'colors')
     search_fields = ('name', 'device_ref', 'features__brand', 'features__model')
-    prepopulated_fields = {'device_ref': ('name',)}
     inlines = [FeaturesInline, AccessoriseImageInline]
     fieldsets = (
         (None, {
-            'fields': ('device_ref', 'name', 'description')
+            'fields': ( 'name', 'description')
         }),
         ('Pricing & Availability', {
             'fields': ('price', 'profit_margin', 'delivery_cost', 'discount', 'available', 'is_featured')
