@@ -80,41 +80,10 @@ class ProductDetailView(DetailView):
         context['colors'] = device.colors.all()
         context['images'] = device.images.all()
         
-<<<<<<< HEAD
-        # Add color stock information
-        color_stocks = []
-        for variant in variants:
-            # Get color stocks for this variant
-            variant_color_stocks = variant.color_stocks.all()
-            for color_stock in variant_color_stocks:
-                color_stocks.append({
-                    'variant': variant,
-                    'color': color_stock.color,
-                    'stock': color_stock.stock,
-                    'is_available': color_stock.stock > 0
-                })
-        context['color_stocks'] = color_stocks
-
-        # Use try/except for single related objects, wrap in list if template requires it
-        try:
-            main_camera = device.main_camera_info
-            context['main_cameras'] = [main_camera] # Wrap in list
-        except MainCamera.DoesNotExist:
-            context['main_cameras'] = []
-
-        try:
-            selfie_camera = device.selfie_camera_info
-            context['selfie_cameras'] = [selfie_camera] # Wrap in list
-        except SelfieCamera.DoesNotExist:
-            context['selfie_cameras'] = []
-
-        # Keep try/except for other potentially single relationships
-=======
         context['main_cameras'] = [device.main_camera_info] if device.main_camera_info else []
         context['selfie_cameras'] = [device.selfie_camera_info] if device.selfie_camera_info else []
         
         # Fix: For one-to-one relationships, check if they exist
->>>>>>> akkas
         try:
             context['sound_info'] = device.sound_info
         except Sound.DoesNotExist:
@@ -129,20 +98,9 @@ class ProductDetailView(DetailView):
             context['features_info'] = device.features_info
         except Features.DoesNotExist:
             context['features_info'] = None
-<<<<<<< HEAD
-
-        # Apply same pattern for batteries, assuming it's single based on prior errors
-        try:
-            battery = device.batteries
-            context['batteries'] = [battery] # Wrap in list
-        except Battery.DoesNotExist:
-            context['batteries'] = []
-
-=======
             
         context['batteries'] = [device.batteries] if hasattr(device, 'batteries') else []
         
->>>>>>> akkas
         # Welcome message
         if self.request.user.is_authenticated:
             context['welcome_message'] = f"Welcome, {self.request.user.first_name} ({self.request.user.email})!"
@@ -182,6 +140,28 @@ class AccessoriseDetailView(DetailView):
         context['images'] = accessorise.images.all()
         context['colors'] = accessorise.colors.all()
         
+        # Add price information
+        context['price'] = accessorise.price
+        context['final_price'] = accessorise.final_price_bdt
+        
+        # Add color stock information (if you implement a stock system for accessories)
+        color_stocks = []
+        for color in accessorise.colors.all():
+            # You might need to create a ColorStock model for accessories
+            # For now, we'll assume all colors are in stock
+            color_stocks.append({
+                'color': color,
+                'stock': 10,  # Default stock value
+                'is_available': True
+            })
+        context['color_stocks'] = color_stocks
+        
+        # Add features information
+        try:
+            context['features'] = accessorise.features
+        except AFeatures.DoesNotExist:
+            context['features'] = None
+        
         # Welcome message
         if self.request.user.is_authenticated:
             context['welcome_message'] = f"Welcome, {self.request.user.first_name} ({self.request.user.email})!"
@@ -190,6 +170,11 @@ class AccessoriseDetailView(DetailView):
 
         # Extra context
         context['site_title'] = "Mobile Device Shop"
+        
+        # Related accessories (e.g., same type)
+        context['related_accessories'] = Accessorise.objects.filter(
+            device_type=accessorise.device_type
+        ).exclude(device_ref=accessorise.device_ref)[:4]
 
         return context
 
