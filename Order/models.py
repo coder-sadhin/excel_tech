@@ -37,14 +37,15 @@ class Order(BaseModel):
     Delivery_type_CHOICES = [
         ("cod", "Cash on Delivery"),
         ("preorder", "Pre-order"),
-        ("prepaid", "Pyment Now"),
+        ("prepaid", "Pay Now"),
     ]
-    delivery_type = models.CharField(max_length=100, choices=Delivery_type_CHOICES, default="cod", help_text="chooce delivery type")
+    delivery_type = models.CharField(max_length=100, choices=Delivery_type_CHOICES, default="cod")
 
     PAYMENT_METHOD_CHOICES = [
         ("wallet", "Pay from Wallet"),
         ("mobile_banking", "Mobile Banking"),
         ("bank_transfer", "Bank Transfer"),
+        ("combined", "Combined Payment"),
     ]
     MOBILE_BANK_CHOICES = [
         ("bkash", "Bkash"),
@@ -52,13 +53,9 @@ class Order(BaseModel):
         ("nogod", "Nogod"),
     ]
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, blank=True, null=True)
-
-    # For mobile banking
     mobile_bank = models.CharField(max_length=20, choices=MOBILE_BANK_CHOICES, blank=True, null=True)
     mobile_account_number = models.CharField(max_length=50, blank=True, null=True)
     reference_id = models.CharField(max_length=50, blank=True, null=True)
-
-    # For bank transfer
     bank_name = models.CharField(max_length=100, blank=True, null=True)
     account_holder_name = models.CharField(max_length=100, blank=True, null=True)
     bank_account_number = models.CharField(max_length=50, blank=True, null=True)
@@ -69,9 +66,9 @@ class Order(BaseModel):
         ("verified", "Payment Verified"),
         ("rejected", "Payment Rejected"),
     ]
-    payment_later = models.BooleanField(default=False, help_text="If True, payment will be verified later")
+    payment_later = models.BooleanField(default=False)
     payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default="pending")
-    
+
     ORDER_STATUS_CHOICES = [
         ("pending", "Pending"),
         ("confirmed", "Confirmed"),
@@ -82,13 +79,11 @@ class Order(BaseModel):
     ]
     order_status = models.CharField(max_length=20, choices=ORDER_STATUS_CHOICES, default="pending")
 
-    # Order Tracking
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE)
-    cat_char = models.CharField(max_length=100, blank=True, null=True, help_text="e.g., 'Smartphone > S', 'Tablet > T', etc.")
+    cat_char = models.CharField(max_length=100, blank=True, null=True)
     order_ref = models.CharField(max_length=100, unique=True, blank=True, null=True)
     
-    # Customer Information
     full_name = models.CharField(max_length=100)
     email = models.EmailField()
     phone = models.CharField(max_length=20)
@@ -97,20 +92,14 @@ class Order(BaseModel):
     postal_code = models.CharField(max_length=20)
     notes = models.TextField(blank=True, null=True)
 
-    # Pyment Amount Checker
-    amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)   # How much customer already paid
-    amount_due = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)    # How much customer still needs to pay
-    
-    # Device Total Price
-    total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)  # What the customer needs to pay
-    total_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)   # Your internal cost (profit calculation)
-
-    # after apply coupon
+    amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    amount_due = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    total_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     coupon = models.ForeignKey(Coupon, on_delete=models.SET_NULL, blank=True, null=True)
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     final_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
 
-    
     def __str__(self):
         return f"Order #{self.id} by {self.user.username if self.user else 'Guest'}"
     
@@ -118,14 +107,13 @@ class Order(BaseModel):
         return dict(self.ORDER_STATUS_CHOICES).get(self.order_status, self.order_status)
 
     def calculate_total_price(self):
-        # Called after order is saved and OrderItems are created
         return self.items.aggregate(total=Sum("total_price"))["total"] or Decimal("0.00")
     
     def calculate_total_cost(self):
-        # Called after order is saved and OrderItems are created
         return self.items.aggregate(total=Sum("total_cost"))["total"] or Decimal("0.00")
 
     def generate_order_ref(self):
+        from datetime import datetime
         now = datetime.now()
         year = now.year
         month = now.month
@@ -137,39 +125,23 @@ class Order(BaseModel):
         sequential_number.current_number += 1
         sequential_number.save()
         padded_number = f"{sequential_number.current_number:05d}"
-        return f"EXT-{self.categories_charecteristics}-{year}{month:02d}-{padded_number}"
+        return f"EXT-{self.cat_char or 'UNK'}-{year}{month:02d}-{padded_number}"
 
     def save(self, *args, **kwargs):
-        # Calculate total price and cost before saving
         is_new = self.pk is None
-        old_status = None
-
-        if not is_new:
-            try:
-                old_status = Order.objects.get(pk=self.pk).status
-            except Order.DoesNotExist:
-                pass
-        # 🚫 Do NOT access self.items or any reverse relations here
         if not self.order_ref:
             self.order_ref = self.generate_order_ref()
-        
         super().save(*args, **kwargs)
-        
-        if is_new or (old_status and old_status != self.status):
-            OrderStatusHistory.objects.create(order=self, status=self.status)
-            
 
 class OrderItem(BaseModel):
     order = models.ForeignKey(Order, related_name="items", on_delete=models.CASCADE)
     product = models.ForeignKey(Device, on_delete=models.SET_NULL, null=True, blank=True)
-
-    product_name= models.CharField(max_length=255, help_text="Product name to display")
+    product_name = models.CharField(max_length=255)
     variant = models.ForeignKey(DeviceVariant, on_delete=models.SET_NULL, null=True, blank=True)
-    model_name = models.CharField(max_length=255, help_text="Unique model identifier")
-    brand = models.CharField(max_length=100, blank=True, null=True, default="Unknown", help_text="Brand name of the product")
+    model_name = models.CharField(max_length=255)
+    brand = models.CharField(max_length=100, blank=True, null=True, default="Unknown")
     quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
-    color = models.CharField(max_length=50, blank=True, null=True, help_text="Color of the product")
-
+    color = models.CharField(max_length=50, blank=True, null=True)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     original_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     shipping_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
@@ -178,7 +150,7 @@ class OrderItem(BaseModel):
     total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
 
     def __str__(self):
-        return f"{self.quantity} x {self.name if self.name else 'Unknown Product'}"
+        return f"{self.quantity} x {self.product_name if self.product_name else 'Unknown Product'}"
 
     def save(self, *args, **kwargs):
         self.total_price = Decimal(self.unit_price) * self.quantity

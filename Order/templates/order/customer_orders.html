@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6">Your Orders</h1>
+
+    <!-- Wallet Balance -->
+    <div class="mb-6">
+        <p class="text-lg"><strong>Wallet Balance:</strong> BDT {{ wallet_balance|floatformat:2 }}</p>
+    </div>
+
+    <!-- Orders List -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+        <div class="p-4">
+            <h2 class="text-lg font-bold mb-4">Order History</h2>
+            {% if page_obj %}
+                <div class="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b text-sm font-medium text-gray-600">
+                    <div class="col-span-2">Order Ref</div>
+                    <div class="col-span-2">Date</div>
+                    <div class="col-span-2">Status</div>
+                    <div class="col-span-2">Delivery Type</div>
+                    <div class="col-span-2 text-right">Total</div>
+                    <div class="col-span-2 text-right">Actions</div>
+                </div>
+                {% for order in page_obj %}
+                    <div class="grid grid-cols-12 gap-4 p-4 border-b items-center">
+                        <div class="col-span-2">
+                            <a href="{% url 'order_detail' order_ref=order.order_ref %}" class="text-orange-500 hover:underline">{{ order.order_ref }}</a>
+                        </div>
+                        <div class="col-span-2">{{ order.created_at|date:"Y-m-d" }}</div>
+                        <div class="col-span-2">{{ order.get_order_status_display }}</div>
+                        <div class="col-span-2">{{ order.get_delivery_type_display }}</div>
+                        <div class="col-span-2 text-right">BDT {{ order.final_price|floatformat:2 }}</div>
+                        <div class="col-span-2 text-right">
+                            <a href="{% url 'order_detail' order_ref=order.order_ref %}" class="text-orange-500 hover:underline">View Details</a>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="p-8 text-center text-gray-500">
+                        You have no orders.
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="p-8 text-center text-gray-500">
+                    You have no orders.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <div class="flex justify-center space-x-2">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-orange-500 text-white rounded hover:bg-orange-600">Previous</a>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                <a href="?page={{ num }}" class="px-4 py-2 {% if page_obj.number == num %}bg-orange-500 text-white{% else %}bg-gray-200 text-gray-700{% endif %} rounded hover:bg-orange-600 hover:text-white">{{ num }}</a>
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-orange-500 text-white rounded hover:bg-orange-600">Next</a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="inline-block bg-orange-500 text-white px-6 py-3 rounded hover:bg-orange-600 transition mt-6">Continue Shopping</a>
+</div>
+{% endblock %}

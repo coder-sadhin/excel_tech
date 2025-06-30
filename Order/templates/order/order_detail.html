@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6">Order Details - #{{ order.order_ref }}</h1>
+
+    <!-- Order Summary -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
+        <div class="p-4">
+            <h2 class="text-lg font-bold mb-4">Order Summary</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <p><strong>Order Reference:</strong> {{ order.order_ref }}</p>
+                    <p><strong>Order Date:</strong> {{ order.created_at|date:"Y-m-d H:i:s" }}</p>
+                    <p><strong>Order Status:</strong> {{ order.get_order_status_display }}</p>
+                    <p><strong>Delivery Type:</strong> {{ order.get_delivery_type_display }}</p>
+                    <p><strong>Payment Status:</strong> {{ order.get_payment_status_display }}</p>
+                    {% if order.payment_method %}
+                        <p><strong>Payment Method:</strong> {{ order.get_payment_method_display }}</p>
+                    {% endif %}
+                    {% if order.payment_method in 'mobile_banking combined' %}
+                        <p><strong>Mobile Bank:</strong> {{ order.get_mobile_bank_display }}</p>
+                        <p><strong>Mobile Account Number:</strong> {{ order.mobile_account_number }}</p>
+                        <p><strong>Reference ID:</strong> {{ order.reference_id }}</p>
+                    {% endif %}
+                    {% if order.payment_method in 'bank_transfer combined' %}
+                        <p><strong>Bank Name:</strong> {{ order.bank_name }}</p>
+                        <p><strong>Account Holder Name:</strong> {{ order.account_holder_name }}</p>
+                        <p><strong>Bank Account Number:</strong> {{ order.bank_account_number }}</p>
+                        {% if order.receipt_image %}
+                            <p><strong>Payment Receipt:</strong> <a href="{{ order.receipt_image.url }}" target="_blank">View Receipt</a></p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                <div>
+                    <p><strong>Full Name:</strong> {{ order.full_name }}</p>
+                    <p><strong>Email:</strong> {{ order.email }}</p>
+                    <p><strong>Phone:</strong> {{ order.phone }}</p>
+                    <p><strong>Address:</strong> {{ order.full_address }}, {{ order.city }}, {{ order.postal_code }}</p>
+                    {% if order.notes %}
+                        <p><strong>Notes:</strong> {{ order.notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b text-sm font-medium text-gray-600">
+                <div class="col-span-1">Image</div>
+                <div class="col-span-3">Product Name</div>
+                <div class="col-span-3">Model</div>
+                <div class="col-span-2 text-center">Quantity</div>
+                <div class="col-span-1 text-right">Unit Price</div>
+                <div class="col-span-2 text-right">Total</div>
+            </div>
+            {% for item in order_items %}
+                <div class="grid grid-cols-12 gap-4 p-4 border-b items-center">
+                    <div class="col-span-1">
+                        <img src="{{ item.product.images.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=80' }}" alt="Product Image" class="w-16 h-16 object-contain">
+                    </div>
+                    <div class="col-span-3">
+                        <span class="font-medium">{{ item.product_name }}</span>
+                        <p class="text-sm text-gray-600">
+                            {% if item.is_preorder %}
+                                <span class="text-red-500">Pre Order</span>
+                            {% else %}
+                                <span class="text-green-500">In Stock</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-span-3 text-sm text-gray-600">
+                        <div>Brand: <span class="text-orange-500">{{ item.brand }}</span></div>
+                        <div>{{ item.variant.ram }} / {{ item.variant.storage }}, {{ item.color|capfirst }}</div>
+                    </div>
+                    <div class="col-span-2 text-center">{{ item.quantity }}</div>
+                    <div class="col-span-1 text-right">{{ item.unit_price|floatformat:2 }}</div>
+                    <div class="col-span-2 text-right">{{ item.total_price|floatformat:2 }}</div>
+                </div>
+            {% empty %}
+                <div class="p-8 text-center text-gray-500">
+                    No items in this order.
+                </div>
+            {% endfor %}
+            <div class="p-4 space-y-3">
+                <div class="flex justify-between">
+                    <span class="font-medium">Sub-Total:</span>
+                    <span class="text-orange-500 font-medium">BDT {{ order.total_price|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-medium">Delivery Charge:</span>
+                    <span class="text-gray-500">(included in total)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-medium">Total Discount:</span>
+                    <span>BDT {{ order.discount_amount|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-medium">Amount Paid:</span>
+                    <span>BDT {{ order.amount_paid|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-medium">Amount Due:</span>
+                    <span>BDT {{ order.amount_due|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t">
+                    <span class="font-bold">Total:</span>
+                    <span class="text-orange-500 font-bold">BDT {{ order.final_price|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="font-medium">Wallet Balance:</span>
+                    <span>BDT {{ wallet_balance|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="{% url 'home' %}" class="inline-block bg-orange-500 text-white px-6 py-3 rounded hover:bg-orange-600 transition">Continue Shopping</a>
+</div>
+{% endblock %}

@@ -33,7 +33,7 @@ class OrderAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Order Info", {
-            'fields': ('user', 'cart', 'cat_char', 'order_ref', 'tracking_number', 'order_status')
+            'fields': ('user', 'cart', 'cat_char', 'order_ref', 'order_status')
         }),
         ("Payment Info", {
             'fields': ('delivery_type', 'payment_method', 'mobile_bank', 'mobile_account_number', 'reference_id', 'bank_name', 'account_holder_name', 'bank_account_number', 'receipt_image', 'payment_status', 'payment_later')
