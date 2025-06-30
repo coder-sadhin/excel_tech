@@ -69,6 +69,22 @@ class Coupon(BaseModel):
         from django.utils import timezone
         now = timezone.now()
         return self.active and self.valid_from <= now <= self.valid_to
+    
+    def get_discount_amount(self, order_total):
+        if not self.is_valid():
+            return Decimal('0.00')
+        
+        if order_total < self.minimum_order_amount:
+            return Decimal('0.00')
+        
+        if self.discount_amount is not None:
+            return self.discount_amount
+        
+        if self.discount_percentage is not None:
+            discount = Decimal(self.discount_percentage / 100) * Decimal(order_total)
+            return min(discount, order_total)
+        
+        return Decimal('0.00')
 
     def __str__(self):
         return self.code

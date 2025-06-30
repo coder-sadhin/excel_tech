@@ -380,7 +380,7 @@ class Cart(BaseModel):
         if not coupon.is_valid():
             raise ValidationError("This coupon is invalid or expired.")
         self.coupon = coupon
-        self.discount = coupon.get_discount_amount(subtotal=self.total_price)
+        self.discount = coupon.get_discount_amount(self.total_price)
         self.save()
         self.update_total()
 
@@ -399,6 +399,7 @@ class CartItem(BaseModel):
     color = models.CharField(max_length=50, blank=True, null=True)
     model = models.CharField(max_length=50, blank=True, null=True)
     ram = models.CharField(max_length=50, blank=True, null=True)
+    is_preorder = models.BooleanField(default=False)
     storage = models.CharField(max_length=50, blank=True, null=True)
     unit_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)

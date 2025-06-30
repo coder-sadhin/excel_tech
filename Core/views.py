@@ -1,16 +1,19 @@
+from django.forms import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 # Create your views here.
 from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
 from Accessories.models import Accessorise
-from Core.models import Brand, Category, Color
-from products.models import Device, Features, Sound, Memory, Battery, Connectivity, MainCamera, SelfieCamera
+from Core.models import Brand, Category, Color, Coupon
+from products.models import Cart, CartItem, Device, DeviceVariant, Features, Sound, Memory, Battery, Connectivity, MainCamera, SelfieCamera
 from django.contrib import messages
 from itertools import chain
 from operator import attrgetter
 from django.http import HttpResponseRedirect
 from django.urls import reverse
+from decimal import Decimal
+from django.db.models import Prefetch
 
 class HomeView(TemplateView):
     template_name = 'home.html'
@@ -144,20 +147,6 @@ class AccessoriseDetailView(DetailView):
         # Add price information
         context['price'] = accessorise.price
         context['final_price'] = accessorise.final_price_bdt
-        
-        # Add color stock information (if you implement a stock system for accessories)
-        # color_stocks = []
-        # for color in accessorise.colors.all():
-        #     # You might need to create a ColorStock model for accessories
-        #     # For now, we'll assume all colors are in stock
-        #     color_stocks.append({
-        #         'color': color,
-        #         'stock': 10,  # Default stock value
-        #         'is_available': True
-        #     })
-        # context['color_stocks'] = color_stocks
-        
-        # Add features information
         try:
             context['features'] = accessorise.features
         except Features.DoesNotExist:
@@ -179,162 +168,269 @@ class AccessoriseDetailView(DetailView):
 
         return context
 
-
-
 class CartView(TemplateView):
     template_name = 'cart/cart.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        # Get cart from session or initialize empty cart
-        cart = self.request.session.get('cart', {})
         cart_items = []
-        total = 0
+        subtotal = 0
+        discount = 0
 
-        # Process cart items
-        for device_ref, item_data in cart.items():
-            try:
-                device = Device.objects.prefetch_related('variants').get(device_ref=device_ref)
-            except Device.DoesNotExist:
-                # Handle case where device_ref in cart is invalid (e.g., remove it)
-                messages.error(self.request, f"Device with ref {device_ref} not found. Removed from cart.")
-                del cart[device_ref]
-                self.request.session['cart'] = cart
-                self.request.session.modified = True
-                continue # Skip to next item
+        if not self.request.user.is_authenticated:
+            messages.error(self.request, "Please log in to view your cart.")
+            context['cart_items'] = []
+            context['subtotal'] = 0
+            context['discount'] = 0
+            context['total'] = 0
+            return context
 
-            quantity = item_data.get('quantity', 1)
-            variant_id = item_data.get('variant_id')
-            color_id = item_data.get('color_id') # Assuming you might use this later
+        try:
+            cart = Cart.objects.prefetch_related(
+                Prefetch('items', queryset=CartItem.objects.select_related('product', 'variant'))
+            ).get(user=self.request.user)
+        except Cart.DoesNotExist:
+            context['cart_items'] = []
+            context['subtotal'] = 0
+            context['discount'] = 0
+            context['total'] = 0
+            return context
 
-            # Get variant and use its price
-            variant = None
-            item_total = 0
-            try:
-                if variant_id:
-                    # Use filter().first() to avoid DoesNotExist if variant removed after adding to cart
-                    variant = device.variants.filter(id=variant_id).first()
-                    if variant:
-                        item_total = variant.price * quantity
-                    else:
-                         messages.warning(self.request, f"Selected variant for {device.name} no longer available. Please re-select.")
-                         # Optionally remove/reset item in cart here
-                else:
-                    # Fallback to first variant if none specified in cart
-                    variant = device.variants.order_by('price').first()
-                    if variant:
-                        item_total = variant.price * quantity
-                    else:
-                        # Handle case where device has NO variants at all
-                        messages.error(self.request, f"Device {device.name} has no available variants.")
-                        # Optionally remove/reset item in cart here
+        for item in cart.items.all():
+            device = item.product
+            variant = item.variant
+            color = item.color
 
-            except Exception as e: # Catch potential errors during variant lookup/price calculation
-                 messages.error(self.request, f"Error processing item {device.name}: {e}")
-                 # Optionally remove/reset item in cart here
+            if not device or not variant:
+                messages.error(self.request, f"Invalid item {item.name} in cart. Removed.")
+                item.delete()
+                continue
 
-            total += item_total
+            color_stock = variant.color_stocks.filter(color__iexact=color).first()
+            is_preorder = item.is_preorder or (not color_stock or color_stock.stock <= 0)
+            item_total = item.total_price
+            subtotal += item_total
 
             cart_items.append({
+                'id': item.id,
                 'device': device,
-                'variant': variant, # Will be None if not found or error occurred
-                'quantity': quantity,
-                'color_id': color_id,
-                'item_total': item_total
+                'variant': variant,
+                'color': color,
+                'quantity': item.quantity,
+                'unit_price': item.unit_price,
+                'item_total': item_total,
+                'is_preorder': is_preorder,
+                'stock': color_stock.stock if color_stock else 0
             })
 
+        cart.update_total()
+        discount = cart.discount  # Get discount from Cart model
         context['cart_items'] = cart_items
-        context['subtotal'] = total
-        context['total'] = total  # Will be updated if you add shipping, discounts, etc.
+        context['subtotal'] = subtotal
+        context['discount'] = discount
+        context['total'] = cart.total_price
 
         return context
+
+    def post(self, request, *args, **kwargs):
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            action = request.POST.get('action')
+            item_id = request.POST.get('item_id')
+
+            if not request.user.is_authenticated:
+                return JsonResponse({'status': 'error', 'message': 'Please log in.'}, status=401)
+
+            try:
+                cart = Cart.objects.get(user=request.user)
+            except Cart.DoesNotExist:
+                return JsonResponse({'status': 'error', 'message': 'Cart not found.'}, status=404)
+
+            if action == 'remove':
+                try:
+                    item = cart.items.get(id=item_id)
+                    item.delete()
+                    cart.update_total()
+                    return JsonResponse({
+                        'status': 'success',
+                        'message': 'Item removed from cart.',
+                        'cart_count': cart.items.count(),
+                        'total': str(cart.total_price),
+                        'discount': str(cart.discount)
+                    })
+                except CartItem.DoesNotExist:
+                    return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
+
+            elif action == 'update_quantity':
+                try:
+                    item = cart.items.get(id=item_id)
+                    quantity = int(request.POST.get('quantity', 1))
+                    if quantity < 1:
+                        quantity = 1
+
+                    color_stock = item.variant.color_stocks.filter(color__iexact=item.color).first()
+                    if not item.is_preorder and color_stock and color_stock.stock > 0 and quantity > color_stock.stock:
+                        return JsonResponse({
+                            'status': 'error',
+                            'message': f'Only {color_stock.stock} items available for {item.color}.'
+                        }, status=400)
+
+                    item.quantity = quantity
+                    item.save()
+                    cart.update_total()
+                    return JsonResponse({
+                        'status': 'success',
+                        'message': 'Quantity updated.',
+                        'cart_count': cart.items.count(),
+                        'item_total': str(item.total_price),
+                        'total': str(cart.total_price),
+                        'discount': str(cart.discount)
+                    })
+                except CartItem.DoesNotExist:
+                    return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
+                except ValueError:
+                    return JsonResponse({'status': 'error', 'message': 'Invalid quantity.'}, status=400)
+
+        return redirect('cart')
+
+class ApplyCouponView(View):
+    def post(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse({'status': 'error', 'message': 'Please log in.'}, status=401)
+
+        coupon_code = request.POST.get('coupon_code')
+        if not coupon_code:
+            return JsonResponse({'status': 'error', 'message': 'Coupon code is required.'}, status=400)
+
+        try:
+            cart = Cart.objects.get(user=request.user)
+            coupon = Coupon.objects.get(code=coupon_code)
+            cart.add_coupon(coupon)
+            return JsonResponse({
+                'status': 'success',
+                'message': f'Coupon {coupon_code} applied successfully.',
+                'discount': str(cart.discount),
+                'total': str(cart.total_price)
+            })
+        except Cart.DoesNotExist:
+            return JsonResponse({'status': 'error', 'message': 'Cart not found.'}, status=404)
+        except Coupon.DoesNotExist:
+            return JsonResponse({'status': 'error', 'message': 'Invalid coupon code.'}, status=400)
+        except ValidationError as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+        return redirect('cart')
 
 
 class AddToCartView(View):
     def post(self, request, *args, **kwargs):
         device_ref = request.POST.get('device_ref')
-        quantity_str = request.POST.get('quantity', '1')
         variant_id = request.POST.get('variant_id')
-        color_id = request.POST.get('color_id') # Store color if needed
+        color = request.POST.get('color')
+        quantity_str = request.POST.get('quantity', '1')
+
+        # Debug logging
+        print(f"AddToCart: device_ref={device_ref}, variant_id={variant_id}, color={color}, quantity_str={quantity_str}")
 
         # Basic validation
-        if not device_ref:
-             messages.error(request, "Device reference missing.")
-             return redirect(request.META.get('HTTP_REFERER', 'home')) # Redirect back
+        if not device_ref or not color or not variant_id:
+            messages.error(request, "Device reference, variant, or color missing.")
+            print("Validation failed: Missing device_ref, color, or variant_id")
+            return redirect(request.META.get('HTTP_REFERER', 'home'))
 
         try:
             quantity = int(quantity_str)
             if quantity < 1:
-                quantity = 1 # Ensure quantity is at least 1
+                quantity = 1
         except ValueError:
             messages.error(request, "Invalid quantity specified.")
+            print(f"Validation failed: Invalid quantity {quantity_str}")
             return redirect(request.META.get('HTTP_REFERER', 'home'))
 
-        # Check if device exists
+        # Fetch device with variants and color stocks
         try:
-            device = Device.objects.prefetch_related('variants').get(device_ref=device_ref)
+            device = Device.objects.prefetch_related(
+                Prefetch('variants', queryset=DeviceVariant.objects.prefetch_related('color_stocks'))
+            ).get(device_ref=device_ref)
         except Device.DoesNotExist:
             messages.error(request, "Device not found.")
+            print(f"Device not found: device_ref={device_ref}")
             return redirect(request.META.get('HTTP_REFERER', 'home'))
 
-        # Check if selected variant exists for this device (if provided)
-        selected_variant = None
-        if variant_id:
-            try:
-                selected_variant = device.variants.get(id=variant_id)
-            except device.variants.model.DoesNotExist:
-                 messages.error(request, "Selected variant not found for this device.")
-                 return redirect(request.META.get('HTTP_REFERER', 'home'))
+        # Validate variant
+        try:
+            variant = device.variants.get(id=variant_id)
+        except DeviceVariant.DoesNotExist:
+            messages.error(request, "Selected variant not found.")
+            print(f"Variant not found: variant_id={variant_id}")
+            return redirect(request.META.get('HTTP_REFERER', 'home'))
+
+        # Validate color and check stock
+        color_stock = variant.color_stocks.filter(color__iexact=color).first()
+        is_preorder = not color_stock or color_stock.stock <= 0
+        print(f"Color stock: color={color}, stock={color_stock.stock if color_stock else 0}, is_preorder={is_preorder}")
+
+        # Allow preorder items even if color_stock is None
+        if not is_preorder and color_stock.stock < quantity:
+            messages.error(request, f"Only {color_stock.stock} items available for {color}.")
+            print(f"Stock check failed: stock={color_stock.stock}, requested={quantity}")
+            return redirect(request.META.get('HTTP_REFERER', 'home'))
+
+        # Get or create cart
+        if request.user.is_authenticated:
+            cart, created = Cart.objects.get_or_create(user=request.user)
         else:
-            # If no variant ID provided, maybe default to first or require selection?
-            # For now, let's assume variant_id is required if device has variants
-            if device.variants.exists():
-                 messages.error(request, "Please select a device variant.")
-                 return redirect(request.META.get('HTTP_REFERER', 'home'))
-            # If device has no variants, variant_id can be None
+            messages.error(request, "Please log in to add items to cart.")
+            print("User not authenticated")
+            return redirect('login')
 
-        # Get or initialize the cart
-        cart = request.session.get('cart', {})
+        # Check for existing item
+        cart_item = cart.items.filter(
+            product=device,
+            variant=variant,
+            color=color
+        ).first()
 
-        # Use a unique key for cart item, e.g., device_ref + variant_id
-        # This prevents overwriting if adding the same device with a different variant
-        cart_item_key = f"{device_ref}"
-        if selected_variant:
-            cart_item_key += f"_{selected_variant.id}"
-
-        # Add or update item in cart
-        if cart_item_key in cart:
-            # Item already exists, update quantity (or replace, depending on desired logic)
-            cart[cart_item_key]['quantity'] += quantity
-            messages.info(request, f"Updated quantity for {device.name} in cart.")
+        if cart_item:
+            new_quantity = cart_item.quantity + quantity
+            if not is_preorder and color_stock and color_stock.stock < new_quantity:
+                messages.error(request, f"Cannot add {new_quantity} items. Only {color_stock.stock} available.")
+                print(f"Stock check failed for existing item: stock={color_stock.stock}, new_quantity={new_quantity}")
+                return redirect(request.META.get('HTTP_REFERER', 'home'))
+            cart_item.quantity = new_quantity
+            cart_item.is_preorder = is_preorder
+            cart_item.save()
+            messages.info(request, f"Updated quantity for {device.brand} {device.model_name} ({color}).")
+            print(f"Updated cart item: id={cart_item.id}, new_quantity={new_quantity}, is_preorder={is_preorder}")
         else:
-            # Add new item
-            cart[cart_item_key] = {
-                'quantity': quantity,
-                'variant_id': variant_id, # Store the actual variant ID used
-                'color_id': color_id,
-                'device_ref': device_ref # Store device_ref for easier lookup in CartView
-            }
-            messages.success(request, f"{device.name} added to cart successfully!")
+            cart_item = CartItem.objects.create(
+                cart=cart,
+                product=device,
+                variant=variant,
+                name=f"{device.brand} {device.model_name}",
+                color=color,
+                model=device.model_name,
+                ram=variant.ram,
+                storage=variant.storage,
+                unit_price=Decimal(variant.final_price_bdt),
+                quantity=quantity,
+                is_preorder=is_preorder
+            )
+            messages.success(request, f"{device.brand} {device.model_name} ({color}) added to cart!")
+            print(f"Created cart item: id={cart_item.id}, quantity={quantity}, is_preorder={is_preorder}")
 
-        # Save cart to session
-        request.session['cart'] = cart
-        request.session.modified = True
+        cart.update_total()
 
-        # Return JSON response for AJAX requests
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-            # Calculate total count for the badge/indicator
-            cart_count = sum(item.get('quantity', 0) for item in cart.values())
+            cart_count = sum(item.quantity for item in cart.items.all())
             return JsonResponse({
                 'status': 'success',
                 'message': 'Item added/updated in cart',
-                'cart_count': cart_count
+                'cart_count': cart_count,
+                'is_preorder': is_preorder
             })
 
-        # Redirect to cart page for regular requests (or back to product page)
-        # return redirect('cart')
-        return redirect(request.META.get('HTTP_REFERER', 'home')) # Redirect back
+        # return redirect(request.META.get('HTTP_REFERER', 'home'))
+        return redirect('cart')
 
 
 class UpdateCartView(View):
@@ -399,39 +495,74 @@ class UpdateCartView(View):
 
 class RemoveFromCartView(View):
     def post(self, request, *args, **kwargs):
-        # Use the cart_item_key passed from the form/AJAX request
-        cart_item_key = request.POST.get('cart_item_key')
+        item_id = request.POST.get('item_id')
 
-        if not cart_item_key:
+        # Debug logging
+        print(f"RemoveFromCart: item_id={item_id}")
+
+        # Validate item_id
+        if not item_id:
             messages.error(request, "Cart item identifier missing.")
+            print("Validation failed: Missing item_id")
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-                return JsonResponse({'status': 'error', 'message': 'Cart item key missing.'}, status=400)
+                return JsonResponse({'status': 'error', 'message': 'Cart item ID missing.'}, status=400)
             return redirect('cart')
 
-        # Get cart from session
-        cart = request.session.get('cart', {})
+        # Check authentication
+        if not request.user.is_authenticated:
+            messages.error(request, "Please log in to modify your cart.")
+            print("User not authenticated")
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({'status': 'error', 'message': 'Please log in.'}, status=401)
+            return redirect('login')
 
-        # Remove item if it exists
-        if cart_item_key in cart:
-            del cart[cart_item_key]
-            request.session['cart'] = cart
-            request.session.modified = True
-            messages.success(request, "Item removed from cart!")
-        else:
+        # Get cart
+        try:
+            cart = Cart.objects.get(user=self.request.user)
+        except Cart.DoesNotExist:
+            messages.error(request, "Cart not found.")
+            print(f"Cart not found for user {self.request.user.username}")
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({'status': 'error', 'message': 'Cart not found.'}, status=404)
+            return redirect('cart')
+
+        # Remove item
+        try:
+            item = cart.items.get(id=item_id)
+            item_name = item.name
+            item.delete()
+            messages.success(request, f"{item_name} removed from cart!")
+            print(f"Removed item: id={item_id}, name={item_name}")
+
+            # Delete cart if empty
+            if cart.items.count() == 0:
+                cart.delete()
+                print(f"Cart deleted for user {self.request.user.username} as it is empty")
+                cart = None
+        except CartItem.DoesNotExist:
             messages.warning(request, "Item was not found in cart.")
+            print(f"Item not found: item_id={item_id}")
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
+            return redirect('cart')
 
+        # Update cart total if cart still exists
+        if cart:
+            cart.update_total()
 
         # Return JSON response for AJAX requests
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-            cart_count = sum(item.get('quantity', 0) for item in cart.values())
+            cart_count = cart.items.count() if cart else 0
+            total = cart.total_price if cart else '0.00'
+            discount = cart.discount if cart else '0.00'
             return JsonResponse({
                 'status': 'success',
-                'message': 'Item removed from cart',
-                'cart_count': cart_count
-                # Include updated totals if needed
+                'message': 'Item removed from cart.',
+                'cart_count': cart_count,
+                'total': str(total),
+                'discount': str(discount)
             })
 
-        # Redirect to cart page for regular requests
         return redirect('cart')
 
 
