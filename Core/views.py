@@ -66,7 +66,7 @@ class ProductDetailView(DetailView):
             'device_type', 'platform_info', 'display_info', 'body_info'
         ).prefetch_related(
             'variants', 'colors', 'images', 'main_camera_info', 'selfie_camera_info',
-            'sound_info', 'connectivity_info', 'features_info', 'batteries'
+            'sound_info', 'connectivity_info', 'features_info', 'batteries','variants__color_stocks'
         )
 
     def get_context_data(self, **kwargs):

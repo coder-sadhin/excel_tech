@@ -70,7 +70,7 @@ class DeviceVariant(BaseModel):
 
     @property
     def final_price_bdt(self):
-        delivery_cost = self.device.device_type.delivery_cost
+        delivery_cost = self.device.delivery_cost
         profit_margin = self.device.profit_margin
         return self.price + delivery_cost + profit_margin
 
