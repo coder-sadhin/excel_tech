@@ -40,7 +40,7 @@ class Order(BaseModel):
         ("cod", "Cash on Delivery"),
         ("preorder", "Pre-order"),
         ("prepaid", "Pay Now"),
-        ("incash", "Incash Payment"),
+        ("incash", "InStore Cash Payment"),
     ]
     delivery_type = models.CharField(max_length=100, choices=Delivery_type_CHOICES, default="cod")
 
@@ -84,15 +84,12 @@ class Order(BaseModel):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE)
-    cat_char = models.CharField(max_length=100, blank=True, null=True)
     order_ref = models.CharField(max_length=100, unique=True, blank=True, null=True)
     
     full_name = models.CharField(max_length=100)
     email = models.EmailField()
     phone = models.CharField(max_length=20)
     full_address = models.CharField(max_length=255)
-    city = models.CharField(max_length=100)
-    postal_code = models.CharField(max_length=20)
     notes = models.TextField(blank=True, null=True)
 
     amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
@@ -103,6 +100,7 @@ class Order(BaseModel):
     total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     total_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     coupon = models.ForeignKey(Coupon, on_delete=models.SET_NULL, blank=True, null=True)
+    delivery_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     final_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
 
@@ -131,7 +129,7 @@ class Order(BaseModel):
         sequential_number.current_number += 1
         sequential_number.save()
         padded_number = f"{sequential_number.current_number:05d}"
-        return f"EXT-{self.cat_char or 'UNK'}-{year}{month:02d}-{padded_number}"
+        return f"EXT-{year}{month:02d}-{padded_number}"
 
     def save(self, *args, **kwargs):
         is_new = self.pk is None

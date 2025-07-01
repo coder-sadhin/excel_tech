@@ -23,6 +23,9 @@ class Cart(BaseModel):
     # apply coupon 
     coupon = models.ForeignKey('Core.Coupon', on_delete=models.SET_NULL, blank=True, null=True)
     discount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    delivery_location = models.CharField(max_length=255, blank=True, null=True, default='inside_dhaka')
+    delivery_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    # this is the total price before discount
 
     # total price after discount
     total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)

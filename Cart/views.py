@@ -641,6 +641,7 @@ class CartView(View):
                 total = subtotal + delivery_charge - (cart.discount or Decimal('0.00'))
 
                 cart.delivery_charge = delivery_charge  # If Cart model has delivery_charge field
+                cart.delivery_location = delivery_option  # If Cart model has delivery_location field
                 cart.update_total()
 
                 return JsonResponse({
@@ -746,7 +747,6 @@ class RemoveFromCartView(View):
             })
 
         return redirect('cart')
-
 
 class UpdateCartView(View):
     def post(self, request, *args, **kwargs):
