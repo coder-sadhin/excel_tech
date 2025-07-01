@@ -211,10 +211,19 @@
                         +
                     </button>
                 </div>
-                <button
-                    class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
-                    x-text="isPreOrder() ? 'Pre Order' : 'Buy Now'"
-                ></button>
+                <form method="POST" action="{% url 'add_to_cart' %}" x-ref="buyNowForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="device_ref" value="{{ device.device_ref }}" />
+                    <input type="hidden" name="variant_id" :value="getVariantId()" />
+                    <input type="hidden" name="color" :value="selectedColor" />
+                    <input type="hidden" name="quantity" :value="quantity" />
+                    <input type="hidden" name="buy_now" value="true" />
+                    <button
+                        type="submit"
+                        class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
+                        x-text="isPreOrder() ? 'Pre Order' : 'Buy Now'"
+                    ></button>
+                </form>
                 <form method="POST" action="{% url 'add_to_cart' %}">
                     {% csrf_token %}
                     <input

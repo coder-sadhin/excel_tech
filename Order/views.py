@@ -6,10 +6,11 @@ from django.shortcuts import redirect
 from django.db.models import Prefetch
 from django.core.exceptions import ValidationError
 from decimal import Decimal
+from Accessories.models import Accessorise
 from Core.models import Coupon
 from Wallet.models import Wallet
 from .models import Order, OrderItem
-from products.models import Cart, CartItem
+from products.models import Cart, CartItem, Device, DeviceVariant
 from django.core.paginator import Paginator
 
 # Create your views here.
@@ -52,7 +53,7 @@ class CheckoutView(View):
 
         try:
             cart = Cart.objects.prefetch_related(
-                Prefetch('items', queryset=CartItem.objects.select_related('product', 'variant'))
+                Prefetch('items', queryset=CartItem.objects.select_related('content_type'))
             ).get(user=request.user)
         except Cart.DoesNotExist:
             messages.error(request, "Your cart is empty.")
@@ -61,25 +62,36 @@ class CheckoutView(View):
         cart_items = []
         subtotal = Decimal('0.00')
         any_preorder = False
+        all_preorder = True
         for item in cart.items.all():
-            if not item.product or not item.variant:
+            try:
+                if item.content_type.model == 'device':
+                    product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
+                    variant = product.variants.get(ram=item.ram, storage=item.storage)
+                    stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                else:
+                    product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
+                    stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                item_total = item.total_price
+                subtotal += item_total
+                any_preorder = any_preorder or item.is_preorder
+                all_preorder = all_preorder and item.is_preorder
+                print(f"Processing item: {item.name}, {item.product.name}")
+                cart_items.append({
+                    'id': item.id,
+                    'product': product,
+                    'variant': variant if item.content_type.model == 'device' else None,
+                    'color': item.color,
+                    'quantity': item.quantity,
+                    'unit_price': item.unit_price,
+                    'item_total': item_total,
+                    'is_preorder': item.is_preorder,
+                    'stock': stock
+                })
+            except (Device.DoesNotExist, Accessorise.DoesNotExist, DeviceVariant.DoesNotExist):
                 messages.error(request, f"Invalid item {item.name} in cart. Removed.")
                 item.delete()
                 continue
-            item_total = item.total_price
-            subtotal += item_total
-            any_preorder = any_preorder or item.is_preorder
-            cart_items.append({
-                'id': item.id,
-                'device': item.product,
-                'variant': item.variant,
-                'color': item.color,
-                'quantity': item.quantity,
-                'unit_price': item.unit_price,
-                'item_total': item_total,
-                'is_preorder': item.is_preorder,
-                'stock': item.variant.color_stocks.filter(color__iexact=item.color).first().stock if item.variant.color_stocks.filter(color__iexact=item.color).exists() else 0
-            })
 
         cart.update_total()
         try:
@@ -97,6 +109,7 @@ class CheckoutView(View):
             'payment_methods': Order.PAYMENT_METHOD_CHOICES,
             'mobile_banks': Order.MOBILE_BANK_CHOICES,
             'any_preorder': any_preorder,
+            'all_preorder': all_preorder,
             'wallet_balance': wallet_balance
         }
         return self.render_to_response(context)
@@ -111,7 +124,7 @@ class CheckoutView(View):
 
         try:
             cart = Cart.objects.prefetch_related(
-                Prefetch('items', queryset=CartItem.objects.select_related('product', 'variant'))
+                Prefetch('items', queryset=CartItem.objects.select_related('content_type'))
             ).get(user=self.request.user)
         except Cart.DoesNotExist:
             messages.error(request, "Your cart is empty.")
@@ -130,6 +143,7 @@ class CheckoutView(View):
         notes = request.POST.get('notes')
         delivery_type = request.POST.get('delivery_type')
         payment_method = request.POST.get('payment_method')
+        combined_payment_type = request.POST.get('combined_payment_type')
         mobile_bank = request.POST.get('mobile_bank')
         mobile_account_number = request.POST.get('mobile_account_number')
         reference_id = request.POST.get('reference_id')
@@ -138,7 +152,7 @@ class CheckoutView(View):
         bank_account_number = request.POST.get('bank_account_number')
         receipt_image = request.FILES.get('receipt_image')
 
-        print(f"Checkout POST: full_name={full_name}, delivery_type={delivery_type}, payment_method={payment_method}, receipt_image={receipt_image}")
+        print(f"Checkout POST: full_name={full_name}, delivery_type={delivery_type}, payment_method={payment_method}, combined_payment_type={combined_payment_type}, receipt_image={receipt_image}")
 
         if not all([full_name, email, phone, full_address, city, postal_code, delivery_type]):
             messages.error(request, "All required fields must be filled.")
@@ -153,14 +167,29 @@ class CheckoutView(View):
             print("Validation failed: Invalid payment_method")
             return redirect('checkout')
 
-        if payment_method in ['mobile_banking', 'combined'] and not all([mobile_bank, mobile_account_number, reference_id]):
+        if payment_method == 'mobile_banking' and not all([mobile_bank, mobile_account_number, reference_id]):
             messages.error(request, "Mobile banking details are required.")
             print("Validation failed: Missing mobile banking details")
             return redirect('checkout')
 
-        if payment_method in ['bank_transfer', 'combined'] and not all([bank_name, account_holder_name, bank_account_number, receipt_image]):
+        if payment_method == 'bank_transfer' and not all([bank_name, account_holder_name, bank_account_number, receipt_image]):
             messages.error(request, "Bank transfer details and receipt image are required.")
             print("Validation failed: Missing bank transfer details or receipt image")
+            return redirect('checkout')
+
+        if payment_method == 'combined' and combined_payment_type not in ['mobile_banking', 'bank_transfer']:
+            messages.error(request, "Combined payment type is required.")
+            print("Validation failed: Missing combined_payment_type")
+            return redirect('checkout')
+
+        if payment_method == 'combined' and combined_payment_type == 'mobile_banking' and not all([mobile_bank, mobile_account_number, reference_id]):
+            messages.error(request, "Mobile banking details are required for combined payment.")
+            print("Validation failed: Missing mobile banking details for combined payment")
+            return redirect('checkout')
+
+        if payment_method == 'combined' and combined_payment_type == 'bank_transfer' and not all([bank_name, account_holder_name, bank_account_number, receipt_image]):
+            messages.error(request, "Bank transfer details and receipt image are required for combined payment.")
+            print("Validation failed: Missing bank transfer details or receipt image for combined payment")
             return redirect('checkout')
 
         # Check wallet balance for wallet or combined payment
@@ -228,11 +257,12 @@ class CheckoutView(View):
         for item in cart.items.all():
             OrderItem.objects.create(
                 order=order,
+                content_type=item.content_type,
+                object_id=item.object_id,
                 product=item.product,
                 product_name=item.name,
-                variant=item.variant,
                 model_name=item.model,
-                brand=item.product.brand if item.product else 'Unknown',
+                brand=item.product.brand if hasattr(item.product, 'brand') else None,
                 quantity=item.quantity,
                 color=item.color,
                 unit_price=item.unit_price,

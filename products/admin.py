@@ -124,4 +124,4 @@ class CartAdmin(admin.ModelAdmin):
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):
     list_display = ('cart', 'product',  'quantity', 'unit_price', 'total_price')
-    autocomplete_fields = ['product']
+    autocomplete_fields = []

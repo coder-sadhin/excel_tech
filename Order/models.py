@@ -7,7 +7,8 @@ from decimal import Decimal
 import math
 from django.db.models import Sum, F
 from django.core.validators import MinValueValidator
-
+from django.contrib.contenttypes.models import ContentType
+from django.contrib.contenttypes.fields import GenericForeignKey
 from Core.models import Coupon
 from products.models import Cart, Device, DeviceVariant
 
@@ -135,7 +136,9 @@ class Order(BaseModel):
 
 class OrderItem(BaseModel):
     order = models.ForeignKey(Order, related_name="items", on_delete=models.CASCADE)
-    product = models.ForeignKey(Device, on_delete=models.SET_NULL, null=True, blank=True)
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.CharField(max_length=20)
+    product = GenericForeignKey('content_type', 'object_id')
     product_name = models.CharField(max_length=255)
     variant = models.ForeignKey(DeviceVariant, on_delete=models.SET_NULL, null=True, blank=True)
     model_name = models.CharField(max_length=255)

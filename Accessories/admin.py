@@ -1,78 +1,111 @@
 from django.contrib import admin
-from .models import Accessorise, AccessoriseImage, AFeatures
+from django.db.models import Sum
+from .models import Accessorise, AccessoriseImage, AFeatures, AccessoryColorStock
 
-
-class FeaturesInline(admin.StackedInline):
-    model = AFeatures
-    can_delete = False
-    verbose_name_plural = 'Features'
-    fk_name = 'accessorise'
-
+class AccessoryColorStockInline(admin.TabularInline):
+    model = AccessoryColorStock
+    extra = 1
+    fields = ['color', 'stock']
+    readonly_fields = ['created_at', 'updated_at']
 
 class AccessoriseImageInline(admin.TabularInline):
     model = AccessoriseImage
     extra = 1
-    verbose_name_plural = 'Images'
+    fields = ['image_url']
+    readonly_fields = ['created_at', 'updated_at']
 
+class AFeaturesInline(admin.StackedInline):
+    model = AFeatures
+    extra = 0
+    fields = [
+        'brand', 'speaker', 'model', 'made_by', 'weight', 'battery', 'charging_port',
+        'Charging', 'charging_time', 'working_time', 'dimensions', 'display', 'resolution',
+        'os', 'processor', 'memory', 'connectivity', 'sensors', 'warranty', 'other_info'
+    ]
+    readonly_fields = ['created_at', 'updated_at']
 
 @admin.register(Accessorise)
 class AccessoriseAdmin(admin.ModelAdmin):
-    list_display = ('device_ref', 'name', 'brand_and_model', 'price', 'available', 'is_featured')
-    list_filter = ('available', 'is_featured', 'device_type', 'colors')
-    search_fields = ('name', 'device_ref', 'features__brand', 'features__model')
-    inlines = [FeaturesInline, AccessoriseImageInline]
+    list_display = ['device_ref', 'name', 'model', 'device_type', 'price', 'total_stock', 'is_featured', 'available', 'created_at']
+    list_filter = ['device_type', 'is_featured', 'available', 'created_at']
+    search_fields = ['name', 'device_ref', 'description']
+    inlines = [AccessoryColorStockInline, AccessoriseImageInline, AFeaturesInline]
     fieldsets = (
-        (None, {
-            'fields': ( 'name', 'description')
+        ('Basic Information', {
+            'fields': ('name', 'model', 'brand', 'device_type', 'is_featured', 'available')
         }),
-        ('Pricing & Availability', {
-            'fields': ('price', 'profit_margin', 'delivery_cost', 'discount', 'available', 'is_featured')
+        ('Pricing', {
+            'fields': ('price', 'profit_margin', 'delivery_cost', 'discount')
         }),
-        ('Category & Colors', {
-            'fields': ('device_type', 'colors')
+        ('Description', {
+            'fields': ('description',)
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
         }),
     )
+    readonly_fields = ['device_ref', 'created_at', 'updated_at']
+    list_editable = ['is_featured', 'available']
+    list_per_page = 20
 
-    def brand_and_model(self, obj):
-        if hasattr(obj, 'features'):
-            return f"{obj.features.brand} {obj.features.model}"
-        return "-"
-    brand_and_model.short_description = 'Brand & Model'
+    def total_stock(self, obj):
+        return obj.color_stocks.aggregate(total_stock=Sum('stock'))['total_stock'] or 0
+    total_stock.short_description = 'Total Stock'
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('device_type').prefetch_related('colors', 'color_stocks')
 
-@admin.register(AFeatures)
-class FeaturesAdmin(admin.ModelAdmin):
-    list_display = ('accessorise', 'brand', 'model', 'warranty', 'weight')
-    search_fields = ('brand', 'model', 'accessorise__name')
-    list_filter = ('brand',)
-    raw_id_fields = ('accessorise',)
-    fieldsets = (
-        ('Device Info', {
-            'fields': ('accessorise', 'brand', 'model', 'made_by')  # <-- keep it here
-        }),
-        ('Physical Specs', {
-            'fields': ('weight', 'dimensions')  # <-- remove 'made_by'
-        }),
-        ('Battery & Charging', {
-            'fields': ('battery', 'charging_port', 'Charging', 'charging_time', 'working_time')
-        }),
-        ('Display & Performance', {
-            'fields': ('display', 'resolution', 'os', 'processor', 'memory', 'connectivity', 'sensors')
-        }),
-        ('Warranty & Other Info', {
-            'fields': ('warranty', 'other_info')
-        }),
-    )
+@admin.register(AccessoryColorStock)
+class AccessoryColorStockAdmin(admin.ModelAdmin):
+    list_display = ['accessory', 'color', 'stock', 'created_at']
+    list_filter = ['color', 'created_at']
+    search_fields = ['accessory__name', 'accessory__device_ref', 'color__name']
+    readonly_fields = ['created_at', 'updated_at']
+    list_per_page = 20
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('accessory', 'color')
 
 @admin.register(AccessoriseImage)
 class AccessoriseImageAdmin(admin.ModelAdmin):
-    list_display = ('accessorise', 'image_preview')
-    raw_id_fields = ('accessorise',)
-    
-    def image_preview(self, obj):
-        if obj.image_url:
-            return f'<img src="{obj.image_url.url}" style="max-height: 100px;">'
-        return "-"
-    image_preview.allow_tags = True
-    image_preview.short_description = 'Preview'
+    list_display = ['accessorise', 'image_url', 'created_at']
+    list_filter = ['created_at']
+    search_fields = ['accessorise__name', 'accessorise__device_ref']
+    readonly_fields = ['created_at', 'updated_at']
+    list_per_page = 20
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('accessorise')
+
+@admin.register(AFeatures)
+class AFeaturesAdmin(admin.ModelAdmin):
+    list_display = ['accessorise', 'brand', 'model', 'created_at']
+    list_filter = ['created_at']
+    search_fields = ['accessorise__name', 'accessorise__device_ref', 'brand', 'model']
+    readonly_fields = ['created_at', 'updated_at']
+    fieldsets = (
+        ('Basic Information', {
+            'fields': ('accessorise', 'brand', 'model', 'made_by', 'weight')
+        }),
+        ('Technical Specifications', {
+            'fields': ('speaker', 'battery', 'charging_port', 'Charging', 'charging_time', 'working_time')
+        }),
+        ('Physical Specifications', {
+            'fields': ('dimensions', 'display', 'resolution')
+        }),
+        ('Software and Connectivity', {
+            'fields': ('os', 'processor', 'memory', 'connectivity', 'sensors')
+        }),
+        ('Additional Information', {
+            'fields': ('warranty', 'other_info')
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+    list_per_page = 20
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related('accessorise')
