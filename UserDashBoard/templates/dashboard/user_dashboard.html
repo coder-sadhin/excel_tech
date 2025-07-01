@@ -107,7 +107,7 @@
                                 {% endfor %}
                             </div>
                             <div class="mt-6">
-                                <a href="{% url 'dashboard:orders' %}" class="text-blue-600 hover:text-blue-500 font-medium">View all orders →</a>
+                                <a href="{% url 'user_dashboard:orders' %}" class="text-blue-600 hover:text-blue-500 font-medium">View all orders →</a>
                             </div>
                         {% else %}
                             <p class="text-gray-500 text-center py-8">No orders yet. <a href="{% url 'home' %}" class="text-blue-600 hover:text-blue-500">Start shopping!</a></p>
