@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Wallet Top-up Confirmation</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #4F46E5; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f9f9f9; }
+        .details { background: white; padding: 15px; margin: 15px 0; border-radius: 5px; }
+        .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+        .amount { font-size: 24px; font-weight: bold; color: #059669; }
+        .status { background: #FEF3C7; color: #92400E; padding: 5px 10px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ site_name }}</h1>
+            <h2>Wallet Top-up Confirmation</h2>
+        </div>
+        
+        <div class="content">
+            <p>Dear {{ user.get_full_name|default:user.username }},</p>
+            
+            <p>Your wallet top-up request has been successfully submitted and is now pending verification.</p>
+            
+            <div class="details">
+                <h3>Transaction Details:</h3>
+                <p><strong>Amount:</strong> <span class="amount">৳{{ amount }}</span></p>
+                <p><strong>Payment Method:</strong> {{ payment_method }}</p>
+                {% if reference_id %}
+                <p><strong>Reference ID:</strong> {{ reference_id }}</p>
+                {% endif %}
+                <p><strong>Status:</strong> <span class="status">Pending Verification</span></p>
+                <p><strong>Submitted:</strong> {{ topup.created_at|date:"F d, Y g:i A" }}</p>
+            </div>
+            
+            <div class="details">
+                <h3>What's Next?</h3>
+                <ul>
+                    <li>Our team will verify your payment within 24 hours</li>
+                    <li>You'll receive another email once verification is complete</li>
+                    <li>The amount will be added to your wallet after verification</li>
+                    <li>You can track the status in your dashboard</li>
+                </ul>
+            </div>
+            
+            <p>If you have any questions, please contact our support team.</p>
+            
+            <p>Thank you for choosing {{ site_name }}!</p>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated email. Please do not reply to this message.</p>
+            <p>© 2024 {{ site_name }}. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

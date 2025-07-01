@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Wallet Top-up Approved</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #28a745; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f8f9fa; }
+        .amount { font-size: 24px; font-weight: bold; color: #28a745; }
+        .footer { padding: 20px; text-align: center; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Top-up Approved!</h1>
+        </div>
+        <div class="content">
+            <p>Dear {{ user.username }},</p>
+            <p>Great news! Your wallet top-up request has been <strong>approved</strong> and processed successfully.</p>
+            
+            <h3>Transaction Details:</h3>
+            <ul>
+                <li><strong>Amount:</strong> <span class="amount">৳{{ amount }}</span></li>
+                <li><strong>Payment Method:</strong> {{ payment_method }}</li>
+                <li><strong>Reference ID:</strong> {{ reference_id|default:"N/A" }}</li>
+                <li><strong>Status:</strong> Approved</li>
+            </ul>
+            
+            <p>The amount has been added to your wallet and is now available for use.</p>
+            <p>Thank you for using {{ site_name }}!</p>
+        </div>
+        <div class="footer">
+            <p>Best regards,<br>{{ site_name }} Team</p>
+        </div>
+    </div>
+</body>
+</html>

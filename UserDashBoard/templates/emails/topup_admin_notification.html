@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>New Wallet Top-up Request</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #DC2626; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f9f9f9; }
+        .details { background: white; padding: 15px; margin: 15px 0; border-radius: 5px; }
+        .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+        .amount { font-size: 24px; font-weight: bold; color: #059669; }
+        .urgent { background: #FEE2E2; color: #991B1B; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .btn { background: #4F46E5; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ site_name }} Admin</h1>
+            <h2>New Wallet Top-up Request</h2>
+        </div>
+        
+        <div class="content">
+            <div class="urgent">
+                <strong>⚠️ Action Required:</strong> A new wallet top-up request needs verification.
+            </div>
+            
+            <div class="details">
+                <h3>User Information:</h3>
+                <p><strong>Username:</strong>  {{ user.first_name|default:user.username }}</p>
+                <p><strong>Full Name:</strong> {{ user.get_full_name|default:"Not provided" }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                {% if user.phone_number %}
+                <p><strong>Phone:</strong> {{ user.phone_number }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="details">
+                <h3>Transaction Details:</h3>
+                <p><strong>Amount:</strong> <span class="amount">৳{{ amount }}</span></p>
+                <p><strong>Payment Method:</strong> {{ payment_method }}</p>
+                <p><strong>Submitted:</strong> {{ topup.created_at|date:"F d, Y g:i A" }}</p>
+                
+                {% if payment_method == "Mobile Banking" %}
+                    {% if mobile_bank %}<p><strong>Mobile Bank:</strong> {{ mobile_bank }}</p>{% endif %}
+                    {% if mobile_account %}<p><strong>Account Number:</strong> {{ mobile_account }}</p>{% endif %}
+                    {% if reference_id %}<p><strong>Reference ID:</strong> {{ reference_id }}</p>{% endif %}
+                {% elif payment_method == "Bank Transfer" %}
+                    {% if bank_name %}<p><strong>Bank Name:</strong> {{ bank_name }}</p>{% endif %}
+                    {% if account_holder %}<p><strong>Account Holder:</strong> {{ account_holder }}</p>{% endif %}
+                    {% if bank_account %}<p><strong>Account Number:</strong> {{ bank_account }}</p>{% endif %}
+                {% endif %}
+                
+                <p><strong>Receipt Uploaded:</strong> {% if has_receipt %}✅ Yes{% else %}❌ No{% endif %}</p>
+            </div>
+            
+            <div class="details">
+                <h3>Actions Required:</h3>
+                <ol>
+                    <li>Verify the payment details</li>
+                    <li>Check the uploaded receipt (if any)</li>
+                    <li>Approve or reject the request in admin panel</li>
+                </ol>
+                
+                {% comment %} {% if admin_url %}
+                <p style="text-align: center; margin-top: 20px;">
+                    <a href="{{ admin_url }}" class="btn">Review in Admin Panel</a>
+                </p>
+                {% endif %} {% endcomment %}
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from {{ site_name }}.</p>
+            <p>© 2024 {{ site_name }}. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

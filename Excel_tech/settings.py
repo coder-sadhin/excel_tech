@@ -26,7 +26,8 @@ INSTALLED_APPS = [
     'products',
     'Accessories',
     'Order',
-    'Wallet'
+    'Wallet',
+    'UserDashBoard'
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
@@ -133,6 +134,13 @@ EMAIL_HOST_USER = '2020tanvir1971@gmail.com'  # Your Gmail address
 EMAIL_HOST_PASSWORD = 'bnoz lenn ogfg qejy'  # Your Gmail password or App Password
 DEFAULT_FROM_EMAIL = '2020tanvir1971@gmail.com'  # Default sender email
 
+# Admin emails for notifications
+ADMINS = [
+    ('Admin Name', 'admin@exceltech.com'),
+    # Add more admin emails as needed
+]
+
+SITE_URL = '127.0.0.1'  # Update with your actual domain
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 

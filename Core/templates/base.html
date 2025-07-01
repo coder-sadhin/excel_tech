@@ -122,7 +122,7 @@
                             <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                             </svg>
-                            <span class="text-sm">Account</span>
+                            <span class="text-sm">{% if user.is_authenticated %}{{ user.first_name|default:user.username }}{% else %}Account{% endif %}</span>
                         </button>
                         
                         <div x-show="isAccountOpen" 
@@ -138,8 +138,8 @@
                                 <div class="px-4 py-2 text-sm text-gray-700 border-b">
                                     Welcome, {{ user.first_name|default:user.username }}
                                 </div>
-                                <a  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Dashboard</a>
-                                <a  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                                <a href="{% url 'user_dashboard:dashboard' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Dashboard</a>
+                                <a href="{% url 'profile_update' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
                                 <form method="POST" action="{% url 'logout' %}" class="block">
                                     {% csrf_token %}
                                     <button type="submit" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</button>

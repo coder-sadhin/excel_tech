@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Wallet Top-up Rejected</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #dc3545; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f8f9fa; }
+        .amount { font-size: 24px; font-weight: bold; color: #dc3545; }
+        .footer { padding: 20px; text-align: center; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>❌ Top-up Rejected</h1>
+        </div>
+        <div class="content">
+            <p>Dear {{ user.username }},</p>
+            <p>We regret to inform you that your wallet top-up request has been <strong>rejected</strong>.</p>
+            
+            <h3>Transaction Details:</h3>
+            <ul>
+                <li><strong>Amount:</strong> <span class="amount">৳{{ amount }}</span></li>
+                <li><strong>Payment Method:</strong> {{ payment_method }}</li>
+                <li><strong>Reference ID:</strong> {{ reference_id|default:"N/A" }}</li>
+                <li><strong>Status:</strong> Rejected</li>
+            </ul>
+            
+            <p>This could be due to:</p>
+            <ul>
+                <li>Invalid or unclear receipt/proof of payment</li>
+                <li>Incorrect payment details</li>
+                <li>Payment not received or verified</li>
+            </ul>
+            
+            <p>If you believe this is an error, please contact our support team with your transaction details.</p>
+        </div>
+        <div class="footer">
+            <p>Best regards,<br>{{ site_name }} Team</p>
+        </div>
+    </div>
+</body>
+</html>
