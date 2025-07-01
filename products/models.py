@@ -8,7 +8,8 @@ from decimal import Decimal
 import math
 from django.db.models import Sum, F
 from django.core.validators import MinValueValidator
-
+from django.contrib.contenttypes.models import ContentType
+from django.contrib.contenttypes.fields import GenericForeignKey
 from Core.models import Category, Color, Coupon
 
 
@@ -23,7 +24,7 @@ class BaseModel(models.Model):
 # this is the model for device
 class Device(BaseModel):
     device_ref = models.CharField(max_length=20, unique=True, primary_key=True, blank=True, help_text="Auto generated device reference number")
-    brand = models.CharField(max_length=20, unique=True, help_text="Write Product Brand Name")
+    brand = models.CharField(max_length=20, help_text="Write Product Brand Name")
     is_featured = models.BooleanField(default=False, help_text="Is this device featured?")
     
     model_name = models.CharField(max_length=150)
@@ -392,18 +393,18 @@ class Cart(BaseModel):
         self.save()
 
 class CartItem(BaseModel):
-    cart = models.ForeignKey(Cart, related_name="items", on_delete=models.CASCADE)
-    product = models.ForeignKey('Device', on_delete=models.CASCADE)
-    variant = models.ForeignKey('DeviceVariant', on_delete=models.SET_NULL, blank=True, null=True)
-    name = models.CharField(max_length=100, blank=True, null=True)
+    cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name='items')
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.CharField(max_length=20)
+    product = GenericForeignKey('content_type', 'object_id')
+    name = models.CharField(max_length=255)
     color = models.CharField(max_length=50, blank=True, null=True)
-    model = models.CharField(max_length=50, blank=True, null=True)
+    model = models.CharField(max_length=255, blank=True, null=True)
     ram = models.CharField(max_length=50, blank=True, null=True)
-    is_preorder = models.BooleanField(default=False)
     storage = models.CharField(max_length=50, blank=True, null=True)
-    unit_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
-    total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
-    quantity = models.PositiveIntegerField(default=1)
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+    quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+    is_preorder = models.BooleanField(default=False)
 
     @property
     def total_price(self):

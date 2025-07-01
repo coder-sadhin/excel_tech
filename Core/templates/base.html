@@ -183,7 +183,7 @@
                     <div x-show="isMobileAccountOpen" class="px-4 py-2">
                         {% if user.is_authenticated %}
                             <div class="text-sm text-orange-500 mb-2">Welcome, {{ user.first_name|default:user.username }}</div>
-                            <a  class="block py-2 text-orange-500 hover:text-orange-400">Dashboard</a>
+                            <a href="{% url 'user_dashboard:dashboard' %}" class="block py-2 text-orange-500 hover:text-orange-400">Dashboard</a>
                             <a  class="block py-2 text-orange-500 hover:text-orange-400">Profile</a>
                             <form method="POST" action="{% url 'logout' %}">
                                 {% csrf_token %}

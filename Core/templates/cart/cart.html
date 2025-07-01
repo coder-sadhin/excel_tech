@@ -82,7 +82,7 @@
         <div class="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b text-sm font-medium text-gray-600">
             <div class="col-span-1">Image</div>
             <div class="col-span-3">Product Name</div>
-            <div class="col-span-3">Model</div>
+            <div class="col-span-3">Details</div>
             <div class="col-span-2 text-center">Quantity</div>
             <div class="col-span-1 text-right">Unit Price</div>
             <div class="col-span-2 text-right">Total</div>
@@ -92,25 +92,23 @@
         {% for item in cart_items %}
             <div class="grid grid-cols-12 gap-4 p-4 border-b items-center">
                 <div class="col-span-1">
-                    <img src="{{ item.device.images.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=80' }}" alt="Product Image" class="w-16 h-16 object-contain">
+                    <img src="{{ item.product.images.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=80' }}" alt="Product Image" class="w-16 h-16 object-contain">
                 </div>
                 <div class="col-span-3">
-                    <span class="font-medium">{{ item.device.brand }} {{ item.device.model_name }}</span>
+                    <span class="font-medium">{{ item.product.name }}</span>
                     <p class="text-sm text-gray-600">
                         {% if item.is_preorder %}
                             <span class="text-red-500">Pre Order</span>
-                        {% elif item.stock > 5 %}
-                            <span class="text-green-500">In Stock: {{ item.stock }} available</span>
-                        {% elif item.stock > 0 %}
-                            <span class="text-orange-500">Low Stock: {{ item.stock }} left</span>
-                        {% else %}
-                            <span class="text-red-500">Out of Stock</span>
                         {% endif %}
                     </p>
                 </div>
                 <div class="col-span-3 text-sm text-gray-600">
-                    <div>Brand: <span class="text-orange-500">{{ item.device.brand }}</span></div>
-                    <div>{{ item.variant.ram }} / {{ item.variant.storage }}, {{ item.color|capfirst }}</div>
+                    <div>Brand: <span class="text-orange-500">{{ item.product.brand |default:'Unknown' }}</span></div>
+                    {% if item.content_type.model == 'device' %}
+                        <div>{{ item.ram }} / {{ item.storage }}, {{ item.color|capfirst }}</div>
+                    {% else %}
+                        <div>{{ item.color|capfirst }}</div>
+                    {% endif %}
                 </div>
                 <div class="col-span-2 flex justify-center items-center">
                     <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} - 1)" class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-l hover:bg-gray-100" {% if item.quantity <= 1 %}disabled{% endif %}>-</button>
@@ -156,7 +154,6 @@
             </div>
         </div>
     </div>
-    
     
     <!-- Coupon and Voucher -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
