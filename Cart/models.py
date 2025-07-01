@@ -34,8 +34,9 @@ class Cart(BaseModel):
         return f"Cart of {self.user.username}"
     
     def update_total(self):
+        delivery_charge = self.delivery_charge 
         subtotal = sum(item.total_price for item in self.items.all())
-        self.total_price = max(Decimal('0.00'), subtotal - Decimal(self.discount or 0))
+        self.total_price = max(Decimal('0.00'), (subtotal + delivery_charge) - Decimal(self.discount or 0))
         self.save()
 
     def add_coupon(self, coupon):

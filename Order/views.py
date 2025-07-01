@@ -76,6 +76,7 @@ class CheckoutView(View):
             'cart_items': cart_items,
             'subtotal': subtotal,
             'discount': cart.discount,
+            'cart': cart,
             'total': cart.total_price,
             'delivery_types': Order.Delivery_type_CHOICES,
             'payment_methods': Order.PAYMENT_METHOD_CHOICES,
@@ -110,8 +111,6 @@ class CheckoutView(View):
         email = request.POST.get('email')
         phone = request.POST.get('phone')
         full_address = request.POST.get('full_address')
-        city = request.POST.get('city')
-        postal_code = request.POST.get('postal_code')
         notes = request.POST.get('notes')
         delivery_type = request.POST.get('delivery_type')
         payment_method = request.POST.get('payment_method')
@@ -124,9 +123,7 @@ class CheckoutView(View):
         bank_account_number = request.POST.get('bank_account_number')
         receipt_image = request.FILES.get('receipt_image')
 
-        print(f"Checkout POST: full_name={full_name}, delivery_type={delivery_type}, payment_method={payment_method}, combined_payment_type={combined_payment_type}, receipt_image={receipt_image}")
-
-        if not all([full_name, email, phone, full_address, city, postal_code, delivery_type]):
+        if not all([full_name, email, phone, full_address, delivery_type]):
             messages.error(request, "All required fields must be filled.")
             print("Validation failed: Missing required fields")
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
@@ -214,8 +211,6 @@ class CheckoutView(View):
             email=email,
             phone=phone,
             full_address=full_address,
-            city=city,
-            postal_code=postal_code,
             notes=notes,
             coupon=cart.coupon,
             discount_amount=cart.discount,
