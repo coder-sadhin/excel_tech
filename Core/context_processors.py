@@ -1,4 +1,4 @@
-from products.models import Cart
+from Cart.models import Cart
 
 def cart_count(request):
     if request.user.is_authenticated:

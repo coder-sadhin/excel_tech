@@ -1,8 +1,9 @@
 from django.urls import path
 from django.views.generic import TemplateView
 from Accessories.views import AccessoryDetailView
+from Cart.views import AddToCartView, ApplyCouponView, CartView, ClearCartView, RemoveFromCartView, UpdateCartView
 from Order.views import CheckoutView, CustomerOrdersView, OrderView
-from .views import ApplyCouponView, HomeView, OfferingView, ProductDetailView , CartView, AddToCartView, UpdateCartView, RemoveFromCartView, ClearCartView
+from .views import  HomeView, OfferingView, ProductDetailView
 
 urlpatterns = [
     # Add other URL patterns as needed
@@ -17,6 +18,7 @@ urlpatterns = [
     
     # Cart URLs
     path('cart/', CartView.as_view(), name='cart'),
+    path('update-delivery-option/', CartView.as_view(), name='update_delivery_option'),
     path('cart/add/', AddToCartView.as_view(), name='add_to_cart'),
     path('apply-coupon/', ApplyCouponView.as_view(), name='apply_coupon'),
     path('cart/update/', UpdateCartView.as_view(), name='update_cart'),

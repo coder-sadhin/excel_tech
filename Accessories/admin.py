@@ -35,7 +35,7 @@ class AccessoriseAdmin(admin.ModelAdmin):
             'fields': ('name', 'model', 'brand', 'device_type', 'is_featured', 'available')
         }),
         ('Pricing', {
-            'fields': ('price', 'profit_margin', 'delivery_cost', 'discount')
+            'fields': ('price', 'profit_margin', 'delivery_in_dhaka', 'delivery_out_dhaka', 'discount')
         }),
         ('Description', {
             'fields': ('description',)

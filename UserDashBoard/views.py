@@ -17,7 +17,7 @@ from django.conf import settings
 
 from Order.models import Order, OrderItem
 from Wallet.models import Wallet, WalletTransaction, WalletTopUp
-from products.models import Cart, CartItem
+from Cart.models import Cart, CartItem
 from django.contrib.auth import get_user_model
 
 User = get_user_model()

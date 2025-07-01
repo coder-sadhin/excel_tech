@@ -3,8 +3,11 @@
 
 {% block content %}
 <div class="container mx-auto px-4 py-8" x-data="{ 
-    couponCode: '',
-    giftVoucher: '',
+    deliveryOption: '{{ delivery_option|default:"inside_dhaka" }}',
+    deliveryCharge: {{ delivery_charge|default:0|floatformat:2 }},
+    subtotal: {{ subtotal|default:0|floatformat:2 }},
+    discount: {{ discount|default:0|floatformat:2 }},
+    total: {{ total|default:0|floatformat:2 }},
     applyCoupon(code) {
         fetch('{% url 'apply_coupon' %}', {
             method: 'POST',
@@ -72,6 +75,33 @@
             }
         })
         .catch(error => console.error('Remove item error:', error));
+    },
+    updateDeliveryOption(option) {
+        this.deliveryOption = option;
+        fetch('{% url 'update_delivery_option' %}', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: new URLSearchParams({ delivery_option: option, action: 'update_delivery_option' })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                this.deliveryCharge = parseFloat(data.delivery_charge);
+                this.subtotal = parseFloat(data.subtotal);
+                this.discount = parseFloat(data.discount);
+                this.total = parseFloat(data.total);
+                alert('Delivery option updated.');
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Delivery option error:', error);
+            alert('Failed to update delivery option.');
+        });
     }
 }">
     <h1 class="text-2xl font-bold mb-6">Shopping Cart</h1>
@@ -96,9 +126,9 @@
                 </div>
                 <div class="col-span-3">
                     {% if item.product.model_name %}
-                            <span class="font-medium">{{ item.product.brand }} {{ item.product.model_name }}</span>
-                        {% endif %}
-                            <span class="font-medium">{{ item.product.name }}</span>
+                        <span class="font-medium">{{ item.product.brand }} {{ item.product.model_name }}</span>
+                    {% endif %}
+                    <span class="font-medium">{{ item.product.name }}</span>
                     <p class="text-sm text-gray-600">
                         {% if item.is_preorder %}
                             <span class="text-red-500">Pre Order</span>
@@ -107,13 +137,13 @@
                 </div>
                 <div class="col-span-3 text-sm text-gray-600">
                     {% if item.product.brand %}
-                            <div>Brand: <span class="text-orange-500">{{ item.product.brand }}</span></div>
-                        {% endif %}
-                            <div>Model: <span class="text-orange-500">{{ item.product.model }}</span></div>
-                        {% if item.variant.ram %}
-                            <div>{{ item.variant.ram }} / {{ item.variant.storage }}, {{ item.color|capfirst }}</div>
-                        {% endif %}
-                            <div>Color: {{ item.color|capfirst }}</div>
+                        <div>Brand: <span class="text-orange-500">{{ item.product.brand }}</span></div>
+                    {% endif %}
+                    <div>Model: <span class="text-orange-500">{{ item.product.model }}</span></div>
+                    {% if item.variant.ram %}
+                        <div>{{ item.variant.ram }} / {{ item.variant.storage }}, {{ item.color|capfirst }}</div>
+                    {% endif %}
+                    <div>Color: {{ item.color|capfirst }}</div>
                 </div>
                 <div class="col-span-2 flex justify-center items-center">
                     <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} - 1)" class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-l hover:bg-gray-100" {% if item.quantity <= 1 %}disabled{% endif %}>-</button>
@@ -138,24 +168,39 @@
     </div>
     
     {% if cart_items %}
+    <!-- Delivery Option Selection -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6 p-4">
+        <h2 class="text-lg font-medium mb-4">Select Delivery Location</h2>
+        <div class="flex space-x-4">
+            <label class="flex items-center">
+                <input type="radio" x-model="deliveryOption" value="inside_dhaka" class="mr-2" @change="updateDeliveryOption('inside_dhaka')" checked>
+                Inside Dhaka
+            </label>
+            <label class="flex items-center">
+                <input type="radio" x-model="deliveryOption" value="outside_dhaka" class="mr-2" @change="updateDeliveryOption('outside_dhaka')">
+                Outside Dhaka
+            </label>
+        </div>
+    </div>
+    
     <!-- Order Summary -->
     <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
         <div class="p-4 space-y-3">
             <div class="flex justify-between">
                 <span class="font-medium">Sub-Total:</span>
-                <span class="text-orange-500 font-medium">BDT {{ subtotal|floatformat:2 }}</span>
+                <span class="text-orange-500 font-medium">BDT <span x-text="subtotal.toFixed(2)">{{ subtotal|floatformat:2 }}</span></span>
             </div>
             <div class="flex justify-between">
                 <span class="font-medium">Delivery Charge:</span>
-                <span class="text-gray-500">(will be added)</span>
+                <span class="text-orange-500 font-medium">BDT <span x-text="deliveryCharge.toFixed(2)">{{ delivery_charge|floatformat:2 }}</span></span>
             </div>
             <div class="flex justify-between">
                 <span class="font-medium">Total Discount:</span>
-                <span>BDT {{ discount|floatformat:2 }}</span>
+                <span>BDT <span x-text="discount.toFixed(2)">{{ discount|floatformat:2 }}</span></span>
             </div>
             <div class="flex justify-between pt-2 border-t">
                 <span class="font-bold">Total:</span>
-                <span class="text-orange-500 font-bold">BDT {{ total|floatformat:2 }}</span>
+                <span class="text-orange-500 font-bold">BDT <span x-text="total.toFixed(2)">{{ total|floatformat:2 }}</span></span>
             </div>
         </div>
     </div>

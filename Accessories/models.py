@@ -24,7 +24,8 @@ class Accessorise(BaseModel):
     device_type = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="+")
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     profit_margin = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
-    delivery_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    delivery_in_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    delivery_out_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     discount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0, validators=[MinValueValidator(0)])
     colors = models.ManyToManyField(Color, related_name="accessory_devices", blank=True, through='AccessoryColorStock')
     description = models.TextField(max_length=500, blank=True, null=True)
@@ -38,9 +39,8 @@ class Accessorise(BaseModel):
     
     @property
     def final_price_bdt(self):
-        delivery_cost = Decimal(self.delivery_cost)
         profit_margin = Decimal(self.profit_margin)
-        return self.price + delivery_cost + profit_margin
+        return self.price + profit_margin
     
     def save(self, *args, **kwargs):
         if not self.device_ref:

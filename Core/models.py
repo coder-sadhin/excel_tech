@@ -48,7 +48,6 @@ class Category(BaseModel):
 # this is the model for color
 class Color(BaseModel):
     name = models.CharField(max_length=50, unique=True, db_index=True)
-    hex_code = models.CharField(max_length=7, default="#FFFFFF")
 
     def __str__(self):
         return self.name

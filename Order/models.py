@@ -9,8 +9,9 @@ from django.db.models import Sum, F
 from django.core.validators import MinValueValidator
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericForeignKey
+from Cart.models import Cart
 from Core.models import Coupon
-from products.models import Cart, Device, DeviceVariant
+from products.models import Device, DeviceVariant
 
 
 # Create your models here.
@@ -39,6 +40,7 @@ class Order(BaseModel):
         ("cod", "Cash on Delivery"),
         ("preorder", "Pre-order"),
         ("prepaid", "Pay Now"),
+        ("incash", "Incash Payment"),
     ]
     delivery_type = models.CharField(max_length=100, choices=Delivery_type_CHOICES, default="cod")
 
@@ -94,6 +96,9 @@ class Order(BaseModel):
     notes = models.TextField(blank=True, null=True)
 
     amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    pay_form_wallet = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    pay_form_mobile_bank = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    pay_form_bank_transfer = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     amount_due = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     total_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)

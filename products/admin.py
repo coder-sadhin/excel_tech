@@ -1,7 +1,6 @@
 from django.contrib import admin
+from django.db.models import Sum
 from .models import (
-    Cart,
-    CartItem,
     ColorStock,
     Device,
     DeviceVariant,
@@ -19,7 +18,7 @@ from .models import (
 )
 
 # Inline Admin Classes for Related Models
-class ColorStockInline(admin.TabularInline):  # or admin.StackedInline
+class ColorStockInline(admin.TabularInline):
     model = ColorStock
     extra = 1
     min_num = 0
@@ -27,7 +26,8 @@ class ColorStockInline(admin.TabularInline):  # or admin.StackedInline
 
 class DeviceVariantInline(admin.StackedInline):
     model = DeviceVariant
-    extra = 1  # Number of empty forms to display
+    extra = 1
+    inlines = [ColorStockInline]  # Add ColorStockInline here to manage color stock within variants
 
 class DeviceImageInline(admin.TabularInline):
     model = DeviceImage
@@ -73,13 +73,17 @@ class BatteryInline(admin.StackedInline):
     model = Battery
     extra = 1
 
-
 @admin.register(DeviceVariant)
 class DeviceVariantAdmin(admin.ModelAdmin):
-    list_display = ('device__device_ref', 'device', 'ram', 'storage', 'price')
+    list_display = ('device__device_ref', 'device', 'ram', 'storage', 'price', 'total_stock')
+    list_filter = ('device__device_ref',)
+    search_fields = ('device__device_ref', 'device__model_name', 'ram', 'storage')
     inlines = [ColorStockInline]
-    list_filter = ('device__device_ref',)  # Adds a filter by Device ID in the right sidebar
-    search_fields = ('device__device_ref', 'device__model_name')
+
+    def total_stock(self, obj):
+        """Display the total stock across all color stocks for this variant."""
+        return obj.color_stocks.aggregate(total=Sum('stock'))['total'] or 0
+    total_stock.short_description = 'Total Stock'
 
 @admin.register(Device)
 class DeviceAdmin(admin.ModelAdmin):
@@ -87,7 +91,7 @@ class DeviceAdmin(admin.ModelAdmin):
     list_filter = ('available', 'is_featured', 'device_type')
     search_fields = ('brand', 'model_name')
     inlines = [
-        DeviceVariantInline,  # This will display DeviceVariants under Device
+        DeviceVariantInline,
         DeviceImageInline,
         BodyInfoInline,
         DisplayInline,
@@ -99,29 +103,10 @@ class DeviceAdmin(admin.ModelAdmin):
         FeaturesInline,
         BatteryInline,
     ]
+    readonly_fields = ('device_ref',)
 
-class CartItemInline(admin.TabularInline):
-    model = CartItem
-    readonly_fields = ('product', 'variant', 'color', 'quantity', 'price', 'total_price')
-    extra = 0  # Don't show extra empty rows
-
-    @admin.display(description='Price')
-    def price(self, obj):
-        return obj.price
-
-    @admin.display(description='Total Price')
-    def total_price(self, obj):
-        return obj.total_price
-
-
-@admin.register(Cart)
-class CartAdmin(admin.ModelAdmin):
-    list_display = ('user', 'total_price', 'coupon', 'discount')
-    readonly_fields = ('total_price',)
-    search_fields = ('user__username',)
-
-
-@admin.register(CartItem)
-class CartItemAdmin(admin.ModelAdmin):
-    list_display = ('cart', 'product',  'quantity', 'unit_price', 'total_price')
-    autocomplete_fields = []
+@admin.register(ColorStock)
+class ColorStockAdmin(admin.ModelAdmin):
+    list_display = ('variant', 'color', 'stock')
+    list_filter = ('variant__device__device_ref', 'color')
+    search_fields = ('variant__device__model_name', 'color')

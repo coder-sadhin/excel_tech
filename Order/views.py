@@ -7,10 +7,11 @@ from django.db.models import Prefetch
 from django.core.exceptions import ValidationError
 from decimal import Decimal
 from Accessories.models import Accessorise
+from Cart.models import Cart, CartItem
 from Core.models import Coupon
 from Wallet.models import Wallet
 from .models import Order, OrderItem
-from products.models import Cart, CartItem, Device, DeviceVariant
+from products.models import Device, DeviceVariant
 from django.core.paginator import Paginator
 
 # Create your views here.
@@ -68,7 +69,7 @@ class CheckoutView(View):
                 if item.content_type.model == 'device':
                     product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
                     variant = product.variants.get(ram=item.ram, storage=item.storage)
-                    stock = variant.color_stocks.filter(color__iexact=item.color).first().stock if variant.color_stocks.filter(color__iexact=item.color).exists() else 0
+                    stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
                 else:
                     product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
                     stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
