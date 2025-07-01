@@ -95,7 +95,10 @@
                     <img src="{{ item.product.images.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=80' }}" alt="Product Image" class="w-16 h-16 object-contain">
                 </div>
                 <div class="col-span-3">
-                    <span class="font-medium">{{ item.product.name }}</span>
+                    {% if item.product.model_name %}
+                            <span class="font-medium">{{ item.product.brand }} {{ item.product.model_name }}</span>
+                        {% endif %}
+                            <span class="font-medium">{{ item.product.name }}</span>
                     <p class="text-sm text-gray-600">
                         {% if item.is_preorder %}
                             <span class="text-red-500">Pre Order</span>
@@ -103,12 +106,14 @@
                     </p>
                 </div>
                 <div class="col-span-3 text-sm text-gray-600">
-                    <div>Brand: <span class="text-orange-500">{{ item.product.brand |default:'Unknown' }}</span></div>
-                    {% if item.content_type.model == 'device' %}
-                        <div>{{ item.ram }} / {{ item.storage }}, {{ item.color|capfirst }}</div>
-                    {% else %}
-                        <div>{{ item.color|capfirst }}</div>
-                    {% endif %}
+                    {% if item.product.brand %}
+                            <div>Brand: <span class="text-orange-500">{{ item.product.brand }}</span></div>
+                        {% endif %}
+                            <div>Model: <span class="text-orange-500">{{ item.product.model }}</span></div>
+                        {% if item.variant.ram %}
+                            <div>{{ item.variant.ram }} / {{ item.variant.storage }}, {{ item.color|capfirst }}</div>
+                        {% endif %}
+                            <div>Color: {{ item.color|capfirst }}</div>
                 </div>
                 <div class="col-span-2 flex justify-center items-center">
                     <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} - 1)" class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-l hover:bg-gray-100" {% if item.quantity <= 1 %}disabled{% endif %}>-</button>

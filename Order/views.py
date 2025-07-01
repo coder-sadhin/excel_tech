@@ -68,7 +68,7 @@ class CheckoutView(View):
                 if item.content_type.model == 'device':
                     product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
                     variant = product.variants.get(ram=item.ram, storage=item.storage)
-                    stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                    stock = variant.color_stocks.filter(color__iexact=item.color).first().stock if variant.color_stocks.filter(color__iexact=item.color).exists() else 0
                 else:
                     product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
                     stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
@@ -76,7 +76,6 @@ class CheckoutView(View):
                 subtotal += item_total
                 any_preorder = any_preorder or item.is_preorder
                 all_preorder = all_preorder and item.is_preorder
-                print(f"Processing item: {item.name}, {item.product.name}")
                 cart_items.append({
                     'id': item.id,
                     'product': product,

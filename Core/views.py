@@ -306,7 +306,7 @@ class AddToCartView(View):
                 messages.error(request, "Selected variant not found.")
                 print(f"Variant not found: variant_id={variant_id}")
                 return redirect(request.META.get('HTTP_REFERER', 'home'))
-            color_stock = variant.color_stocks.filter(color__name__iexact=color).first()
+            color_stock = variant.color_stocks.filter(color__iexact=color).first()
             if not color_stock:
                 messages.error(request, f"Color {color} not available for this device.")
                 print(f"Color not available: color={color}")
@@ -441,7 +441,7 @@ class CartView(View):
                 if item.content_type.model == 'device':
                     product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
                     variant = product.variants.get(ram=item.ram, storage=item.storage)
-                    stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                    stock = variant.color_stocks.filter(color__iexact=item.color).first().stock if variant.color_stocks.filter(color__iexact=item.color).exists() else 0
                 else:
                     product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
                     stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
