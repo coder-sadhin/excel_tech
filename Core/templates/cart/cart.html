@@ -3,6 +3,8 @@
 
 {% block content %}
 <div class="container mx-auto px-4 py-8" x-data="{ 
+    couponCode: '',
+    giftVoucher: '',
     deliveryOption: '{{ delivery_option|default:"inside_dhaka" }}',
     deliveryCharge: {{ delivery_charge|default:0|floatformat:2 }},
     subtotal: {{ subtotal|default:0|floatformat:2 }},
@@ -48,6 +50,10 @@
         .then(response => response.json())
         .then(data => {
             if (data.status === 'success') {
+                this.subtotal = parseFloat(data.subtotal);
+                this.deliveryCharge = parseFloat(data.delivery_charge);
+                this.discount = parseFloat(data.discount);
+                this.total = parseFloat(data.total);
                 alert(data.message);
                 location.reload();
             } else {
@@ -89,8 +95,8 @@
         .then(response => response.json())
         .then(data => {
             if (data.status === 'success') {
-                this.deliveryCharge = parseFloat(data.delivery_charge);
                 this.subtotal = parseFloat(data.subtotal);
+                this.deliveryCharge = parseFloat(data.delivery_charge);
                 this.discount = parseFloat(data.discount);
                 this.total = parseFloat(data.total);
                 alert('Delivery option updated.');
@@ -173,13 +179,19 @@
         <h2 class="text-lg font-medium mb-4">Select Delivery Location</h2>
         <div class="flex space-x-4">
             <label class="flex items-center">
-                <input type="radio" x-model="deliveryOption" value="inside_dhaka" class="mr-2" @change="updateDeliveryOption('inside_dhaka')" checked>
+                <input type="radio" x-model="deliveryOption" value="inside_dhaka" class="mr-2" @change="updateDeliveryOption('inside_dhaka')" :checked="deliveryOption === 'inside_dhaka'">
                 Inside Dhaka
             </label>
             <label class="flex items-center">
-                <input type="radio" x-model="deliveryOption" value="outside_dhaka" class="mr-2" @change="updateDeliveryOption('outside_dhaka')">
+                <input type="radio" x-model="deliveryOption" value="outside_dhaka" class="mr-2" @change="updateDeliveryOption('outside_dhaka')" :checked="deliveryOption === 'outside_dhaka'">
                 Outside Dhaka
             </label>
+            {% if is_superuser %}
+            <label class="flex items-center">
+                <input type="radio" x-model="deliveryOption" value="free_delivery" class="mr-2" @change="updateDeliveryOption('free_delivery')" :checked="deliveryOption === 'free_delivery'">
+                Free Delivery
+            </label>
+            {% endif %}
         </div>
     </div>
     
@@ -192,7 +204,7 @@
             </div>
             <div class="flex justify-between">
                 <span class="font-medium">Delivery Charge:</span>
-                <span class="text-orange-500 font-medium">BDT <span x-text="deliveryCharge.toFixed(2)">{{ delivery_charge|floatformat:2 }}</span></span>
+                <span class="text-orange-500 font-medium" x-text="deliveryCharge == 0 ? 'Free Delivery' : 'BDT ' + deliveryCharge.toFixed(2)">{{ delivery_charge|floatformat:2 }}</span>
             </div>
             <div class="flex justify-between">
                 <span class="font-medium">Total Discount:</span>

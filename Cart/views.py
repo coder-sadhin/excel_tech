@@ -16,7 +16,8 @@ from django.urls import reverse
 from decimal import Decimal
 from django.db.models import Prefetch
 from django.contrib.contenttypes.models import ContentType
-
+import logging
+logger = logging.getLogger(__name__)
 # Create your views here.
 
 class CartView(TemplateView):
@@ -426,17 +427,6 @@ class CartViewe(View):
 
         return redirect('cart')
     
-from django.shortcuts import render, redirect
-from django.views import View
-from django.http import JsonResponse
-from django.contrib import messages
-from django.db.models import Prefetch
-from decimal import Decimal
-import logging
-
-# Set up logging
-logger = logging.getLogger(__name__)
-
 class CartView(View):
     template_name = 'cart/cart.html'
 
@@ -458,6 +448,7 @@ class CartView(View):
             context['any_preorder'] = False
             context['all_preorder'] = False
             context['delivery_option'] = 'inside_dhaka'
+            context['is_superuser'] = False
             return context
 
         try:
@@ -473,56 +464,66 @@ class CartView(View):
             context['any_preorder'] = False
             context['all_preorder'] = False
             context['delivery_option'] = 'inside_dhaka'
+            context['is_superuser'] = self.request.user.is_superuser
             return context
 
         # Get delivery option from session
         delivery_option = self.request.session.get('delivery_option', 'inside_dhaka')
-        logger.info(f"Delivery option: {delivery_option}")
+        logger.info(f"User: {self.request.user.username}, Delivery option: {delivery_option}, Is superuser: {self.request.user.is_superuser}")
 
-        for item in cart.items.all():
-            try:
-                if item.content_type.model == 'device':
-                    product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
-                    variant = product.variants.get(ram=item.ram, storage=item.storage)
-                    stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
-                    delivery_in_dhaka = product.delivery_in_dhaka or Decimal('0.00')
-                    delivery_out_dhaka = product.delivery_out_dhaka or Decimal('0.00')
-                else:
-                    product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
-                    stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
-                    delivery_in_dhaka = product.delivery_in_dhaka or Decimal('0.00')
-                    delivery_out_dhaka = product.delivery_out_dhaka or Decimal('0.00')
+        # Calculate delivery charge
+        if delivery_option == 'free_delivery' and self.request.user.is_superuser:
+            delivery_charge = Decimal('0.00')
+            logger.info("Free delivery selected for superuser")
+        else:
+            for item in cart.items.all():
+                try:
+                    if item.content_type.model == 'device':
+                        product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
+                        variant = product.variants.get(ram=item.ram, storage=item.storage)
+                        stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                        delivery_in_dhaka = product.delivery_in_dhaka or Decimal('0.00')
+                        delivery_out_dhaka = product.delivery_out_dhaka or Decimal('0.00')
+                    else:
+                        product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
+                        stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                        delivery_in_dhaka = product.delivery_in_dhaka or Decimal('0.00')
+                        delivery_out_dhaka = product.delivery_out_dhaka or Decimal('0.00')
 
-                item_total = item.total_price
-                subtotal += item_total
-                any_preorder = any_preorder or item.is_preorder
-                all_preorder = all_preorder and item.is_preorder
+                    item_total = item.total_price
+                    subtotal += item_total
+                    any_preorder = any_preorder or item.is_preorder
+                    all_preorder = all_preorder and item.is_preorder
 
-                # Calculate delivery charge
-                item_delivery_charge = (delivery_in_dhaka if delivery_option == 'inside_dhaka' else delivery_out_dhaka) * item.quantity
-                delivery_charge += item_delivery_charge
-                logger.info(f"Item {item.id}: {item.quantity} x {delivery_in_dhaka if delivery_option == 'inside_dhaka' else delivery_out_dhaka} = {item_delivery_charge}")
+                    # Calculate delivery charge for non-free delivery
+                    item_delivery_charge = (delivery_in_dhaka if delivery_option == 'inside_dhaka' else delivery_out_dhaka) * item.quantity
+                    delivery_charge += item_delivery_charge
+                    logger.info(f"Item {item.id}: {item.quantity} x {delivery_in_dhaka if delivery_option == 'inside_dhaka' else delivery_out_dhaka} = {item_delivery_charge}")
 
-                cart_items.append({
-                    'id': item.id,
-                    'product': product,
-                    'variant': variant if item.content_type.model == 'device' else None,
-                    'color': item.color,
-                    'quantity': item.quantity,
-                    'unit_price': item.unit_price,
-                    'item_total': item_total,
-                    'is_preorder': item.is_preorder,
-                    'stock': stock
-                })
-            except (Device.DoesNotExist, Accessorise.DoesNotExist, DeviceVariant.DoesNotExist) as e:
-                logger.error(f"Error processing item {item.id}: {str(e)}")
-                messages.error(self.request, f"Invalid item {item.name} in cart. Removed.")
-                item.delete()
-                continue
+                    cart_items.append({
+                        'id': item.id,
+                        'product': product,
+                        'variant': variant if item.content_type.model == 'device' else None,
+                        'color': item.color,
+                        'quantity': item.quantity,
+                        'unit_price': item.unit_price,
+                        'item_total': item_total,
+                        'is_preorder': item.is_preorder,
+                        'stock': stock
+                    })
+                except (Device.DoesNotExist, Accessorise.DoesNotExist, DeviceVariant.DoesNotExist) as e:
+                    logger.error(f"Error processing item {item.id}: {str(e)}")
+                    messages.error(self.request, f"Invalid item {item.name} in cart. Removed.")
+                    item.delete()
+                    continue
 
-        cart.update_total()  # Ensure this method doesn't override delivery_charge
+        # Calculate total
         total = subtotal + delivery_charge - (cart.discount or Decimal('0.00'))
         logger.info(f"Subtotal: {subtotal}, Delivery Charge: {delivery_charge}, Discount: {cart.discount}, Total: {total}")
+
+        # Update cart total (assuming update_total doesn't override delivery_charge)
+        cart.delivery_charge = delivery_charge  # If Cart model has delivery_charge field
+        cart.update_total()
 
         context['cart_items'] = cart_items
         context['subtotal'] = subtotal
@@ -532,6 +533,7 @@ class CartView(View):
         context['any_preorder'] = any_preorder
         context['all_preorder'] = all_preorder
         context['delivery_option'] = delivery_option
+        context['is_superuser'] = self.request.user.is_superuser
         return context
 
     def get(self, request, *args, **kwargs):
@@ -574,22 +576,28 @@ class CartView(View):
 
                     item.quantity = quantity
                     item.save()
-                    cart.update_total()
 
                     # Recalculate delivery charge
                     delivery_charge = Decimal('0.00')
                     delivery_option = self.request.session.get('delivery_option', 'inside_dhaka')
-                    for cart_item in cart.items.all():
-                        if cart_item.content_type.model == 'device':
-                            product = Device.objects.get(device_ref=cart_item.object_id)
-                        else:
-                            product = Accessorise.objects.get(device_ref=cart_item.object_id)
-                        delivery_cost = (product.delivery_in_dhaka if delivery_option == 'inside_dhaka' else product.delivery_out_dhaka) or Decimal('0.00')
-                        delivery_charge += delivery_cost * cart_item.quantity
-                        logger.info(f"Recalculated item {cart_item.id}: {cart_item.quantity} x {delivery_cost} = {delivery_cost * cart_item.quantity}")
+                    if delivery_option == 'free_delivery' and self.request.user.is_superuser:
+                        delivery_charge = Decimal('0.00')
+                        logger.info("Free delivery applied for superuser after quantity update")
+                    else:
+                        for cart_item in cart.items.all():
+                            if cart_item.content_type.model == 'device':
+                                product = Device.objects.get(device_ref=cart_item.object_id)
+                            else:
+                                product = Accessorise.objects.get(device_ref=cart_item.object_id)
+                            delivery_cost = (product.delivery_in_dhaka if delivery_option == 'inside_dhaka' else product.delivery_out_dhaka) or Decimal('0.00')
+                            delivery_charge += delivery_cost * cart_item.quantity
+                            logger.info(f"Recalculated item {cart_item.id}: {cart_item.quantity} x {delivery_cost} = {delivery_cost * cart_item.quantity}")
 
                     subtotal = sum(item.total_price for item in cart.items.all())
                     total = subtotal + delivery_charge - (cart.discount or Decimal('0.00'))
+
+                    cart.delivery_charge = delivery_charge  # If Cart model has delivery_charge field
+                    cart.update_total()
 
                     return JsonResponse({
                         'status': 'success',
@@ -607,24 +615,33 @@ class CartView(View):
                     return JsonResponse({'status': 'error', 'message': 'Invalid quantity.'}, status=400)
 
             elif action == 'update_delivery_option':
-                if delivery_option not in ['inside_dhaka', 'outside_dhaka']:
+                valid_options = ['inside_dhaka', 'outside_dhaka']
+                if self.request.user.is_superuser:
+                    valid_options.append('free_delivery')
+                if delivery_option not in valid_options:
                     return JsonResponse({'status': 'error', 'message': 'Invalid delivery option.'}, status=400)
 
                 self.request.session['delivery_option'] = delivery_option
                 logger.info(f"Updated delivery option to: {delivery_option}")
 
                 delivery_charge = Decimal('0.00')
-                for cart_item in cart.items.all():
-                    if cart_item.content_type.model == 'device':
-                        product = Device.objects.get(device_ref=cart_item.object_id)
-                    else:
-                        product = Accessorise.objects.get(device_ref=cart_item.object_id)
-                    delivery_cost = (product.delivery_in_dhaka if delivery_option == 'inside_dhaka' else product.delivery_out_dhaka) or Decimal('0.00')
-                    delivery_charge += delivery_cost * cart_item.quantity
-                    logger.info(f"Delivery item {cart_item.id}: {cart_item.quantity} x {delivery_cost} = {delivery_cost * cart_item.quantity}")
+                if delivery_option == 'free_delivery' and self.request.user.is_superuser:
+                    logger.info("Free delivery applied for superuser")
+                else:
+                    for cart_item in cart.items.all():
+                        if cart_item.content_type.model == 'device':
+                            product = Device.objects.get(device_ref=cart_item.object_id)
+                        else:
+                            product = Accessorise.objects.get(device_ref=cart_item.object_id)
+                        delivery_cost = (product.delivery_in_dhaka if delivery_option == 'inside_dhaka' else product.delivery_out_dhaka) or Decimal('0.00')
+                        delivery_charge += delivery_cost * cart_item.quantity
+                        logger.info(f"Delivery item {cart_item.id}: {cart_item.quantity} x {delivery_cost} = {delivery_cost * cart_item.quantity}")
 
                 subtotal = sum(item.total_price for item in cart.items.all())
                 total = subtotal + delivery_charge - (cart.discount or Decimal('0.00'))
+
+                cart.delivery_charge = delivery_charge  # If Cart model has delivery_charge field
+                cart.update_total()
 
                 return JsonResponse({
                     'status': 'success',

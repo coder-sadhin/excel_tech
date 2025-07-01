@@ -72,4 +72,4 @@ class CartItem(BaseModel):
         return self.quantity * self.unit_price
 
     def __str__(self):
-        return f"{self.quantity} x {self.product.model_name} in {self.cart.user.username}'s cart"
+        return f"{self.quantity} x {self.name} in {self.cart.user.username}'s cart"
