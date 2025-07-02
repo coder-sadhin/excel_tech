@@ -1,7 +1,7 @@
 from django.db.models.signals import pre_save, post_save
 from django.dispatch import receiver
 from django.contrib.contenttypes.models import ContentType
-from .models import Order
+from .models import Order, OrderItem
 from products.models import Device
 from Accessories.models import Accessorise
 from django.core.exceptions import ObjectDoesNotExist
@@ -64,13 +64,13 @@ def update_deduct_stock(instance):
             continue
 
 
+
 @receiver(post_save, sender=Order)
 def update_stock_on_order_confirm(sender, instance, **kwargs):
     def run_after_commit():
         previous_status = getattr(instance, '_old_status', None)
         current_status = instance.order_status
         if current_status == 'delivered' and previous_status == None:
-            print(f"Order {instance.order_ref} status changed to {instance.order_status} form {previous_status}. form signals.py 71")
             update_deduct_stock(instance)
         elif current_status == 'confirmed' and previous_status != 'confirmed':
             update_deduct_stock(instance)
@@ -115,3 +115,9 @@ def update_stock_on_order_confirm(sender, instance, **kwargs):
     # Run after DB commit to ensure related items exist
     transaction.on_commit(run_after_commit)
     
+# @receiver(post_save, sender=OrderItem)
+# def update_order_item(sender, instance, created, **kwargs):
+#     previous_status = getattr(instance.order, '_old_status', None)
+#     current_status = instance.order.order_status
+#     if current_status == 'delivered' and previous_status == None:
+#         update_deduct_stock(instance.order)

@@ -13,6 +13,7 @@ from Wallet.models import Wallet
 from .models import Order, OrderItem
 from products.models import Device, DeviceVariant
 from django.core.paginator import Paginator
+from django.db.models.signals import pre_save, post_save
 
 # Create your views here.
 def safe_float(value):
@@ -320,6 +321,7 @@ class CheckoutView(View):
 
         # Clear cart
         cart.clear_cart()
+        post_save.send(sender=Order, instance=order, created=True, update_fields=None, raw=False)
         print(f"Cart cleared for user {self.request.user.username}, order created: {order.order_ref}")
 
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
