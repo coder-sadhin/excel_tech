@@ -211,6 +211,7 @@ class AddToCartView(View):
             is_preorder = color_stock.stock <= 0
             stock = color_stock.stock
             unit_price = Decimal(variant.final_price_bdt)
+            original_price = Decimal(variant.price)
             name = f"{product.brand} {product.model_name}"
             ram = variant.ram
             variant = variant
@@ -225,6 +226,7 @@ class AddToCartView(View):
             is_preorder = color_stock.stock <= 0
             stock = color_stock.stock
             unit_price = Decimal(product.final_price_bdt)
+            original_price = Decimal(product.price)
             name = product.name
             variant = variant
             ram = None
@@ -274,6 +276,7 @@ class AddToCartView(View):
                     ram=ram,
                     storage=storage,
                     unit_price=unit_price,
+                    original_price=original_price,
                     quantity=quantity,
                     is_preorder=is_preorder
                 )

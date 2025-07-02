@@ -105,6 +105,7 @@ class Order(BaseModel):
     delivery_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     final_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    revenue = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
 
     def __str__(self):
         return f"Order #{self.id} by {self.user.username if self.user else 'Guest'}"
@@ -112,8 +113,8 @@ class Order(BaseModel):
     def get_status_display(self):
         return dict(self.ORDER_STATUS_CHOICES).get(self.order_status, self.order_status)
 
-    def calculate_total_price(self):
-        return self.items.aggregate(total=Sum("total_price"))["total"] or Decimal("0.00")
+    def calculate_total_revenue(self):
+        return self.total_price - self.total_cost
     
     def calculate_total_cost(self):
         return self.items.aggregate(total=Sum("total_cost"))["total"] or Decimal("0.00")
@@ -137,7 +138,10 @@ class Order(BaseModel):
         is_new = self.pk is None
         if not self.order_ref:
             self.order_ref = self.generate_order_ref()
+
+        self.revenue = self.calculate_total_revenue()
         super().save(*args, **kwargs)
+
         
         # If it's a new order, create initial status history
         if is_new:

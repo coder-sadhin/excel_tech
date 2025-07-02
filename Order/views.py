@@ -239,7 +239,7 @@ class CheckoutView(View):
             payment_status = 'pending'
         elif delivery_type == 'incash':
             payment_later = False
-            payment_status = 'pending'
+            payment_status = 'verified'
             payment_method = "cash"
             combined_payment_type = None
             mobile_bank = None
@@ -257,7 +257,7 @@ class CheckoutView(View):
             payment_status = 'verified' if payment_method == 'wallet' and wallet_amount == final_amount else 'pending'
 
         wallet_amount_calculation = wallet_amount if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00')
-        # Create Order
+        # this is for safety
         order = Order.objects.create(
             user=self.request.user,
             cart=cart,
@@ -276,7 +276,7 @@ class CheckoutView(View):
             payment_later=payment_later,
             payment_status=payment_status,
             
-            order_status='pending',
+            order_status = 'delivered' if delivery_type == 'incash' else 'pending',
             full_name=full_name,
             email=email,
             phone=phone,
@@ -285,12 +285,12 @@ class CheckoutView(View):
 
 
             pay_form_wallet=wallet_amount if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00'),
-            amount_paid=payment_amount + wallet_amount_calculation,
+            amount_paid=final_amount if payment_method != 'incash' else (payment_amount + wallet_amount_calculation),
             pay_form_mobile_bank=payment_amount if (payment_method == 'mobile_banking' or combined_payment_type == 'mobile_banking') else Decimal('0.00'),
             pay_form_bank_transfer=payment_amount if (payment_method == 'bank_transfer' or combined_payment_type == 'bank_transfer') else Decimal('0.00'),
-            amount_due=final_amount - (payment_amount + wallet_amount_calculation),
+            amount_due=Decimal('0.00') if payment_method != 'incash' else (final_amount - (payment_amount + wallet_amount_calculation)),
             total_price=cart.total_price,
-            total_cost=cart.total_price,
+            total_cost=cart.total_cost,
             delivery_charge=cart.delivery_charge,
             coupon=cart.coupon,
             discount_amount=cart.discount,
@@ -311,7 +311,7 @@ class CheckoutView(View):
                 quantity=item.quantity,
                 color=item.color,
                 unit_price=item.unit_price,
-                original_price=item.unit_price,
+                original_price=item.original_price,
                 cost_price=item.unit_price,
                 total_price=item.total_price,
                 total_cost=item.unit_price * item.quantity
