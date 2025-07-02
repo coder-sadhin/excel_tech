@@ -49,6 +49,7 @@ class Order(BaseModel):
         ("mobile_banking", "Mobile Banking"),
         ("bank_transfer", "Bank Transfer"),
         ("combined", "Combined Payment"),
+        ("cash", "Store Cash Payment")
     ]
     MOBILE_BANK_CHOICES = [
         ("bkash", "Bkash"),
@@ -56,6 +57,7 @@ class Order(BaseModel):
         ("nogod", "Nogod"),
     ]
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, blank=True, null=True)
+
     mobile_bank = models.CharField(max_length=20, choices=MOBILE_BANK_CHOICES, blank=True, null=True)
     mobile_account_number = models.CharField(max_length=50, blank=True, null=True)
     reference_id = models.CharField(max_length=50, blank=True, null=True)
@@ -136,6 +138,13 @@ class Order(BaseModel):
         if not self.order_ref:
             self.order_ref = self.generate_order_ref()
         super().save(*args, **kwargs)
+        
+        # If it's a new order, create initial status history
+        if is_new:
+            OrderStatusHistory.objects.create(
+                order=self,
+                status=self.order_status,
+            )
 
 class OrderItem(BaseModel):
     order = models.ForeignKey(Order, related_name="items", on_delete=models.CASCADE)

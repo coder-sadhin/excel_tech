@@ -15,6 +15,11 @@ from products.models import Device, DeviceVariant
 from django.core.paginator import Paginator
 
 # Create your views here.
+def safe_float(value):
+    try:
+        return float(value) if value else 0.0
+    except ValueError:
+        return 0.0
 
 class CheckoutView(View):
     template_name = 'order/checkout.html'
@@ -34,17 +39,24 @@ class CheckoutView(View):
 
         cart_items = []
         subtotal = Decimal('0.00')
+        advance_payment = Decimal('0.00')
+        cod_charge = Decimal('0.00')
         any_preorder = False
         all_preorder = True
+        device_count = 0
+        accessory_count = 0
+
         for item in cart.items.all():
             try:
                 if item.content_type.model == 'device':
                     product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
                     variant = product.variants.get(ram=item.ram, storage=item.storage)
                     stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                    device_count += item.quantity
                 else:
                     product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
                     stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                    accessory_count += item.quantity
                 item_total = item.total_price
                 subtotal += item_total
                 any_preorder = any_preorder or item.is_preorder
@@ -65,6 +77,14 @@ class CheckoutView(View):
                 item.delete()
                 continue
 
+        # Calculate advance payment: 2000 BDT per device, 100 BDT per accessory
+        advance_payment = (device_count * Decimal('2000.00')) + (accessory_count * Decimal('100.00'))
+
+        # Calculate COD charge: 1% of total
+        cod_charge = cart.total_price * Decimal('0.01') if not any_preorder else Decimal('0.00')
+        final_amount = cart.total_price - cart.discount
+        final_amount_with_cod = cart.total_price + cod_charge - cart.discount
+
         cart.update_total()
         try:
             wallet = Wallet.objects.get(user=request.user)
@@ -72,14 +92,32 @@ class CheckoutView(View):
         except Wallet.DoesNotExist:
             wallet_balance = Decimal('0.00')
 
+        # Filter delivery types: exclude preorder unless any_preorder
+        delivery_types = [
+            (value, label) for value, label in Order.Delivery_type_CHOICES
+            if (value != 'incash' or request.user.is_superuser) and (value != 'preorder' or any_preorder)
+        ]
+
+        # Filter payment methods: exclude combined if wallet_balance is 0
+        payment_methods = [
+            (value, label) for value, label in Order.PAYMENT_METHOD_CHOICES
+            if value != 'combined' or wallet_balance > 0
+        ]
+
         context = {
             'cart_items': cart_items,
             'subtotal': subtotal,
             'discount': cart.discount,
             'cart': cart,
             'total': cart.total_price,
-            'delivery_types': Order.Delivery_type_CHOICES,
-            'payment_methods': Order.PAYMENT_METHOD_CHOICES,
+            'cod_charge': cod_charge,
+            'final_amount': final_amount,
+            'final_amount_with_cod': final_amount_with_cod,
+            'advance_payment': advance_payment,
+            'device_count': device_count,
+            'accessory_count': accessory_count,
+            'delivery_types': delivery_types,
+            'payment_methods': payment_methods,
             'mobile_banks': Order.MOBILE_BANK_CHOICES,
             'any_preorder': any_preorder,
             'all_preorder': all_preorder,
@@ -114,6 +152,9 @@ class CheckoutView(View):
         notes = request.POST.get('notes')
         delivery_type = request.POST.get('delivery_type')
         payment_method = request.POST.get('payment_method')
+        given_amount = request.POST.get('pay_amount')
+        payment_amount = Decimal(float(given_amount) if given_amount.replace('.', '', 1).isdigit() else 0.0)
+        pay_from_wallet = request.POST.get('pay_from_wallet', '0.00')
         combined_payment_type = request.POST.get('combined_payment_type')
         mobile_bank = request.POST.get('mobile_bank')
         mobile_account_number = request.POST.get('mobile_account_number')
@@ -130,14 +171,20 @@ class CheckoutView(View):
                 return JsonResponse({'status': 'error', 'message': 'All required fields must be filled.'}, status=400)
             return redirect('checkout')
 
+        # Validate delivery type
+        if delivery_type == 'incash' and not request.user.is_superuser:
+            messages.error(request, "In-store pickup is only available for superusers.")
+            print("Validation failed: In-store pickup not allowed for non-superuser")
+            return redirect('checkout')
+
         # Validate payment details
-        if delivery_type != 'cod' and payment_method not in [method[0] for method in Order.PAYMENT_METHOD_CHOICES]:
+        if delivery_type not in ['cod', 'incash'] and payment_method not in [method[0] for method in Order.PAYMENT_METHOD_CHOICES]:
             messages.error(request, "Invalid payment method.")
             print("Validation failed: Invalid payment_method")
             return redirect('checkout')
 
-        if payment_method == 'mobile_banking' and not all([mobile_bank, mobile_account_number, reference_id]):
-            messages.error(request, "Mobile banking details are required.")
+        if payment_method in ['mobile_banking', 'cod'] and not all([mobile_bank, mobile_account_number, reference_id]):
+            messages.error(request, "Mobile banking details are required for mobile banking or COD payment.")
             print("Validation failed: Missing mobile banking details")
             return redirect('checkout')
 
@@ -161,16 +208,24 @@ class CheckoutView(View):
             print("Validation failed: Missing bank transfer details or receipt image for combined payment")
             return redirect('checkout')
 
+        # Calculate advance payment and COD charge
+        device_count = sum(item.quantity for item in cart.items.all() if item.content_type.model == 'device')
+        accessory_count = sum(item.quantity for item in cart.items.all() if item.content_type.model == 'accessorise')
+        advance_payment = (device_count * Decimal('2000.00')) + (accessory_count * Decimal('100.00'))
+        cod_charge = cart.total_price * Decimal('0.01') if delivery_type == 'cod' else Decimal('0.00')
+        final_amount = cart.total_price - cart.discount
+        final_amount_with_cod = cart.total_price + cod_charge - cart.discount
+
         # Check wallet balance for wallet or combined payment
         wallet_amount = Decimal('0.00')
-        if payment_method in ['wallet', 'combined']:
+        if payment_method in ['wallet', 'combined'] and delivery_type not in ['incash', 'cod']:
             try:
                 wallet = Wallet.objects.get(user=self.request.user)
-                if payment_method == 'wallet' and wallet.balance < cart.total_price:
+                if payment_method == 'wallet' and wallet.balance < final_amount:
                     messages.error(request, "Insufficient wallet balance. Please select combined payment or add funds.")
-                    print(f"Validation failed: Insufficient wallet balance {wallet.balance} for total {cart.total_price}")
+                    print(f"Validation failed: Insufficient wallet balance {wallet.balance} for total {final_amount}")
                     return redirect('checkout')
-                wallet_amount = min(wallet.balance, cart.total_price)
+                wallet_amount = min(wallet.balance, final_amount)
                 wallet.deduct(wallet_amount)
                 print(f"Deducted {wallet_amount} from wallet, new balance: {wallet.balance}")
             except Wallet.DoesNotExist:
@@ -183,20 +238,34 @@ class CheckoutView(View):
         if delivery_type == 'cod':
             payment_later = True
             payment_status = 'pending'
-            payment_method = None
+        elif delivery_type == 'incash':
+            payment_later = False
+            payment_status = 'pending'
+            payment_method = "cash"
+            combined_payment_type = None
+            mobile_bank = None
+            mobile_account_number = None
+            reference_id = None
+            bank_name = None
+            account_holder_name = None
+            bank_account_number = None
+            receipt_image = None
         elif is_preorder:
             payment_later = False
-            payment_status = 'verified' if payment_method in ['wallet', 'combined'] and wallet_amount == cart.total_price else 'pending'
+            payment_status = 'verified' if payment_method in ['wallet', 'combined'] and wallet_amount == final_amount else 'pending'
         else:
             payment_later = False
-            payment_status = 'verified' if payment_method == 'wallet' and wallet_amount == cart.total_price else 'pending'
+            payment_status = 'verified' if payment_method == 'wallet' and wallet_amount == final_amount else 'pending'
 
+        wallet_amount_calculation = wallet.balance if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00')
         # Create Order
         order = Order.objects.create(
             user=self.request.user,
             cart=cart,
+
             delivery_type=delivery_type,
             payment_method=payment_method,
+
             mobile_bank=mobile_bank,
             mobile_account_number=mobile_account_number,
             reference_id=reference_id,
@@ -204,24 +273,36 @@ class CheckoutView(View):
             account_holder_name=account_holder_name,
             bank_account_number=bank_account_number,
             receipt_image=receipt_image,
+            
             payment_later=payment_later,
             payment_status=payment_status,
+            
             order_status='pending',
             full_name=full_name,
             email=email,
             phone=phone,
             full_address=full_address,
             notes=notes,
+
+            # payment_amount
+            # pay_from_wallet
+
+            pay_form_wallet=wallet_amount if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00'),
+            amount_paid=payment_amount + wallet_amount_calculation,
+            pay_form_mobile_bank=payment_amount if (payment_method == 'mobile_banking' or combined_payment_type == 'mobile_banking') else Decimal('0.00'),
+            pay_form_bank_transfer=payment_amount if (payment_method == 'bank_transfer' or combined_payment_type == 'bank_transfer') else Decimal('0.00'),
+            amount_due=final_amount - (payment_amount + wallet_amount_calculation),
+            total_price=cart.total_price,
+            total_cost=cart.total_price,
+            delivery_charge=cart.delivery_charge,
             coupon=cart.coupon,
             discount_amount=cart.discount,
-            amount_paid=wallet_amount,
-            amount_due=cart.total_price - wallet_amount,
-            total_price=cart.total_price,
-            final_price=cart.total_price - cart.discount
+            final_price=final_amount_with_cod if delivery_type == 'cod' else final_amount
         )
 
         # Create OrderItems
         for item in cart.items.all():
+            brand = item.product.brand if item.content_type.model == 'device' else (item.product.features.brand if hasattr(item.product, 'features') and item.product.features else None)
             OrderItem.objects.create(
                 order=order,
                 content_type=item.content_type,
@@ -229,7 +310,7 @@ class CheckoutView(View):
                 product=item.product,
                 product_name=item.name,
                 model_name=item.model,
-                brand=item.product.brand if hasattr(item.product, 'brand') else None,
+                brand=brand,
                 quantity=item.quantity,
                 color=item.color,
                 unit_price=item.unit_price,
@@ -256,7 +337,6 @@ class CheckoutView(View):
 
     def render_to_response(self, context, **response_kwargs):
         return render(self.request, self.template_name, context, **response_kwargs)
-    
 
 class OrderView(View):
     template_name = 'order/order_detail.html'

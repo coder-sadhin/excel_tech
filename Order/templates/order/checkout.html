@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load custom_filters %}
 
 {% block content %}
 <div class="container mx-auto px-4 py-8" x-data="{ 
@@ -8,12 +9,14 @@
     combinedPaymentType: '',
     showMobileBanking: false,
     showBankTransfer: false,
+    showCodPayment: false,
     walletBalance: {{ wallet_balance|floatformat:2 }},
-    total: {{ total|floatformat:2 }},
+    total: {{ final_amount|floatformat:2 }},
     allPreorder: {{ all_preorder|yesno:"true,false" }},
     updatePaymentFields() { 
-        this.showMobileBanking = (this.paymentMethod === 'mobile_banking' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) && this.deliveryType !== 'cod'; 
-        this.showBankTransfer = (this.paymentMethod === 'bank_transfer' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) && this.deliveryType !== 'cod'; 
+        this.showMobileBanking = (this.paymentMethod === 'mobile_banking' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; 
+        this.showBankTransfer = (this.paymentMethod === 'bank_transfer' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; 
+        this.showCodPayment = this.deliveryType === 'cod';
     }
 }">
     <h1 class="text-2xl font-bold mb-6">Checkout</h1>
@@ -25,7 +28,7 @@
             <div class="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b text-sm font-medium text-gray-600">
                 <div class="col-span-1">Image</div>
                 <div class="col-span-3">Product Name</div>
-                <div class="col-span-3">Model</div>
+                <div class="col-span-3">Details</div>
                 <div class="col-span-2 text-center">Quantity</div>
                 <div class="col-span-1 text-right">Unit Price</div>
                 <div class="col-span-2 text-right">Total</div>
@@ -36,25 +39,42 @@
                         <img src="{{ item.product.images.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=80' }}" alt="Product Image" class="w-16 h-16 object-contain">
                     </div>
                     <div class="col-span-3">
-                        {% if item.product.model_name %}
-                            <span class="font-medium">{{ item.product.brand }} {{ item.product.model_name }}</span>
-                        {% endif %}
-                            <span class="font-medium">{{ item.product.name }}</span>
+                        <span class="font-medium">
+                            {% if item.content_type.model == 'device' %}
+                                {{ item.product.brand }} {{ item.product.model_name }}
+                            {% else %}
+                                {{ item.product.name }}
+                            {% endif %}
+                        </span>
                         <p class="text-sm text-gray-600">
                             {% if item.is_preorder %}
                                 <span class="text-red-500">Pre Order</span>
+                            {% elif item.stock > 5 %}
+                                <span class="text-green-500">In Stock: {{ item.stock }} available</span>
+                            {% elif item.stock > 0 %}
+                                <span class="text-orange-500">Low Stock: {{ item.stock }} left</span>
+                            {% else %}
+                                <span class="text-red-500">Out of Stock</span>
                             {% endif %}
                         </p>
                     </div>
                     <div class="col-span-3 text-sm text-gray-600">
-                        {% if item.product.brand %}
-                            <div>Brand: <span class="text-orange-500">{{ item.product.brand }}</span></div>
+                        <div>Brand: <span class="text-orange-500">
+                            {% if item.content_type.model == 'device' %}
+                                {{ item.product.brand|default:'Unknown' }}
+                            {% else %}
+                                {% if item.product.features %}
+                                    {{ item.product.features.brand|default:'Unknown' }}
+                                {% else %}
+                                    Unknown
+                                {% endif %}
+                            {% endif %}
+                        </span></div>
+                        {% if item.content_type.model == 'device' %}
+                            <div>{{ item.ram }} / {{ item.storage }}, {{ item.color|capfirst }}</div>
+                        {% else %}
+                            <div>{{ item.color|capfirst }}</div>
                         {% endif %}
-                            <div>Model: <span class="text-orange-500">{{ item.product.model }}</span></div>
-                        {% if item.variant.ram %}
-                            <div>{{ item.variant.ram }} / {{ item.variant.storage }}, {{ item.color|capfirst }}</div>
-                        {% endif %}
-                            <div>Color: {{ item.color|capfirst }}</div>
                     </div>
                     <div class="col-span-2 text-center">{{ item.quantity }}</div>
                     <div class="col-span-1 text-right">{{ item.unit_price|floatformat:2 }}</div>
@@ -72,15 +92,19 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="font-medium">Delivery Charge:</span>
-                    <span>{{cart.delivery_charge |floatformat:2}}</span>
+                    <span class="text-gray-500">BDT {{ cart.delivery_charge|floatformat:2 }}</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="font-medium">Total Discount:</span>
                     <span>BDT {{ discount|floatformat:2 }}</span>
                 </div>
+                <div x-show="deliveryType === 'cod'" class="flex justify-between">
+                    <span class="font-medium">COD Charge (1%):</span>
+                    <span>BDT {{ cod_charge|floatformat:2 }}</span>
+                </div>
                 <div class="flex justify-between pt-2 border-t">
                     <span class="font-bold">Total:</span>
-                    <span class="text-orange-500 font-bold">BDT {{ total|floatformat:2 }}</span>
+                    <span x-text="deliveryType === 'cod' ? 'BDT ' + {{ final_amount_with_cod|floatformat:2 }} : 'BDT ' + {{ final_amount|floatformat:2 }}"  class="text-orange-500 font-bold"></span>
                 </div>
                 <div class="flex justify-between pt-2 border-t border-green-400">
                     <span class="font-medium">Wallet Balance:</span>
@@ -94,7 +118,7 @@
     </div>
 
     <!-- Checkout Form -->
-    <form method="POST" action="{% url 'checkout' %}" enctype="multipart/form-data" x-data="{ updatePaymentFields() { this.showMobileBanking = (this.paymentMethod === 'mobile_banking' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) && this.deliveryType !== 'cod'; this.showBankTransfer = (this.paymentMethod === 'bank_transfer' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) && this.deliveryType !== 'cod'; } }" @change="updatePaymentFields()">
+    <form method="POST" action="{% url 'checkout' %}" enctype="multipart/form-data" x-data="{ updatePaymentFields() { this.showMobileBanking = (this.paymentMethod === 'mobile_banking' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; this.showBankTransfer = (this.paymentMethod === 'bank_transfer' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; this.showCodPayment = this.deliveryType === 'cod'; } }" @change="updatePaymentFields()">
         {% csrf_token %}
         <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
             <div class="p-4">
@@ -127,29 +151,40 @@
         <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
             <div class="p-4">
                 <h2 class="text-lg font-bold mb-4">Delivery and Payment</h2>
+                <div x-show="deliveryType === 'cod' || deliveryType === 'preorder'" class="text-sm text-gray-600 mb-4">
+                    <strong>Advance Payment Required:</strong>
+                    {% if device_count > 0 %}
+                        {{ device_count }} Device(s) x 2000 BDT = {{ device_count|floatformat:0 }} x 2000 = {{ device_count|multiply:2000|floatformat:2 }} BDT
+                        {% if accessory_count > 0 %}+{% endif %}
+                    {% endif %}
+                    {% if accessory_count > 0 %}
+                        {{ accessory_count }} Accessory(ies) x 100 BDT = {{ accessory_count|floatformat:0 }} x 100 = {{ accessory_count|multiply:100|floatformat:2 }} BDT
+                    {% endif %}
+                    {% if device_count > 0 or accessory_count > 0 %}
+                        = Total Advance: {{ advance_payment|floatformat:2 }} BDT
+                    {% else %}
+                        No advance payment required.
+                    {% endif %}
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Delivery Type</label>
                         <select name="delivery_type" x-model="deliveryType" @change="updatePaymentFields()" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500" {% if all_preorder %}disabled{% endif %}>
                             {% for value, label in delivery_types %}
-                                {% if all_preorder and value == "preorder" %}
-                                    <option value="{{ value }}" selected>{{ label }}</option>
-                                {% elif not all_preorder and value != "preorder" %}
-                                    <option value="{{ value }}">{{ label }}</option>
-                                {% endif %}
+                                <option value="{{ value }}" {% if all_preorder and value == "preorder" %}selected{% endif %}>{{ label }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div x-show="deliveryType !== 'cod'">
+                    <div x-show="deliveryType !== 'incash'">
                         <label class="block text-sm font-medium text-gray-700">Payment Method</label>
                         <select name="payment_method" x-model="paymentMethod" @change="updatePaymentFields()" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
                             <option value="">Select Payment Method</option>
                             {% for value, label in payment_methods %}
-                                <option value="{{ value }}" {% if value == "wallet" and wallet_balance < total %}disabled{% endif %}>{{ label }}</option>
+                                <option value="{{ value }}" {% if value == "wallet" and wallet_balance < final_amount %}disabled{% endif %}>{{ label }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div x-show="paymentMethod === 'combined'" class="col-span-2">
+                    <div x-show="paymentMethod === 'combined' && deliveryType !== 'incash'" class="col-span-2">
                         <label class="block text-sm font-medium text-gray-700">Combined Payment Type</label>
                         <select name="combined_payment_type" x-model="combinedPaymentType" @change="updatePaymentFields()" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
                             <option value="">Select Combined Payment Type</option>
@@ -157,7 +192,7 @@
                             <option value="bank_transfer">Bank Transfer</option>
                         </select>
                     </div>
-                    <div x-show="showMobileBanking" class="col-span-2">
+                    <div x-show="showMobileBanking || showCodPayment">
                         <label class="block text-sm font-medium text-gray-700">Mobile Bank</label>
                         <select name="mobile_bank" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
                             <option value="">Select Mobile Bank</option>
@@ -166,15 +201,30 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div x-show="showMobileBanking">
+                    <div x-show="showMobileBanking || showCodPayment">
+                        <label class="block text-sm font-medium text-gray-700">Amount</label>
+                        <input type="text" name="pay_amount" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div x-show="showMobileBanking || showCodPayment" class="hidden">
+                        <input type="text" name="pay_from_wallet" value={{ wallet_balance }}>
+                    </div>
+                    <div x-show="showMobileBanking || showCodPayment">
                         <label class="block text-sm font-medium text-gray-700">Mobile Account Number</label>
                         <input type="text" name="mobile_account_number" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
                     </div>
-                    <div x-show="showMobileBanking">
+                    <div x-show="showMobileBanking || showCodPayment">
                         <label class="block text-sm font-medium text-gray-700">Reference ID</label>
                         <input type="text" name="reference_id" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
                     </div>
-                    <div x-show="showBankTransfer" class="col-span-2">
+                    <div x-show="showMobileBanking || showCodPayment" class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700">Payment Receipt (Optional)</label>
+                        <input type="file" name="receipt_image" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div x-show="showBankTransfer">
+                        <label class="block text-sm font-medium text-gray-700">Amount</label>
+                        <input type="text" name="given_amount" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div x-show="showBankTransfer">
                         <label class="block text-sm font-medium text-gray-700">Bank Name</label>
                         <input type="text" name="bank_name" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500">
                     </div>

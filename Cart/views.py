@@ -296,7 +296,7 @@ class AddToCartView(View):
             })
 
         if buy_now:
-            return redirect('checkout')
+            return redirect('cart')
         return redirect(request.META.get('HTTP_REFERER', 'home'))
 
 class CartViewe(View):
