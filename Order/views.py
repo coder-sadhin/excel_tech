@@ -226,8 +226,7 @@ class CheckoutView(View):
                     print(f"Validation failed: Insufficient wallet balance {wallet.balance} for total {final_amount}")
                     return redirect('checkout')
                 wallet_amount = min(wallet.balance, final_amount)
-                wallet.deduct(wallet_amount)
-                print(f"Deducted {wallet_amount} from wallet, new balance: {wallet.balance}")
+                wallet.withdraw(wallet_amount,request.user)
             except Wallet.DoesNotExist:
                 messages.error(request, "Wallet not found. Please select another payment method or create a wallet.")
                 print("Validation failed: Wallet not found")
@@ -257,7 +256,7 @@ class CheckoutView(View):
             payment_later = False
             payment_status = 'verified' if payment_method == 'wallet' and wallet_amount == final_amount else 'pending'
 
-        wallet_amount_calculation = wallet.balance if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00')
+        wallet_amount_calculation = wallet_amount if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00')
         # Create Order
         order = Order.objects.create(
             user=self.request.user,
@@ -284,8 +283,6 @@ class CheckoutView(View):
             full_address=full_address,
             notes=notes,
 
-            # payment_amount
-            # pay_from_wallet
 
             pay_form_wallet=wallet_amount if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00'),
             amount_paid=payment_amount + wallet_amount_calculation,

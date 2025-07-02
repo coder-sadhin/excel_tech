@@ -100,9 +100,8 @@ class Wallet(models.Model):
             if amount <= 0:
                 raise ValueError("Withdrawal amount must be positive")
             if self.balance < amount:
+                print('line 103',amount)
                 raise ValueError("Insufficient balance")
-            self.balance -= amount
-            self.save()
             WalletTransaction.objects.create(
                 wallet=self,
                 user=self.user,
@@ -177,6 +176,12 @@ class WalletTransaction(BaseModel):
                 elif self.transaction_type == "deposit" and self.status == "completed":
                     # For deposits, assume balance is updated elsewhere (e.g., Wallet.deposit or WalletTopUp.verify)
                     logger.debug("Deposit transaction, no balance update in WalletTransaction.save")
+
+
+                # this section is only for development purpose
+                    self.wallet.balance += self.amount
+                    self.wallet.save()
+
                 super().save(*args, **kwargs)
                 logger.debug(f"WalletTransaction saved: {self.transaction_id}")
         except Exception as e:
