@@ -305,6 +305,7 @@ class CheckoutView(View):
                 content_type=item.content_type,
                 object_id=item.object_id,
                 product=item.product,
+                variant=item.variant,
                 product_name=item.name,
                 model_name=item.model,
                 brand=brand,

@@ -5,6 +5,7 @@ from .models import Order
 from products.models import Device
 from Accessories.models import Accessorise
 from django.core.exceptions import ObjectDoesNotExist
+from django.db import transaction
 
 @receiver(pre_save, sender=Order)
 def store_previous_status(sender, instance, **kwargs):
@@ -24,10 +25,10 @@ def update_deduct_stock(instance):
             color = order_item.color
             content_type = order_item.content_type
             object_id = order_item.object_id
-
             if content_type == ContentType.objects.get_for_model(Device):
                 # Handle Device stock
                 device = Device.objects.get(device_ref=object_id)
+                
                 variant = device.variants.get(ram=order_item.variant.ram, storage=order_item.variant.storage)
                 color_stock = variant.color_stocks.filter(color__name__iexact=color).first()
                 if not color_stock:
@@ -64,49 +65,53 @@ def update_deduct_stock(instance):
 
 
 @receiver(post_save, sender=Order)
-def update_stock_on_order_confirm(sender, instance,created, **kwargs):
-    previous_status = getattr(instance, '_old_status', None)
-    current_status = instance.order_status
-    if created:
-        update_deduct_stock(instance)
-    elif instance.order_status == 'confirmed' and previous_status != 'confirmed' and previous_status != 'delivered':
-        update_deduct_stock(instance)
-    elif current_status == 'canceled' and previous_status != 'canceled' and previous_status != 'delivered':
-        for order_item in instance.items.all():
-            try:
-                quantity = order_item.quantity
-                color = order_item.color
-                content_type = order_item.content_type
-                object_id = order_item.object_id
+def update_stock_on_order_confirm(sender, instance, **kwargs):
+    def run_after_commit():
+        previous_status = getattr(instance, '_old_status', None)
+        current_status = instance.order_status
+        if current_status == 'delivered' and previous_status == None:
+            print(f"Order {instance.order_ref} status changed to {instance.order_status} form {previous_status}. form signals.py 71")
+            update_deduct_stock(instance)
+        elif current_status == 'confirmed' and previous_status != 'confirmed':
+            update_deduct_stock(instance)
+        elif current_status == 'cancelled' and previous_status != 'cancelled':
+            for order_item in instance.items.all():
+                try:
+                    quantity = order_item.quantity
+                    color = order_item.color
+                    content_type = order_item.content_type
+                    object_id = order_item.object_id
 
-                if content_type == ContentType.objects.get_for_model(Device):
-                    # Handle Device stock
-                    device = Device.objects.get(device_ref=object_id)
-                    variant = device.variants.get(ram=order_item.variant.ram, storage=order_item.variant.storage)
-                    color_stock = variant.color_stocks.filter(color__name__iexact=color).first()
-                    if not color_stock:
-                        print(f"Error: Color stock for Device {device.device_ref}, color {color} not found.")
+                    if content_type == ContentType.objects.get_for_model(Device):
+                        # Handle Device stock
+                        device = Device.objects.get(device_ref=object_id)
+                        variant = device.variants.get(ram=order_item.variant.ram, storage=order_item.variant.storage)
+                        color_stock = variant.color_stocks.filter(color__name__iexact=color).first()
+                        if not color_stock:
+                            print(f"Error: Color stock for Device {device.device_ref}, color {color} not found.")
+                            continue
+                        color_stock.stock += quantity
+                        color_stock.save()
+                        print(f"Increased stock for Device {device.device_ref}, color {color} by {quantity}. New stock: {color_stock.stock}")
+
+                    elif content_type == ContentType.objects.get_for_model(Accessorise):
+                        # Handle Accessorise stock
+                        accessory = Accessorise.objects.get(device_ref=object_id)
+                        color_stock = accessory.color_stocks.filter(color__name__iexact=color).first()
+                        if not color_stock:
+                            print(f"Error: Color stock for Accessory {accessory.device_ref}, color {color} not found.")
+                            continue
+                        color_stock.stock += quantity
+                        color_stock.save()
+                        print(f"Increased stock for Accessory {accessory.device_ref}, color {color} by {quantity}. New stock: {color_stock.stock}")
+
+                    else:
+                        print(f"Error: Unknown content type {content_type} for OrderItem {order_item.id}")
                         continue
-                    color_stock.stock += quantity
-                    color_stock.save()
-                    print(f"Increased stock for Device {device.device_ref}, color {color} by {quantity}. New stock: {color_stock.stock}")
 
-                elif content_type == ContentType.objects.get_for_model(Accessorise):
-                    # Handle Accessorise stock
-                    accessory = Accessorise.objects.get(device_ref=object_id)
-                    color_stock = accessory.color_stocks.filter(color__name__iexact=color).first()
-                    if not color_stock:
-                        print(f"Error: Color stock for Accessory {accessory.device_ref}, color {color} not found.")
-                        continue
-                    color_stock.stock += quantity
-                    color_stock.save()
-                    print(f"Increased stock for Accessory {accessory.device_ref}, color {color} by {quantity}. New stock: {color_stock.stock}")
-
-                else:
-                    print(f"Error: Unknown content type {content_type} for OrderItem {order_item.id}")
+                except ObjectDoesNotExist as e:
+                    print(f"Error processing OrderItem {order_item.id} for cancellation: {str(e)}")
                     continue
-
-            except ObjectDoesNotExist as e:
-                print(f"Error processing OrderItem {order_item.id} for cancellation: {str(e)}")
-                continue
+    # Run after DB commit to ensure related items exist
+    transaction.on_commit(run_after_commit)
     
