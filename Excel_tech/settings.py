@@ -44,7 +44,8 @@ INSTALLED_APPS = [
     'Cart',
     'Order',
     'Wallet',
-    'UserDashBoard'
+    'UserDashBoard',
+    'Revenue'
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'

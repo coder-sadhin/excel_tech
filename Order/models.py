@@ -5,6 +5,7 @@ from django.utils.timezone import now
 from django.conf import settings
 from decimal import Decimal
 import math
+from django.db.models.signals import post_save
 from django.db.models import Sum, F
 from django.core.validators import MinValueValidator
 from django.contrib.contenttypes.models import ContentType
@@ -103,6 +104,7 @@ class Order(BaseModel):
     total_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     coupon = models.ForeignKey(Coupon, on_delete=models.SET_NULL, blank=True, null=True)
     delivery_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    cod_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     final_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     revenue = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
@@ -141,7 +143,6 @@ class Order(BaseModel):
 
         self.revenue = self.calculate_total_revenue()
         super().save(*args, **kwargs)
-
         
         # If it's a new order, create initial status history
         if is_new:
@@ -173,7 +174,7 @@ class OrderItem(BaseModel):
 
     def save(self, *args, **kwargs):
         self.total_price = Decimal(self.unit_price) * self.quantity
-        self.total_cost = Decimal(self.cost_price) * self.quantity
+        self.total_cost = Decimal(self.original_price) * self.quantity
         super().save(*args, **kwargs)
 
 class OrderStatusHistory(models.Model):

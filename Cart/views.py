@@ -267,7 +267,7 @@ class AddToCartView(View):
                 cart_item = CartItem.objects.create(
                     cart=cart,
                     content_type=content_type,
-                    object_id=product.device_ref,
+                    object_id=product.pk,
                     product=product,
                     variant = variant,
                     name=name,

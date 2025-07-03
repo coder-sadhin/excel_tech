@@ -82,9 +82,9 @@ class CheckoutView(View):
         advance_payment = (device_count * Decimal('2000.00')) + (accessory_count * Decimal('100.00'))
 
         # Calculate COD charge: 1% of total
-        cod_charge = cart.total_price * Decimal('0.01') if not any_preorder else Decimal('0.00')
-        final_amount = cart.total_price - cart.discount
-        final_amount_with_cod = cart.total_price + cod_charge - cart.discount
+        cod_charge = (cart.total_price - cart.delivery_charge) * Decimal('0.01') if not any_preorder else Decimal('0.00')
+        final_amount = cart.total_price
+        final_amount_with_cod = cart.total_price + cod_charge
 
         cart.update_total()
         try:
@@ -213,9 +213,9 @@ class CheckoutView(View):
         device_count = sum(item.quantity for item in cart.items.all() if item.content_type.model == 'device')
         accessory_count = sum(item.quantity for item in cart.items.all() if item.content_type.model == 'accessorise')
         advance_payment = (device_count * Decimal('2000.00')) + (accessory_count * Decimal('100.00'))
-        cod_charge = cart.total_price * Decimal('0.01') if delivery_type == 'cod' else Decimal('0.00')
+        cod_charge = (cart.total_price - cart.delivery_charge) * Decimal('0.01') if delivery_type == 'cod' else Decimal('0.00')
         final_amount = cart.total_price - cart.discount
-        final_amount_with_cod = cart.total_price + cod_charge - cart.discount
+        final_amount_with_cod = cart.total_price + cod_charge
 
         # Check wallet balance for wallet or combined payment
         wallet_amount = Decimal('0.00')
@@ -235,13 +235,18 @@ class CheckoutView(View):
 
         # Set payment logic
         is_preorder = any(item.is_preorder for item in cart.items.all())
+        wallet_amount_calculation = wallet_amount if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00')
         if delivery_type == 'cod':
             payment_later = True
             payment_status = 'pending'
+            amount_paid = payment_amount + wallet_amount_calculation
+            amount_due= Decimal(final_amount_with_cod - amount_paid)
         elif delivery_type == 'incash':
             payment_later = False
             payment_status = 'verified'
             payment_method = "cash"
+            amount_paid=final_amount
+            amount_due=Decimal('0.00')
             combined_payment_type = None
             mobile_bank = None
             mobile_account_number = None
@@ -253,11 +258,15 @@ class CheckoutView(View):
         elif is_preorder:
             payment_later = False
             payment_status = 'verified' if payment_method in ['wallet', 'combined'] and wallet_amount == final_amount else 'pending'
+            amount_paid = payment_amount + wallet_amount_calculation
+            amount_due=final_amount - amount_paid
         else:
             payment_later = False
             payment_status = 'verified' if payment_method == 'wallet' and wallet_amount == final_amount else 'pending'
+            amount_paid = payment_amount + wallet_amount_calculation
+            amount_due=final_amount - amount_paid
 
-        wallet_amount_calculation = wallet_amount if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00')
+        
         # this is for safety
         order = Order.objects.create(
             user=self.request.user,
@@ -286,15 +295,16 @@ class CheckoutView(View):
 
 
             pay_form_wallet=wallet_amount if (payment_method == 'wallet' or payment_method == 'combined') else Decimal('0.00'),
-            amount_paid=final_amount if payment_method != 'incash' else (payment_amount + wallet_amount_calculation),
+            amount_paid=amount_paid,
             pay_form_mobile_bank=payment_amount if (payment_method == 'mobile_banking' or combined_payment_type == 'mobile_banking') else Decimal('0.00'),
             pay_form_bank_transfer=payment_amount if (payment_method == 'bank_transfer' or combined_payment_type == 'bank_transfer') else Decimal('0.00'),
-            amount_due=Decimal('0.00') if payment_method != 'incash' else (final_amount - (payment_amount + wallet_amount_calculation)),
-            total_price=cart.total_price,
+            amount_due=amount_due,
+            total_price=cart.total_price - cart.delivery_charge,
             total_cost=cart.total_cost,
             delivery_charge=cart.delivery_charge,
             coupon=cart.coupon,
             discount_amount=cart.discount,
+            cod_charge=cod_charge,
             final_price=final_amount_with_cod if delivery_type == 'cod' else final_amount
         )
 
@@ -316,13 +326,12 @@ class CheckoutView(View):
                 original_price=item.original_price,
                 cost_price=item.unit_price,
                 total_price=item.total_price,
-                total_cost=item.unit_price * item.quantity
+                total_cost=item.total_original_price
             )
 
         # Clear cart
         cart.clear_cart()
         post_save.send(sender=Order, instance=order, created=True, update_fields=None, raw=False)
-        print(f"Cart cleared for user {self.request.user.username}, order created: {order.order_ref}")
 
         if request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return JsonResponse({

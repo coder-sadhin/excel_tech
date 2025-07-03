@@ -23,7 +23,7 @@ class OrderStatusHistoryInline(admin.TabularInline):
 # Admin for Order
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('order_ref', 'user', 'full_name', 'order_status', 'delivery_type', 'payment_status', 'total_price', 'delivery_charge', 'discount_amount', 'final_price', 'created_at')
+    list_display = ('order_ref', 'user', 'full_name', 'order_status', 'delivery_type', 'payment_status', 'total_price', 'delivery_charge', 'cod_charge', 'discount_amount', 'final_price', 'created_at')
     list_filter = ('order_status', 'delivery_type', 'payment_status', 'payment_method', 'created_at')
     search_fields = ('order_ref', 'user__username', 'full_name', 'email', 'phone', 'full_address')
     inlines = [OrderItemInline, OrderStatusHistoryInline]
@@ -38,7 +38,7 @@ class OrderAdmin(admin.ModelAdmin):
             'fields': ('payment_method', 'mobile_bank', 'mobile_account_number', 'reference_id', 'bank_name', 'account_holder_name', 'bank_account_number', 'receipt_image', 'payment_status', 'payment_later')
         }),
         ('Financial Details', {
-            'fields': ('total_price', 'delivery_charge', 'discount_amount', 'final_price', 'amount_paid', 'pay_form_wallet', 'pay_form_mobile_bank', 'pay_form_bank_transfer', 'amount_due', 'total_cost', 'coupon', 'revenue')
+            'fields': ('total_price', 'delivery_charge', 'cod_charge', 'discount_amount', 'final_price', 'amount_paid', 'pay_form_wallet', 'pay_form_mobile_bank', 'pay_form_bank_transfer', 'amount_due', 'total_cost', 'coupon', 'revenue')
         }),
     )
     readonly_fields = ('order_ref', 'user', 'payment_method', 'revenue', 'coupon', 'delivery_charge', 'pay_form_wallet', 'pay_form_mobile_bank', 'pay_form_bank_transfer', 'discount_amount', 'created_at', 'updated_at', 'total_price', 'total_cost', 'final_price', 'amount_due', 'cart')
