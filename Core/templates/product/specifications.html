@@ -272,7 +272,7 @@
       </div>
     </div>
 
-    <!-- Main Camera Table -->
+        <!-- Main Camera Table -->
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Main camera</h3>
@@ -302,18 +302,14 @@
       <div class="divide-y">
         <div class="grid grid-cols-2 p-4 bg-yellow-50">
           <div class="font-medium">{% if main_cameras %}
-            {% for camera in main_cameras %}
-              {{ camera.camera_count }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
+              {{ main_cameras.camera_count }}
           {% else %}
             none
           {% endif %}</div>
           <div>
             <div>
                 {% if main_cameras %}
-                {% for camera in main_cameras %}
-                  {{ camera.camera_specs }}{% if not forloop.last %}, {% endif %}
-                {% endfor %}
+                  {{ main_cameras.camera_specs }}
               {% else %}
                 none
               {% endif %}
@@ -324,9 +320,7 @@
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Features</div>
           <div>{% if main_cameras %}
-            {% for camera in main_cameras %}
-              {{ camera.features }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
+              {{ main_cameras.features }}
           {% else %}
             none
           {% endif %}</div>
@@ -334,9 +328,7 @@
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Video</div>
           <div>{% if main_cameras %}
-            {% for camera in main_cameras %}
-              {{ camera.video_specs }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
+              {{ main_cameras.video_specs }}
           {% else %}
             none
           {% endif %}</div>
@@ -344,7 +336,7 @@
       </div>
     </div>
 
-    <!-- Selfie Camera Table -->
+        <!-- Selfie Camera Table -->
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Selfie camera</h3>
@@ -368,16 +360,12 @@
       <div class="divide-y">
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">{% if selfie_cameras %}
-            {% for camera in selfie_cameras %}
-              {{ camera.camera_count }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
+              {{ selfie_cameras.camera_count }}
           {% else %}
             none
           {% endif %}</div>
           <div>{% if selfie_cameras %}
-            {% for camera in selfie_cameras %}
-              {{ camera.camera_specs }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
+              {{ selfie_cameras.camera_specs }}
           {% else %}
             none
           {% endif %}</div>
@@ -385,11 +373,9 @@
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Video</div>
           <div>{% if selfie_cameras %}
-            {% for camera in selfie_cameras %}
-              {{ camera.video_specs }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
+              {{ selfie_cameras.video_specs }}
           {% else %}
-            Node
+            none
           {% endif %}</div>
         </div>
       </div>
