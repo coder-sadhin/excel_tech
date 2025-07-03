@@ -1,14 +1,30 @@
 import os
-from pathlib import Path
-from django.contrib.messages import constants as messages # type: ignore
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = 'django-insecure-x2dkd)+*nwksh3=t!&=ap83*bcsbbg_v91x=l(av6kk7yq)0(w'
+from .local_settings import (
+    SECRET_KEY, DEBUG, ALLOWED_HOSTS, DB_CONFIG,
+    TEMPLATES_DIR, STATICFILES_DIR, STATIC_DIR, MEDIA_DIR, LOGS_DIR, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL
+)
+from Excel_tech.logging import LOGGING
+
+# Build paths inside the project like this: os.path.join(BASE_DIR, 'subdir')
+SETTINGS_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(SETTINGS_DIR)
+TEMPLATES_DIR = os.getenv('TEMPLATES_DIR', TEMPLATES_DIR)
+STATICFILES_DIR = os.getenv('STATICFILES_DIR', STATICFILES_DIR)
+STATIC_DIR = os.getenv('STATIC_DIR', STATIC_DIR)
+MEDIA_DIR = os.getenv('MEDIA_DIR', MEDIA_DIR)
+LOGS_DIR = os.getenv('LOGS_DIR', LOGS_DIR)
+
+# Quick-start development settings - unsuitable for production
+# See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = SECRET_KEY
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = DEBUG
 
-ALLOWED_HOSTS = ['*','127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ALLOWED_HOSTS
 
 
 # Application definition
@@ -68,11 +84,9 @@ WSGI_APPLICATION = 'Excel_tech.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+# Database
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': DB_CONFIG
 }
 
 
@@ -111,9 +125,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 # Static files (CSS, JavaScript, Images)
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = STATIC_DIR  # production, don't forget to run collectstatic
+STATICFILES_DIRS = [STATICFILES_DIR]  # development environment
+
+# Media files
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = MEDIA_DIR
 
 AUTHENTICATION_BACKENDS = [
     'accounts.backends.EmailBackend',
@@ -137,7 +155,7 @@ DEFAULT_FROM_EMAIL = '2020tanvir1971@gmail.com'  # Default sender email
 
 # Admin emails for notifications
 ADMINS = [
-    ('Admin Name', 'admin@exceltech.com'),
+    ('Admin Name', '2020tanvir1971@gmail.com.com'),
     # Add more admin emails as needed
 ]
 
@@ -152,10 +170,17 @@ SITE_NAME = 'Excel Tech'
 
 
 # Messages framework (for success/error messages)
-MESSAGE_TAGS = {
-    messages.DEBUG: 'alert-info',
-    messages.INFO: 'alert-info',
-    messages.SUCCESS: 'alert-success',
-    messages.WARNING: 'alert-warning',
-    messages.ERROR: 'alert-danger',
-}
+# MESSAGE_TAGS = {
+#     messages.DEBUG: 'alert-info',
+#     messages.INFO: 'alert-info',
+#     messages.SUCCESS: 'alert-success',
+#     messages.WARNING: 'alert-warning',
+#     messages.ERROR: 'alert-danger',
+# }
+
+# Logging Configuration
+if os.getenv('DISABLE_LOGGING', False):  # for celery in jenkins ci only
+    LOGGING_CONFIG = None
+LOGGING = LOGGING
+
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'  # Use database session engine

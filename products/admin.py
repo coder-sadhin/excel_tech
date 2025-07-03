@@ -75,10 +75,16 @@ class BatteryInline(admin.StackedInline):
 
 @admin.register(DeviceVariant)
 class DeviceVariantAdmin(admin.ModelAdmin):
-    list_display = ('device__device_ref', 'device', 'ram', 'storage', 'price', 'total_stock')
+    list_display = ('get_device_ref', 'device', 'ram', 'storage', 'price', 'total_stock')
     list_filter = ('device__device_ref',)
     search_fields = ('device__device_ref', 'device__model_name', 'ram', 'storage')
     inlines = [ColorStockInline]
+
+    def get_device_ref(self, obj):
+        """Display the device reference number."""
+        return obj.device.device_ref
+    get_device_ref.short_description = 'Device Ref'
+    get_device_ref.admin_order_field = 'device__device_ref'  # Allows column to be sortable
 
     def total_stock(self, obj):
         """Display the total stock across all color stocks for this variant."""
