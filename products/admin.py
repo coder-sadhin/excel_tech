@@ -107,6 +107,6 @@ class DeviceAdmin(admin.ModelAdmin):
 
 @admin.register(ColorStock)
 class ColorStockAdmin(admin.ModelAdmin):
-    list_display = ('variant', 'name', 'stock')
-    list_filter = ('variant__device__device_ref', 'name')
-    search_fields = ('variant__device__model_name', 'name')
+    list_display = ('variant', 'stock')  # Fixed: Removed 'name' field
+    list_filter = ('variant__device__device_ref',)  # Fixed: Removed 'name' field
+    search_fields = ('variant__device__model_name',)  # Fixed: Removed 'name' field
