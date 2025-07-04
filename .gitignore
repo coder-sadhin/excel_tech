@@ -1,3 +1,4 @@
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -132,4 +133,93 @@ dmypy.json
 
 logs/
 
+# PyCharm
+.idea/
+
+# IDE specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Django specific
 media/
+#staticfiles/
+static_cdn/
+media_cdn/
+
+# Database backups
+*.dump
+*.sql
+*.sqlite3-journal
+
+# Node modules (if using frontend frameworks)
+node_modules/
+package-lock.json
+
+# Virtual Environment
+.virtualenv/
+.python-virtualenv/
+
+# Local development settings
+local.py
+production.py
+staging.py
+
+# Compiled translations
+*.mo
+*.pot
+
+# Coverage reports
+coverage/
+
+# Temporary files
+*.tmp
+*._*
+
+
+# ... existing entries ...
+
+# Python debugging
+.pdb
+*.pdb
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# System files
+Thumbs.db
+desktop.ini
+.directory
+
+# Dependency directories
+bower_components/
+jspm_packages/
+
+# Test coverage
+.coverage.*
+coverage.*
+cover/
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# Local SSL certificates
+*.crt
+*.key
+*.pem
+
+# Logs and databases
+*.sqlite
+*.log.*
+logs/*
+!logs/.gitkeep
+
+# Cache directories
+.sass-cache/
+.npm/
+.eslintcache
