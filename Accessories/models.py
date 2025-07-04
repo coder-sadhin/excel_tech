@@ -1,7 +1,7 @@
 from django.db import models
 from decimal import Decimal
 from django.core.validators import MinValueValidator
-from products.models import Category, Color
+from products.models import Category
 from django.utils import timezone
 
 
@@ -27,7 +27,6 @@ class Accessorise(BaseModel):
     delivery_in_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     delivery_out_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     discount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0, validators=[MinValueValidator(0)])
-    colors = models.ManyToManyField(Color, related_name="accessory_devices", blank=True, through='AccessoryColorStock')
     description = models.TextField(max_length=500, blank=True, null=True)
 
     class Meta:
@@ -57,23 +56,16 @@ class Accessorise(BaseModel):
     def __str__(self):
         return f"{self.name}"
 
+
 class AccessoryColorStock(BaseModel):
     accessory = models.ForeignKey(Accessorise, on_delete=models.CASCADE, related_name="color_stocks")
-    color = models.ForeignKey(Color, on_delete=models.CASCADE)
+    name = models.CharField(max_length=50, blank=True, null=True, default='Unknown')
+    image_url = models.ImageField(upload_to="accessorise/")
     stock = models.PositiveIntegerField(default=0)
 
-    class Meta:
-        unique_together = ('accessory', 'color')
 
     def __str__(self):
-        return f"{self.accessory.name} - {self.color.name} (Stock: {self.stock})"
-
-class AccessoriseImage(BaseModel):
-    accessorise = models.ForeignKey(Accessorise, on_delete=models.CASCADE, related_name="images")
-    image_url = models.ImageField(upload_to="accessorise/")
-
-    def __str__(self):
-        return f"{self.accessorise.name} Image"
+        return f"{self.accessory.name} - {self.name} (Stock: {self.stock})"
     
 class AFeatures(BaseModel):
     accessorise = models.OneToOneField(Accessorise, on_delete=models.CASCADE, related_name="features")

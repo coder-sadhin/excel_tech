@@ -52,11 +52,13 @@ class CheckoutView(View):
                 if item.content_type.model == 'device':
                     product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
                     variant = product.variants.get(ram=item.ram, storage=item.storage)
-                    stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                    stock = variant.color_stocks.filter(name=item.color).first().stock if variant.color_stocks.filter(name=item.color).exists() else 0
+                    stock_image = variant.color_stocks.filter(name=item.color).first().image_url if variant.color_stocks.filter(name=item.color).exists() else None
                     device_count += item.quantity
                 else:
                     product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
-                    stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                    stock = product.color_stocks.filter(name=item.color).first().stock if product.color_stocks.filter(name=item.color).exists() else 0
+                    stock_image = product.color_stocks.filter(name=item.color).first().image_url if product.color_stocks.filter(name=item.color).exists() else None
                     accessory_count += item.quantity
                 item_total = item.total_price
                 subtotal += item_total
@@ -71,7 +73,8 @@ class CheckoutView(View):
                     'unit_price': item.unit_price,
                     'item_total': item_total,
                     'is_preorder': item.is_preorder,
-                    'stock': stock
+                    'stock': stock,
+                    'stock_image': stock_image,
                 })
             except (Device.DoesNotExist, Accessorise.DoesNotExist, DeviceVariant.DoesNotExist):
                 messages.error(request, f"Invalid item {item.name} in cart. Removed.")

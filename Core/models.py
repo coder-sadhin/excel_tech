@@ -43,14 +43,6 @@ class Category(BaseModel):
 
     def __str__(self):
         return self.name
-
-
-# this is the model for color
-class Color(BaseModel):
-    name = models.CharField(max_length=50, unique=True, db_index=True)
-
-    def __str__(self):
-        return self.name
     
 class Coupon(BaseModel):
     code = models.CharField(max_length=20, unique=True)

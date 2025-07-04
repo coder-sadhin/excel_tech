@@ -3,7 +3,8 @@ from django.views.generic import TemplateView
 from Accessories.views import AccessoryDetailView
 from Cart.views import AddToCartView, ApplyCouponView, CartView, ClearCartView, RemoveFromCartView, UpdateCartView
 from Order.views import CheckoutView, CustomerOrdersView, OrderView
-from .views import  HomeView, OfferingView, ProductDetailView
+from products.views import ProductDetailView
+from .views import  HomeView, OfferingView
 
 urlpatterns = [
     # Add other URL patterns as needed

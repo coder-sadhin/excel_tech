@@ -4,7 +4,6 @@ from .models import (
     ColorStock,
     Device,
     DeviceVariant,
-    DeviceImage,
     BodyInfo,
     Display,
     Platform,
@@ -28,10 +27,6 @@ class DeviceVariantInline(admin.StackedInline):
     model = DeviceVariant
     extra = 1
     inlines = [ColorStockInline]  # Add ColorStockInline here to manage color stock within variants
-
-class DeviceImageInline(admin.TabularInline):
-    model = DeviceImage
-    extra = 1
 
 class BodyInfoInline(admin.StackedInline):
     model = BodyInfo
@@ -98,7 +93,6 @@ class DeviceAdmin(admin.ModelAdmin):
     search_fields = ('brand', 'model_name')
     inlines = [
         DeviceVariantInline,
-        DeviceImageInline,
         BodyInfoInline,
         DisplayInline,
         PlatformInline,
@@ -113,6 +107,6 @@ class DeviceAdmin(admin.ModelAdmin):
 
 @admin.register(ColorStock)
 class ColorStockAdmin(admin.ModelAdmin):
-    list_display = ('variant', 'color', 'stock')
-    list_filter = ('variant__device__device_ref', 'color')
-    search_fields = ('variant__device__model_name', 'color')
+    list_display = ('variant', 'name', 'stock')
+    list_filter = ('variant__device__device_ref', 'name')
+    search_fields = ('variant__device__model_name', 'name')

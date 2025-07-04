@@ -1,251 +1,262 @@
 {% extends "base.html" %}
-{% block content %}
 {% load static %}
+{% block content %}
 <div class="container mx-auto p-4 md:p-6 lg:p-8">
-    <div class="bg-white rounded-xl shadow-lg overflow-hidden md:flex md:space-x-8">
-        <!-- Product Images -->
-        <div
-            class="md:w-1/2"
-            x-data="{
-                activeThumbnail: 0,
-                switching: false,
-                images: [
-                    {% if device.images.all %}
-                        {% for image in device.images.all %}
-                            '{{ image.image_url.url }}'{% if not forloop.last %},{% endif %}
+  <!-- Debug Output -->
+  {% if debug %}
+    <div class="bg-yellow-100 p-4 mb-4">
+      <p>Default Color: {{ default_color|default:"No default color" }}</p>
+      <p>Variants: 
+        {% for variant in variants %}
+          {{ variant.ram }}/{{ variant.storage }} (Colors: 
+          {% for cs in variant.color_stocks.all %}
+            {{ cs.name }} (Stock: {{ cs.stock }}, Image: {{ cs.image_url.url|default:"No URL" }}),
+          {% empty %}
+            No color stocks
+          {% endfor %})
+        {% endfor %}
+      </p>
+    </div>
+  {% endif %}
+
+  <div 
+    class="bg-white rounded-xl shadow-lg overflow-hidden md:flex md:space-x-8"
+    x-data="{
+        activeImage: '',
+        switching: false,
+        selectedColor: '{{ default_color|default:'unknown' }}',
+        selectedStorage: {% if variants.first %}'{{ variants.first.ram }} / {{ variants.first.storage }}'{% else %}'none'{% endif %},
+        quantity: 1,
+        variants: [
+            {% for variant in variants %}
+                {
+                    storage: '{{ variant.ram }} / {{ variant.storage }}',
+                    colors: [
+                        {% for color_stock in variant.color_stocks.all %}
+                            { 
+                                name: '{{ color_stock.name }}', 
+                                stock: {{ color_stock.stock|default:0 }},
+                                image: '{% if color_stock.image_url %}{{ color_stock.image_url.url }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400{% endif %}'
+                            }{% if not forloop.last %},{% endif %}
                         {% endfor %}
-                    {% else %}
-                        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400',
-                        'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400'
-                    {% endif %}
-                ]
-            }"
-        >
-            <div class="relative bg-gray-100 rounded-xl overflow-hidden">
-                <img
-                    :src="images[activeThumbnail]"
-                    alt="Product Image"
-                    class="w-full h-96 object-contain transition-opacity duration-300"
-                    :class="{ 'opacity-0': switching }"
-                    @click="switching = true; setTimeout(() => { activeThumbnail = (activeThumbnail + 1) % images.length; switching = false }, 150)"
-                />
-            </div>
-            <div class="flex space-x-3 mt-4 px-2">
-                <template x-for="(image, index) in images" :key="index">
-                    <img
-                        :src="image.replace('?w=400', '?w=80')"
-                        alt="Thumbnail"
-                        class="w-16 h-16 object-cover rounded-md cursor-pointer border-2 transition-all"
-                        :class="activeThumbnail === index ? 'border-orange-500 scale-105' : 'border-transparent hover:border-gray-200'"
-                        @click="activeThumbnail = index"
-                    />
-                </template>
-            </div>
-        </div>
-
-        <!-- Product Details -->
-        <div
-            class="md:w-1/2 mt-6 md:mt-0"
-            x-data="{
-                selectedColor: '{{ default_color|lower|default:'white' }}',
-                selectedStorage: {% if device.variants.all %}'{{ device.variants.first.ram }} / {{ device.variants.first.storage }}'{% else %}'none'{% endif %},
-                quantity: 1,
-                variants: [
-                    {% for variant in device.variants.all %}
-                        {
-                            storage: '{{ variant.ram }} / {{ variant.storage }}',
-                            colors: [
-                                {% for color_stock in variant.color_stocks.all %}
-                                    { name: '{{ color_stock.color|lower }}', stock: {{ color_stock.stock }} }{% if not forloop.last %},{% endif %}
-                                {% endfor %}
-                            ],
-                            price: '{{ variant.final_price_bdt }}',
-                            id: '{{ variant.id }}'
-                        }{% if not forloop.last %},{% endif %}
-                    {% endfor %}
-                ],
-                getVariantPrice() {
-                    const variant = this.variants.find(v => v.storage === this.selectedStorage);
-                    return variant ? Number(variant.price).toLocaleString('en-BD', { style: 'currency', currency: 'BDT' }) : 'N/A';
-                },
-                getVariantId() {
-                    const variant = this.variants.find(v => v.storage === this.selectedStorage);
-                    return variant ? variant.id : '';
-                },
-                getColorStock(color) {
-                    const variant = this.variants.find(v => v.storage === this.selectedStorage);
-                    if (!variant) {
-                        console.log('No variant found for storage:', this.selectedStorage);
-                        return 0;
-                    }
-                    const colorStock = variant.colors.find(c => c.name === color);
-                    if (!colorStock) {
-                        console.log('No stock data for color:', color, 'in variant:', variant);
-                        return 0;
-                    }
-                    return colorStock.stock;
-                },
-                availableColors() {
-                    const colors = [{% for color in device.colors.all %}'{{ color.name|lower }}'{% if not forloop.last %},{% endif %}{% endfor %}];
-                    console.log('Device colors:', colors);
-                    return colors;
-                },
-                isPreOrder() {
-                    return this.getColorStock(this.selectedColor) <= 0;
-                }
-            }"
-        >
-            <h1 class="text-3xl font-bold text-gray-900">
-                {{ device.brand }} {{ device.model_name }}
-            </h1>
-
-            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:m-2">
-                <div class="bg-gray-50 rounded-lg p-2 text-gray-800">
-                    Regular Price: <span x-text="getVariantPrice()"></span>
-                </div>
-                <div class="bg-gray-50 rounded-lg p-2 text-gray-800">
-                    Status: <span class="text-green-800 font-semibold" x-text="isPreOrder() ? 'Pre Order' : 'Available'"></span>
-                </div>
-                <div class="bg-gray-50 rounded-lg p-2 text-gray-800">Product Code: {{ device.device_ref|upper }}</div>
-            </div>
-
-            <!-- Color Selection -->
-            <div class="mt-6">
-                <p class="text-gray-800 font-semibold">Color:</p>
-                <div class="flex flex-wrap gap-3 mt-3">
-                    <template x-for="color in availableColors()" :key="color">
-                        <div 
-                            class="w-8 h-8 rounded-full cursor-pointer transition-transform border relative"
-                            :style="{
-                                'background-color': color === 'black' ? '#000000' :
-                                                    color === 'white' ? '#FFFFFF' :
-                                                    color === 'red' ? '#FF0000' :
-                                                    color === 'green' ? '#00FF00' :
-                                                    color === 'blue' ? '#0000FF' :
-                                                    color === 'yellow' ? '#FFFF00' :
-                                                    color === 'cyan' ? '#00FFFF' :
-                                                    color === 'magenta' ? '#FF00FF' :
-                                                    color === 'gray' ? '#808080' :
-                                                    color === 'orange' ? '#FFA500' :
-                                                    color === 'purple' ? '#800080' :
-                                                    color === 'pink' ? '#FFC0CB' :
-                                                    color === 'brown' ? '#A52A2A' :
-                                                    color === 'darkGray' ? '#333333' :
-                                                    color === 'lightGray' ? '#D3D3D3' : '#CCCCCC'
-                            }"
-                            :class="selectedColor === color ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : 'hover:scale-105'"
-                            @click="selectedColor = color"
-                            :title="color.charAt(0).toUpperCase() + color.slice(1)"
-                        >
-                            <div x-show="getColorStock(color) <= 0" class="absolute inset-0 bg-gray-500 bg-opacity-50 rounded-full flex items-center justify-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-                <div class="text-sm text-gray-700 mt-2">
-                    <span x-text="selectedColor.charAt(0).toUpperCase() + selectedColor.slice(1)"></span>
-                    <span x-show="getColorStock(selectedColor) <= 0" class="text-red-500 ml-2">(Out of Stock)</span>
-                    <span x-show="getColorStock(selectedColor) > 0 && getColorStock(selectedColor) <= 5" class="text-orange-500 ml-2">(Low Stock: <span x-text="getColorStock(selectedColor)"></span> left)</span>
-                    <span x-show="getColorStock(selectedColor) > 5" class="text-green-500 ml-2">(In Stock: <span x-text="getColorStock(selectedColor)"></span> available)</span>
-                </div>
-            </div>
-
-            <!-- SIM Selection -->
-            <div class="mt-6">
-                <p class="text-gray-800 font-semibold">SIM:</p>
-                <button
-                    class="px-4 py-2 border border-orange-500 bg-orange-500 text-white rounded-lg font-medium mt-2"
-                >
-                    {% if device.body_info.sim_options %}{{ device.body_info.sim_options }}{% else %}none{% endif %}
-                </button>
-            </div>
-
-            <!-- Storage Selection -->
-            <div class="mt-6">
-                <p class="text-gray-800 font-semibold">Storage: (RAM / ROM)</p>
-                <div class="flex flex-wrap gap-2 mt-3">
-                    {% if device.variants.all %}
-                        <template x-for="storage in [...new Set(variants.map(v => v.storage))]">
-                            <button
-                                class="px-4 py-2 border rounded-lg font-medium transition-all"
-                                :class="selectedStorage === storage ? 'bg-orange-500 text-white border-orange-500' : 'text-gray-700 border-gray-300 hover:bg-gray-50'"
-                                @click="selectedStorage = storage; selectedColor = availableColors()[0] || 'white'"
-                                x-text="storage"
-                            ></button>
-                        </template>
-                    {% else %}
-                        <template x-for="storage in ['none']">
-                            <button
-                                class="px-4 py-2 border rounded-lg font-medium transition-all"
-                                :class="selectedStorage === storage ? 'bg-orange-500 text-white border-orange-500' : 'text-gray-700 border-gray-300 hover:bg-gray-50'"
-                                @click="selectedStorage = storage"
-                                x-text="storage"
-                            ></button>
-                        </template>
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- Quantity and Buttons -->
-            <div class="mt-8 flex items-center space-x-4 pb-4">
-                <div
-                    class="flex items-center border border-gray-300 rounded-lg overflow-hidden"
-                >
-                    <button
-                        class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
-                        @click="quantity = Math.max(1, quantity - 1)"
-                    >
-                        -
-                    </button>
-                    <span
-                        class="px-4 py-1 text-gray-700 w-12 text-center"
-                        x-text="quantity"
-                    ></span>
-                    <button
-                        class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
-                        @click="quantity++"
-                    >
-                        +
-                    </button>
-                </div>
-                <form method="POST" action="{% url 'add_to_cart' %}" x-ref="buyNowForm">
-                    {% csrf_token %}
-                    <input type="hidden" name="device_ref" value="{{ device.device_ref }}" />
-                    <input type="hidden" name="variant_id" :value="getVariantId()" />
-                    <input type="hidden" name="color" :value="selectedColor" />
-                    <input type="hidden" name="quantity" :value="quantity" />
-                    <input type="hidden" name="buy_now" value="true" />
-                    <button
-                        type="submit"
-                        class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
-                        x-text="isPreOrder() ? 'Pre Order' : 'Buy Now'"
-                    ></button>
-                </form>
-                <form method="POST" action="{% url 'add_to_cart' %}">
-                    {% csrf_token %}
-                    <input
-                        type="hidden"
-                        name="device_ref"
-                        value="{{ device.device_ref }}"
-                    />
-                    <input type="hidden" name="variant_id" :value="getVariantId()" />
-                    <input type="hidden" name="color" :value="selectedColor" />
-                    <input type="hidden" name="quantity" :value="quantity" />
-                    <button
-                        type="submit"
-                        class="border border-orange-600 text-orange-600 hover:bg-orange-50 px-6 py-3 rounded-lg font-medium transition-colors"
-                    >
-                        Add to Cart
-                    </button>
-                </form>
-            </div>
-        </div>
+                    ],
+                    price: '{{ variant.final_price_bdt }}',
+                    id: '{{ variant.id }}'
+                }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+        init() {
+            const variant = this.variants.find(v => v.storage === this.selectedStorage);
+            this.activeImage = variant ? 
+                (variant.colors.find(c => c.name === this.selectedColor)?.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400') : 
+                'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+            console.log('Variants:', this.variants);
+            console.log('Selected Color:', this.selectedColor);
+            console.log('Selected Storage:', this.selectedStorage);
+            console.log('Active Image:', this.activeImage);
+            this.$watch('selectedColor', (newColor) => {
+                const variant = this.variants.find(v => v.storage === this.selectedStorage);
+                this.activeImage = variant ? 
+                    (variant.colors.find(c => c.name === newColor)?.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400') : 
+                    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+                console.log('Color changed to:', newColor, 'New Image:', this.activeImage);
+            });
+            this.$watch('selectedStorage', (newStorage) => {
+                const variant = this.variants.find(v => v.storage === newStorage);
+                this.activeImage = variant ? 
+                    (variant.colors.find(c => c.name === this.selectedColor)?.image || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400') : 
+                    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+                this.selectedColor = variant && variant.colors.length > 0 ? variant.colors[0].name : 'unknown';
+                console.log('Storage changed to:', newStorage, 'New Image:', this.activeImage, 'New Color:', this.selectedColor);
+            });
+        },
+        getVariantPrice() {
+            const variant = this.variants.find(v => v.storage === this.selectedStorage);
+            return variant ? Number(variant.price).toLocaleString('en-BD', { style: 'currency', currency: 'BDT' }) : 'N/A';
+        },
+        getVariantId() {
+            const variant = this.variants.find(v => v.storage === this.selectedStorage);
+            return variant ? variant.id : '';
+        },
+        getColorStock(color) {
+            const variant = this.variants.find(v => v.storage === this.selectedStorage);
+            if (!variant) {
+                console.log('No variant found for storage:', this.selectedStorage);
+                return 0;
+            }
+            const colorStock = variant.colors.find(c => c.name === color);
+            if (!colorStock) {
+                console.log('No stock data for color:', color, 'in variant:', variant);
+                return 0;
+            }
+            return colorStock.stock;
+        }
+    }"
+  >
+    <!-- Product Images -->
+    <div class="md:w-1/2">
+      <div class="relative bg-gray-100 rounded-xl overflow-hidden">
+        <img
+          :src="activeImage"
+          alt="Product Image"
+          class="w-full h-96 object-contain transition-opacity duration-300"
+          :class="{ 'opacity-0': switching }"
+          @click="switching = true; setTimeout(() => { switching = false }, 150)"
+        />
+      </div>
     </div>
 
-    <!-- Specifications Section -->
-    {% include 'product/specifications.html' %}
+    <!-- Product Details -->
+    <div class="md:w-1/2 mt-6 md:mt-0">
+      <h1 class="text-3xl font-bold text-gray-900">
+        {{ device.brand }} {{ device.model_name|default:"No name available" }}
+      </h1>
+
+      <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:m-2">
+        <div class="bg-gray-50 rounded-lg p-2 text-gray-800">
+          Regular Price: <span x-text="getVariantPrice()"></span>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-2 text-gray-800">
+          Status: <span class="text-green-800 font-semibold" x-text="getColorStock(selectedColor) <= 0 ? 'Pre Order' : 'Available'"></span>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-2 text-gray-800">Product Code: {{ device.device_ref|upper|default:"N/A" }}</div>
+      </div>
+
+      <!-- Color Selection -->
+      <div class="mt-6">
+        <p class="text-gray-800 font-semibold">Color:</p>
+        <div class="flex flex-wrap gap-3 mt-3">
+          <template x-for="color in variants.find(v => v.storage === selectedStorage)?.colors || []">
+            <button 
+              class="px-4 py-2 text-sm font-medium rounded-md border transition-colors"
+              :class="selectedColor === color.name ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
+              @click="selectedColor = color.name"
+            >
+              <span x-text="color.name.charAt(0).toUpperCase() + color.name.slice(1)"></span>
+              <span x-show="getColorStock(color.name) <= 0" class="ml-2 text-red-500">(Out of Stock)</span>
+            </button>
+          </template>
+          <template x-if="!variants.find(v => v.storage === selectedStorage)?.colors?.length">
+            <div class="text-gray-500">No color options available</div>
+          </template>
+        </div>
+        <div class="text-sm text-gray-700 mt-2">
+          <span x-text="selectedColor.charAt(0).toUpperCase() + selectedColor.slice(1)"></span>
+          <span x-show="getColorStock(selectedColor) <= 0" class="text-red-500 ml-2">(Out of Stock)</span>
+          <span x-show="getColorStock(selectedColor) > 0 && getColorStock(selectedColor) <= 5" class="text-orange-500 ml-2">(Low Stock: <span x-text="getColorStock(selectedColor)"></span> left)</span>
+          <span x-show="getColorStock(selectedColor) > 5" class="text-green-500 ml-2">(In Stock: <span x-text="getColorStock(selectedColor)"></span> available)</span>
+        </div>
+      </div>
+
+      <!-- SIM Selection -->
+      <div class="mt-6">
+        <p class="text-gray-800 font-semibold">SIM:</p>
+        <button
+          class="px-4 py-2 border border-orange-500 bg-orange-500 text-white rounded-lg font-medium mt-2"
+        >
+          {{ device.body_info.sim_options|default:"none" }}
+        </button>
+      </div>
+
+      <!-- Storage Selection -->
+      <div class="mt-6">
+        <p class="text-gray-800 font-semibold">Storage: (RAM / ROM)</p>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <template x-for="storage in [...new Set(variants.map(v => v.storage))]">
+            <button
+              class="px-4 py-2 border rounded-lg font-medium transition-all"
+              :class="selectedStorage === storage ? 'bg-orange-500 text-white border-orange-500' : 'text-gray-700 border-gray-300 hover:bg-gray-50'"
+              @click="selectedStorage = storage; selectedColor = variants.find(v => v.storage === storage)?.colors[0]?.name || 'unknown'"
+              x-text="storage"
+            ></button>
+          </template>
+          <template x-if="!variants.length">
+            <button
+              class="px-4 py-2 border rounded-lg font-medium transition-all"
+              :class="selectedStorage === 'none' ? 'bg-orange-500 text-white border-orange-500' : 'text-gray-700 border-gray-300 hover:bg-gray-50'"
+              @click="selectedStorage = 'none'"
+              x-text="'none'"
+            ></button>
+          </template>
+        </div>
+      </div>
+
+      <!-- Quantity and Buttons -->
+      <div class="mt-8 flex items-center space-x-4 pb-4">
+        <div
+          class="flex items-center border border-gray-300 rounded-lg overflow-hidden"
+        >
+          <button
+            class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
+            @click="quantity = Math.max(1, quantity - 1)"
+          >
+            -
+          </button>
+          <span
+            class="px-4 py-1 text-gray-700 w-12 text-center"
+            x-text="quantity"
+          ></span>
+          <button
+            class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
+            @click="quantity++"
+          >
+            +
+          </button>
+        </div>
+
+        <!-- Buy Now Form -->
+        <form method="POST" action="{% url 'add_to_cart' %}" x-show="getColorStock(selectedColor) > 0">
+          {% csrf_token %}
+          <input type="hidden" name="device_ref" value="{{ device.device_ref|default:'unknown' }}" />
+          <input type="hidden" name="variant_id" :value="getVariantId()" />
+          <input type="hidden" name="color" :value="selectedColor" />
+          <input type="hidden" name="quantity" :value="quantity" />
+          <input type="hidden" name="buy_now" :value="true" />
+          <button
+            type="submit"
+            class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
+          >
+            Buy Now
+          </button>
+        </form>
+
+        <!-- Pre Order Form -->
+        <form method="POST" action="#" x-show="getColorStock(selectedColor) <= 0">
+          {% csrf_token %}
+          <input type="hidden" name="device_ref" value="{{ device.device_ref|default:'unknown' }}" />
+          <input type="hidden" name="variant_id" :value="getVariantId()" />
+          <input type="hidden" name="color" :value="selectedColor" />
+          <input type="hidden" name="quantity" :value="quantity" />
+          <button
+            type="submit"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
+          >
+            Pre Order
+          </button>
+        </form>
+
+        <!-- Add to Cart Form -->
+        <form method="POST" action="{% url 'add_to_cart' %}">
+          {% csrf_token %}
+          <input type="hidden" name="device_ref" value="{{ device.device_ref|default:'unknown' }}" />
+          <input type="hidden" name="variant_id" :value="getVariantId()" />
+          <input type="hidden" name="color" :value="selectedColor" />
+          <input type="hidden" name="quantity" :value="quantity" />
+          <button
+            type="submit"
+            class="border border-orange-600 text-orange-600 hover:bg-orange-50 px-6 py-3 rounded-lg font-medium transition-colors"
+            :class="{'opacity-50 cursor-not-allowed': getColorStock(selectedColor) <= 0}"
+            :disabled="getColorStock(selectedColor) <= 0"
+          >
+            <span x-show="getColorStock(selectedColor) > 0">Add to Cart</span>
+            <span x-show="getColorStock(selectedColor) <= 0">Out of Stock</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Specifications Section -->
+  {% include 'product/specifications.html' %}
 </div>
 {% endblock %}

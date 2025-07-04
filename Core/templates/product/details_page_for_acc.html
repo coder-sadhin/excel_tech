@@ -1,44 +1,49 @@
 {% extends "base.html" %} 
 {% block content %}
 <div class="container mx-auto p-4 md:p-6 lg:p-8">
+  <!-- Debug Output -->
+  {% if debug %}
+    <div class="bg-yellow-100 p-4 mb-4">
+      <p>Default Color: {{ default_color }}</p>
+      <p>Color Stocks: 
+        {% for cs in accessory.color_stocks.all %}
+          {{ cs.name }} (Stock: {{ cs.stock }}, Image: {{ cs.image_url.url|default:"No URL" }}),
+        {% empty %}
+          No color stocks available
+        {% endfor %}
+      </p>
+    </div>
+  {% endif %}
+
   <div class="bg-white rounded-xl shadow-lg overflow-hidden md:flex md:space-x-8">
     <!-- Product Images -->
     <div
       class="md:w-1/2"
       x-data="{
-            activeThumbnail: 0,
+            activeImage: '',
             switching: false,
-            images: [
-                {% if accessorise.images.all %}
-                    {% for image in accessorise.images.all %}
-                        '{{ image.image_url.url }}'{% if not forloop.last %},{% endif %}
-                    {% endfor %}
-                {% else %}
-                    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400',
-                    'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400'
-                {% endif %}
-            ]
+            colorImages: {
+                {% for color_stock in accessory.color_stocks.all %}
+                    '{{ color_stock.name|lower }}': '{{ color_stock.image_url.url|default:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400" }}'{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            },
+            selectedColor: '{{ default_color|lower|default:"unknown" }}',
+            init() {
+                this.activeImage = this.colorImages[this.selectedColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+                console.log('Color Images:', this.colorImages);
+                console.log('Selected Color:', this.selectedColor);
+                console.log('Active Image:', this.activeImage);
+            }
         }"
     >
       <div class="relative bg-gray-100 rounded-xl overflow-hidden">
         <img
-          :src="images[activeThumbnail]"
+          :src="activeImage"
           alt="Product Image"
           class="w-full h-96 object-contain transition-opacity duration-300"
           :class="{ 'opacity-0': switching }"
-          @click="switching = true; setTimeout(() => { activeThumbnail = (activeThumbnail + 1) % images.length; switching = false }, 150)"
+          @click="switching = true; setTimeout(() => { switching = false }, 150)"
         />
-      </div>
-      <div class="flex space-x-3 mt-4 px-2">
-        <template x-for="(image, index) in images" :key="index">
-          <img
-            :src="image.replace('?w=400', '?w=80')"
-            alt="Thumbnail"
-            class="w-16 h-16 object-cover rounded-md cursor-pointer border-2 transition-all"
-            :class="activeThumbnail === index ? 'border-orange-500 scale-105' : 'border-transparent hover:border-gray-200'"
-            @click="activeThumbnail = index"
-          />
-        </template>
       </div>
     </div>
 
@@ -46,28 +51,34 @@
     <div
       class="md:w-1/2 mt-6 md:mt-0"
       x-data="{ 
-            selectedColor: '{% if colors.all.0 %}{{ colors.all.0.name|lower }}{% else %}none{% endif %}', 
+            selectedColor: '{{ default_color|lower|default:"unknown" }}', 
             quantity: 1,
             colorStocks: [
-              {% for color_stock in color_stocks %}
-                { color: '{{ color_stock.color.name|lower }}', stock: {{ color_stock.stock }} }{% if not forloop.last %},{% endif %}
+              {% for color_stock in accessory.color_stocks.all %}
+                { color: '{{ color_stock.name|lower }}', stock: {{ color_stock.stock|default:0 }} }{% if not forloop.last %},{% endif %}
               {% endfor %}
             ],
             getColorStock(color) {
-              const found = this.colorStocks.find(cs => cs.color === color);
-              return found ? found.stock : 0;
+                const found = this.colorStocks.find(cs => cs.color === color);
+                console.log('Looking for color:', color, 'Found:', found);
+                return found ? found.stock : 0;
+            },
+            updateImage() {
+                const imageSection = document.querySelector('[x-data]').__x.$data;
+                imageSection.activeImage = imageSection.colorImages[this.selectedColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+                console.log('Updated Image:', imageSection.activeImage);
             }
         }"
     >
       <h1 class="text-3xl font-bold text-gray-900">
-        {{ accessorise.name }}
+        {{ accessory.name }}
       </h1>
       <div class="flex items-center space-x-3 mt-3">
         <p class="text-orange-600 font-bold text-2xl">
-          ৳{{ final_price }}
+          ৳{{ accessory.final_price_bdt }}
         </p>
-        {% if accessorise.discount > 0 %}
-        <span class="text-gray-500 text-sm line-through">৳{{ accessorise.price }}</span>
+        {% if accessory.discount > 0 %}
+        <span class="text-gray-500 text-sm line-through">৳{{ accessory.price }}</span>
         {% endif %}
       </div>
       <div class="flex items-center space-x-4 mt-3">
@@ -79,7 +90,7 @@
           class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full"
           x-show="getColorStock(selectedColor) <= 0"
         >Out of Stock</span>
-        <span class="text-gray-500 text-sm">Product Code: {{accessorise.device_ref|upper }}</span>
+        <span class="text-gray-500 text-sm">Product Code: {{ accessory.device_ref|upper }}</span>
       </div>
 
       <!-- Color Selection -->
@@ -87,25 +98,18 @@
         <p class="text-gray-800 font-semibold">Color:</p>
         
         <div class="flex flex-wrap gap-3 mt-3">
-          {% if colors %}
-            {% for color in colors %}
-              <div 
-                class="w-8 h-8 rounded-full cursor-pointer transition-transform border relative"
-                style="background-color: {% if color.name|lower == 'black' %}#000000{% elif color.name|lower == 'white' %}#FFFFFF{% elif color.name|lower == 'gray' %}#808080{% elif color.name|lower == 'green' %}#00A651{% elif color.name|lower == 'blue' %}#0066CC{% elif color.name|lower == 'red' %}#FF0000{% elif color.name|lower == 'yellow' %}#FFFF00{% elif color.name|lower == 'purple' %}#800080{% elif color.name|lower == 'pink' %}#FFC0CB{% else %}#CCCCCC{% endif %};"
-                :class="selectedColor === '{{ color.name|lower }}' ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : 'hover:scale-105'"
-                @click="selectedColor = '{{ color.name|lower }}'"
-                title="{{ color.name }}"
+          {% for color_stock in accessory.color_stocks.all %}
+              <button 
+                class="px-4 py-2 text-sm font-medium rounded-md border transition-colors"
+                :class="selectedColor === '{{ color_stock.name|lower }}' ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
+                @click="selectedColor = '{{ color_stock.name|lower }}'; updateImage()"
               >
-                <div x-show="getColorStock('{{ color.name|lower }}') <= 0" class="absolute inset-0 bg-gray-500 bg-opacity-50 rounded-full flex items-center justify-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </div>
-              </div>
-            {% endfor %}
-          {% else %}
+                {{ color_stock.name }}
+                <span x-show="getColorStock('{{ color_stock.name|lower }}') <= 0" class="ml-2 text-red-500">(Out of Stock)</span>
+              </button>
+          {% empty %}
             <div class="text-gray-500">No color options available</div>
-          {% endif %}
+          {% endfor %}
         </div>
         
         <!-- Color name display with stock information -->
@@ -120,7 +124,7 @@
       <div class="mt-6">
         <p class="text-gray-800 font-semibold">Description:</p>
         <p class="text-gray-600 mt-2">
-          {{ accessorise.description|default:"No description available" }}
+          {{ accessory.description|default:"No description available" }}
         </p>
       </div>
 
@@ -159,7 +163,7 @@
           <input
             type="hidden"
             name="device_ref"
-            value="{{ accessorise.device_ref }}"
+            value="{{ accessory.device_ref }}"
           />
           <input type="hidden" name="accessory" value="true" />
           <input type="hidden" name="color" :value="selectedColor" />
@@ -396,8 +400,8 @@
       {% for item in related_accessories %}
       <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
         <a href="{% url 'accessory_detail' item.device_ref %}">
-          {% if item.images.first %}
-          <img src="{{ item.images.first.image_url.url }}" alt="{{ item.name }}" class="w-full h-48 object-cover">
+          {% if item.color_stocks.first %}
+          <img src="{{ item.color_stocks.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400' }}" alt="{{ item.name }}" class="w-full h-48 object-cover">
           {% else %}
           <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
             <span class="text-gray-500">No image</span>

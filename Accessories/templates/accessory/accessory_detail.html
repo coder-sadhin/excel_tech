@@ -1,261 +1,446 @@
-{% extends "base.html" %}
+{% extends "base.html" %} 
 {% block content %}
-{% load static %}
 <div class="container mx-auto p-4 md:p-6 lg:p-8">
-    <div class="bg-white rounded-xl shadow-lg overflow-hidden md:flex md:space-x-8">
-        <!-- Accessory Images -->
-        <div
-            class="md:w-1/2"
-            x-data="{
-                activeThumbnail: 0,
-                switching: false,
-                images: [
-                    {% if accessory.images.all %}
-                        {% for image in accessory.images.all %}
-                            '{{ image.image_url.url }}'{% if not forloop.last %},{% endif %}
-                        {% endfor %}
-                    {% else %}
-                        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400',
-                        'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400'
-                    {% endif %}
-                ]
-            }"
-        >
-            <div class="relative bg-gray-100 rounded-xl overflow-hidden">
-                <img
-                    :src="images[activeThumbnail]"
-                    alt="Accessory Image"
-                    class="w-full h-96 object-contain transition-opacity duration-300"
-                    :class="{ 'opacity-0': switching }"
-                    @click="switching = true; setTimeout(() => { activeThumbnail = (activeThumbnail + 1) % images.length; switching = false }, 150)"
-                />
-            </div>
-            <div class="flex space-x-3 mt-4 px-2">
-                <template x-for="(image, index) in images" :key="index">
-                    <img
-                        :src="image.replace('?w=400', '?w=80')"
-                        alt="Thumbnail"
-                        class="w-16 h-16 object-cover rounded-md cursor-pointer border-2 transition-all"
-                        :class="activeThumbnail === index ? 'border-orange-500 scale-105' : 'border-transparent hover:border-gray-200'"
-                        @click="activeThumbnail = index"
-                    />
-                </template>
-            </div>
-        </div>
-
-        <!-- Accessory Details -->
-        <div
-            class="md:w-1/2 mt-6 md:mt-0"
-            x-data="{
-                selectedColor: '{{ default_color|lower|default:'white' }}',
-                quantity: 1,
-                colorStocks: [
-                    {% for color_stock in accessory.color_stocks.all %}
-                        { name: '{{ color_stock.color.name|lower }}', stock: {{ color_stock.stock }} }{% if not forloop.last %},{% endif %}
-                    {% endfor %}
-                ],
-                price: '{{ accessory.final_price_bdt }}',
-                availableColors() {
-                    const colors = this.colorStocks.map(cs => cs.name);
-                    console.log('Accessory colors:', colors);
-                    return colors;
-                },
-                getColorStock(color) {
-                    const colorStock = this.colorStocks.find(cs => cs.name === color);
-                    return colorStock ? colorStock.stock : 0;
-                },
-                isPreOrder() {
-                    return this.getColorStock(this.selectedColor) <= 0;
-                },
-                submitBuyNow() {
-                    const form = this.$refs.buyNowForm;
-                    form.submit();
-                }
-            }"
-        >
-            <h1 class="text-3xl font-bold text-gray-900">
-                {{ accessory.name }}
-            </h1>
-
-            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:m-2">
-                <div class="bg-gray-50 rounded-lg p-2 text-gray-800">
-                    Regular Price: <span x-text="Number(price).toLocaleString('en-BD', { style: 'currency', currency: 'BDT' })"></span>
-                </div>
-                <div class="bg-gray-50 rounded-lg p-2 text-gray-800">
-                    Status: <span class="text-green-800 font-semibold" x-text="isPreOrder() ? 'Pre Order' : 'Available'"></span>
-                </div>
-                <div class="bg-gray-50 rounded-lg p-2 text-gray-800">Product Code: {{ accessory.device_ref|upper }}</div>
-            </div>
-
-            <!-- Color Selection -->
-            <div class="mt-6">
-                <p class="text-gray-800 font-semibold">Color:</p>
-                <div class="flex flex-wrap gap-3 mt-3">
-                    <template x-for="color in availableColors()" :key="color">
-                        <div 
-                            class="w-8 h-8 rounded-full cursor-pointer transition-transform border relative"
-                            :style="{
-                                'background-color': color === 'black' ? '#000000' :
-                                                    color === 'white' ? '#FFFFFF' :
-                                                    color === 'red' ? '#FF0000' :
-                                                    color === 'green' ? '#00FF00' :
-                                                    color === 'blue' ? '#0000FF' :
-                                                    color === 'yellow' ? '#FFFF00' :
-                                                    color === 'cyan' ? '#00FFFF' :
-                                                    color === 'magenta' ? '#FF00FF' :
-                                                    color === 'gray' ? '#808080' :
-                                                    color === 'orange' ? '#FFA500' :
-                                                    color === 'purple' ? '#800080' :
-                                                    color === 'pink' ? '#FFC0CB' :
-                                                    color === 'brown' ? '#A52A2A' :
-                                                    color === 'darkGray' ? '#333333' :
-                                                    color === 'lightGray' ? '#D3D3D3' : '#CCCCCC'
-                            }"
-                            :class="selectedColor === color ? 'ring-2 ring-offset-2 ring-orange-500 scale-110' : 'hover:scale-105'"
-                            @click="selectedColor = color"
-                            :title="color.charAt(0).toUpperCase() + color.slice(1)"
-                        >
-                            <div x-show="getColorStock(color) <= 0" class="absolute inset-0 bg-gray-500 bg-opacity-50 rounded-full flex items-center justify-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-                <div class="text-sm text-gray-700 mt-2">
-                    <span x-text="selectedColor.charAt(0).toUpperCase() + selectedColor.slice(1)"></span>
-                    <span x-show="getColorStock(selectedColor) <= 0" class="text-red-500 ml-2">(Out of Stock)</span>
-                    <span x-show="getColorStock(selectedColor) > 0 && getColorStock(selectedColor) <= 5" class="text-orange-500 ml-2">(Low Stock: <span x-text="getColorStock(selectedColor)"></span> left)</span>
-                    <span x-show="getColorStock(selectedColor) > 5" class="text-green-500 ml-2">(In Stock: <span x-text="getColorStock(selectedColor)"></span> available)</span>
-                </div>
-            </div>
-
-            <!-- Quantity and Buttons -->
-            <div class="mt-8 flex items-center space-x-4 pb-4">
-                <div
-                    class="flex items-center border border-gray-300 rounded-lg overflow-hidden"
-                >
-                    <button
-                        class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
-                        @click="quantity = Math.max(1, quantity - 1)"
-                    >
-                        -
-                    </button>
-                    <span
-                        class="px-4 py-1 text-gray-700 w-12 text-center"
-                        x-text="quantity"
-                    ></span>
-                    <button
-                        class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
-                        @click="quantity++"
-                    >
-                        +
-                    </button>
-                </div>
-                <form method="POST" action="{% url 'add_to_cart' %}" x-ref="buyNowForm">
-                    {% csrf_token %}
-                    <input type="hidden" name="device_ref" value="{{ accessory.device_ref }}" />
-                    <input type="hidden" name="color" :value="selectedColor" />
-                    <input type="hidden" name="quantity" :value="quantity" />
-                    <input type="hidden" name="buy_now" value="true" />
-                    <button
-                        type="submit"
-                        class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
-                        x-text="isPreOrder() ? 'Pre Order' : 'Buy Now'"
-                    ></button>
-                </form>
-                <form method="POST" action="{% url 'add_to_cart' %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="device_ref" value="{{ accessory.device_ref }}" />
-                    <input type="hidden" name="color" :value="selectedColor" />
-                    <input type="hidden" name="quantity" :value="quantity" />
-                    <button
-                        type="submit"
-                        class="border border-orange-600 text-orange-600 hover:bg-orange-50 px-6 py-3 rounded-lg font-medium transition-colors"
-                    >
-                        Add to Cart
-                    </button>
-                </form>
-            </div>
-
-            <!-- Description -->
-            {% if accessory.description %}
-                <div class="mt-6">
-                    <p class="text-gray-800 font-semibold">Description:</p>
-                    <p class="text-gray-600">{{ accessory.description }}</p>
-                </div>
-            {% endif %}
-
-            <!-- Features -->
-            {% if accessory.features %}
-                <div class="mt-6">
-                    <p class="text-gray-800 font-semibold">Features:</p>
-                    <ul class="list-disc pl-5 text-gray-600">
-                        {% if accessory.features.brand %}
-                            <li>Brand: {{ accessory.features.brand }}</li>
-                        {% endif %}
-                        {% if accessory.features.speaker %}
-                            <li>Speaker: {{ accessory.features.speaker }}</li>
-                        {% endif %}
-                        {% if accessory.features.model %}
-                            <li>Model: {{ accessory.features.model }}</li>
-                        {% endif %}
-                        {% if accessory.features.made_by %}
-                            <li>Material: {{ accessory.features.made_by }}</li>
-                        {% endif %}
-                        {% if accessory.features.weight %}
-                            <li>Weight: {{ accessory.features.weight }}</li>
-                        {% endif %}
-                        {% if accessory.features.battery %}
-                            <li>Battery: {{ accessory.features.battery }}</li>
-                        {% endif %}
-                        {% if accessory.features.charging_port %}
-                            <li>Charging Port: {{ accessory.features.charging_port }}</li>
-                        {% endif %}
-                        {% if accessory.features.Charging %}
-                            <li>Charging: {{ accessory.features.Charging }}</li>
-                        {% endif %}
-                        {% if accessory.features.charging_time %}
-                            <li>Charging Time: {{ accessory.features.charging_time }}</li>
-                        {% endif %}
-                        {% if accessory.features.working_time %}
-                            <li>Working Time: {{ accessory.features.working_time }}</li>
-                        {% endif %}
-                        {% if accessory.features.dimensions %}
-                            <li>Dimensions: {{ accessory.features.dimensions }}</li>
-                        {% endif %}
-                        {% if accessory.features.display %}
-                            <li>Display: {{ accessory.features.display }}</li>
-                        {% endif %}
-                        {% if accessory.features.resolution %}
-                            <li>Resolution: {{ accessory.features.resolution }}</li>
-                        {% endif %}
-                        {% if accessory.features.os %}
-                            <li>OS: {{ accessory.features.os }}</li>
-                        {% endif %}
-                        {% if accessory.features.processor %}
-                            <li>Processor: {{ accessory.features.processor }}</li>
-                        {% endif %}
-                        {% if accessory.features.memory %}
-                            <li>Memory: {{ accessory.features.memory }}</li>
-                        {% endif %}
-                        {% if accessory.features.connectivity %}
-                            <li>Connectivity: {{ accessory.features.connectivity }}</li>
-                        {% endif %}
-                        {% if accessory.features.sensors %}
-                            <li>Sensors: {{ accessory.features.sensors }}</li>
-                        {% endif %}
-                        {% if accessory.features.warranty %}
-                            <li>Warranty: {{ accessory.features.warranty }}</li>
-                        {% endif %}
-                        {% if accessory.features.other_info %}
-                            <li>Other Info: {{ accessory.features.other_info }}</li>
-                        {% endif %}
-                    </ul>
-                </div>
-            {% endif %}
-        </div>
+  <!-- Debug Output -->
+  {% if debug %}
+    <div class="bg-yellow-100 p-4 mb-4">
+      <p>Default Color: {{ default_color|default:"No default color" }}</p>
+      <p>Color Stocks: 
+        {% for cs in accessory.color_stocks.all %}
+          {{ cs.name }} (Stock: {{ cs.stock|default:"0" }}, Image: {{ cs.image_url.url|default:"No URL" }}),
+        {% empty %}
+          No color stocks available
+        {% endfor %}
+      </p>
     </div>
+  {% endif %}
+
+  <div 
+    class="bg-white rounded-xl shadow-lg overflow-hidden md:flex md:space-x-8"
+    x-data="{
+        activeImage: '',
+        switching: false,
+        selectedColor: '{{ default_color|default:'unknown' }}',
+        quantity: 1,
+        colorImages: {
+            {% for color_stock in accessory.color_stocks.all %}
+                '{{ color_stock.name }}': '{% if color_stock.image_url %}{{ color_stock.image_url.url }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400{% endif %}'{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        },
+        colorStocks: [
+            {% for color_stock in accessory.color_stocks.all %}
+                { color: '{{ color_stock.name}}', stock: {{ color_stock.stock|default:0 }} }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+        init() {
+            this.activeImage = this.colorImages[this.selectedColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+            console.log('Color Images:', this.colorImages);
+            console.log('Selected Color:', this.selectedColor);
+            console.log('Active Image:', this.activeImage);
+            this.$watch('selectedColor', (newColor) => {
+                this.activeImage = this.colorImages[newColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+                console.log('Color changed to:', newColor, 'New Image:', this.activeImage);
+            });
+        },
+        getColorStock(color) {
+            const found = this.colorStocks.find(cs => cs.color === color);
+            console.log('Looking for color:', color, 'Found:', found);
+            return found ? found.stock : 0;
+        }
+    }"
+  >
+    <!-- Product Images -->
+    <div class="md:w-1/2">
+      <div class="relative bg-gray-100 rounded-xl overflow-hidden">
+        <img
+          :src="activeImage"
+          alt="Product Image"
+          class="w-full h-96 object-contain transition-opacity duration-300"
+          :class="{ 'opacity-0': switching }"
+          @click="switching = true; setTimeout(() => { switching = false }, 150)"
+        />
+      </div>
+    </div>
+
+    <!-- Product Details -->
+    <div class="md:w-1/2 mt-6 md:mt-0">
+      <h1 class="text-3xl font-bold text-gray-900">
+        {{ accessory.name|default:"No name available" }}
+      </h1>
+      <div class="flex items-center space-x-3 mt-3">
+        <p class="text-orange-600 font-bold text-2xl">
+          ৳{{ accessory.final_price_bdt|default:"0.00" }}
+        </p>
+        {% if accessory.discount > 0 %}
+        <span class="text-gray-500 text-sm line-through">৳{{ accessory.price|default:"0.00" }}</span>
+        {% endif %}
+      </div>
+      <div class="flex items-center space-x-4 mt-3">
+        <span
+          class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full"
+          x-show="getColorStock(selectedColor) > 0"
+        >In Stock</span>
+        <span
+          class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full"
+          x-show="getColorStock(selectedColor) <= 0"
+        >Out of Stock</span>
+        <span class="text-gray-500 text-sm">Product Code: {{ accessory.device_ref|upper|default:"N/A" }}</span>
+      </div>
+
+      <!-- Color Selection -->
+      <div class="mt-6">
+        <p class="text-gray-800 font-semibold">Color:</p>
+        
+        <div class="flex flex-wrap gap-3 mt-3">
+          {% for color_stock in accessory.color_stocks.all %}
+              <button 
+                class="px-4 py-2 text-sm font-medium rounded-md border transition-colors"
+                :class="selectedColor === '{{ color_stock.name}}' ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
+                @click="selectedColor = '{{ color_stock.name}}'"
+              >
+                {{ color_stock.name|default:"Unknown Color" }}
+                <span x-show="getColorStock('{{ color_stock.name}}') <= 0" class="ml-2 text-red-500">(Out of Stock)</span>
+              </button>
+          {% empty %}
+            <div class="text-gray-500">No color options available</div>
+          {% endfor %}
+        </div>
+        
+        <!-- Color name display with stock information -->
+        <div class="text-sm text-gray-700 mt-2">
+          <span x-text="selectedColor.charAt(0).toUpperCase() + selectedColor.slice(1)"></span>
+          <span x-show="getColorStock(selectedColor) <= 0" class="text-red-500 ml-2">(Out of Stock)</span>
+          <span x-show="getColorStock(selectedColor) > 0 && getColorStock(selectedColor) <= 5" class="text-orange-500 ml-2">(Low Stock: <span x-text="getColorStock(selectedColor)"></span> left)</span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mt-6">
+        <p class="text-gray-800 font-semibold">Description:</p>
+        <p class="text-gray-600 mt-2">
+          {{ accessory.description|default:"No description available" }}
+        </p>
+      </div>
+
+      <!-- Quantity and Buttons -->
+      <div class="mt-8 flex items-center space-x-4 pb-4">
+        <div
+          class="flex items-center border border-gray-300 rounded-lg overflow-hidden"
+        >
+          <button
+            class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
+            @click="quantity = Math.max(1, quantity - 1)"
+          >
+            -
+          </button>
+          <span
+            class="px-4 py-1 text-gray-700 w-12 text-center"
+            x-text="quantity"
+          ></span>
+          <button
+            class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
+            @click="quantity++"
+          >
+            +
+          </button>
+        </div>
+        <!-- Buy Now Form -->
+        <form method="POST" action="{% url 'add_to_cart' %}" x-show="getColorStock(selectedColor) > 0">
+          {% csrf_token %}
+          <input
+            type="hidden"
+            name="device_ref"
+            value="{{ accessory.device_ref|default:'unknown' }}"
+          />
+          <input type="hidden" name="accessory" value="true" />
+          <input type="hidden" name="color" :value="selectedColor" />
+          <input type="hidden" name="quantity" :value="quantity" />
+          <input type="hidden" name="buy_now" :value="true" />
+          <button
+            type="submit"
+            class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
+          >
+            Buy Now
+          </button>
+        </form>
+
+        <!-- Pre Order Form -->
+        {% comment %} <form method="POST" action="{% url 'pre_order' %}" x-show="getColorStock(selectedColor) <= 0">
+          {% csrf_token %}
+          <input
+            type="hidden"
+            name="device_ref"
+            value="{{ accessory.device_ref|default:'unknown' }}"
+          />
+          <input type="hidden" name="accessory" value="true" />
+          <input type="hidden" name="color" :value="selectedColor" />
+          <input type="hidden" name="quantity" :value="quantity" />
+          <button
+            type="submit"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
+          >
+            Pre Order
+          </button>
+        </form> {% endcomment %}
+        <!-- Add to Cart Form -->
+        <form method="POST" action="{% url 'add_to_cart' %}">
+          {% csrf_token %}
+          <input
+            type="hidden"
+            name="device_ref"
+            value="{{ accessory.device_ref|default:'unknown' }}"
+          />
+          <input type="hidden" name="accessory" value="true" />
+          <input type="hidden" name="color" :value="selectedColor" />
+          <input type="hidden" name="quantity" :value="quantity" />
+
+          <button
+            type="submit"
+            class="border border-orange-600 text-orange-600 hover:bg-orange-50 px-6 py-3 rounded-lg font-medium transition-colors"
+            :class="{'opacity-50 cursor-not-allowed': getColorStock(selectedColor) <= 0}"
+            :disabled="getColorStock(selectedColor) <= 0"
+          >
+            <span x-show="getColorStock(selectedColor) > 0">Add to Cart</span>
+            <span x-show="getColorStock(selectedColor) <= 0">Out of Stock</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Table -->
+  {% if features %}
+  <div class="mt-8">
+    <h2 class="text-2xl font-bold text-gray-900 mb-4">Specifications</h2>
+    
+    <div class="mt-6 border rounded-lg overflow-hidden">
+      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
+        <h3 class="text-xl font-bold text-gray-800">Features</h3>
+        <span class="text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" />
+          </svg>
+        </span>
+      </div>
+      <div class="divide-y">
+        {% if features.brand %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Brand</div>
+          <div>{{ features.brand|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.model %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Model</div>
+          <div>{{ features.model|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.made_by %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Material</div>
+          <div>{{ features.made_by|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.weight %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Weight</div>
+          <div>{{ features.weight|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.dimensions %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Dimensions</div>
+          <div>{{ features.dimensions|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    
+    {% if features.battery or features.charging_port or features.Charging or features.charging_time or features.working_time %}
+    <div class="mt-6 border rounded-lg overflow-hidden">
+      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
+        <h3 class="text-xl font-bold text-gray-800">Battery & Charging</h3>
+        <span class="text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </span>
+      </div>
+      <div class="divide-y">
+        {% if features.battery %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Battery</div>
+          <div>{{ features.battery|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.charging_port %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Charging Port</div>
+          <div>{{ features.charging_port|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.Charging %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Charging</div>
+          <div>{{ features.Charging|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.charging_time %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Charging Time</div>
+          <div>{{ features.charging_time|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.working_time %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Working Time</div>
+          <div>{{ features.working_time|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    
+    {% if features.display or features.resolution %}
+    <div class="mt-6 border rounded-lg overflow-hidden">
+      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
+        <h3 class="text-xl font-bold text-gray-800">Display</h3>
+        <span class="text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </span>
+      </div>
+      <div class="divide-y">
+        {% if features.display %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Display Type</div>
+          <div>{{ features.display|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.resolution %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Resolution</div>
+          <div>{{ features.resolution|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    
+    {% if features.os or features.processor or features.memory or features.connectivity or features.sensors %}
+    <div class="mt-6 border rounded-lg overflow-hidden">
+      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
+        <h3 class="text-xl font-bold text-gray-800">Technical Specifications</h3>
+        <span class="text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </span>
+      </div>
+      <div class="divide-y">
+        {% if features.os %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Operating System</div>
+          <div>{{ features.os|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.processor %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Processor</div>
+          <div>{{ features.processor|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.memory %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Memory</div>
+          <div>{{ features.memory|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.connectivity %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Connectivity</div>
+          <div>{{ features.connectivity|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.sensors %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Sensors</div>
+          <div>{{ features.sensors|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    
+    {% if features.warranty or features.other_info %}
+    <div class="mt-6 border rounded-lg overflow-hidden">
+      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
+        <h3 class="text-xl font-bold text-gray-800">Additional Information</h3>
+        <span class="text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </span>
+      </div>
+      <div class="divide-y">
+        {% if features.warranty %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Warranty</div>
+          <div>{{ features.warranty|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+        
+        {% if features.other_info %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Other Information</div>
+          <div>{{ features.other_info|default:"N/A" }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  
+  <!-- Related Accessories -->
+  {% if related_accessories %}
+  <div class="mt-12">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Related Products</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      {% for item in related_accessories %}
+      <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+        <a href="{% url 'accessory_detail' item.device_ref %}">
+          {% if item.color_stocks.first %}
+          <img src="{{ item.color_stocks.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400' }}" alt="{{ item.name|default:'No name' }}" class="w-full h-48 object-cover">
+          {% else %}
+          <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+            <span class="text-gray-500">No image</span>
+          </div>
+          {% endif %}
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-800 truncate">{{ item.name|default:"No name" }}</h3>
+            <p class="text-orange-600 font-bold mt-2">৳{{ item.final_price_bdt|default:"0.00" }}</p>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

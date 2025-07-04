@@ -32,7 +32,7 @@ def update_deduct_stock(instance):
                 device = Device.objects.get(device_ref=object_id)
                 
                 variant = device.variants.get(ram=order_item.variant.ram, storage=order_item.variant.storage)
-                color_stock = variant.color_stocks.filter(color__name__iexact=color).first()
+                color_stock = variant.color_stocks.filter(name=color).first()
                 if not color_stock:
                     print(f"Error: Color stock for Device {device.device_ref}, color {color} not found.")
                     continue
@@ -46,7 +46,7 @@ def update_deduct_stock(instance):
             elif content_type == ContentType.objects.get_for_model(Accessorise):
                 # Handle Accessorise stock
                 accessory = Accessorise.objects.get(device_ref=object_id)
-                color_stock = accessory.color_stocks.filter(color__name__iexact=color).first()
+                color_stock = accessory.color_stocks.filter(name=color).first()
                 if not color_stock:
                     print(f"Error: Color stock for Accessory {accessory.device_ref}, color {color} not found.")
                     continue
@@ -77,7 +77,7 @@ def update_induct_stock(instance):
                         # Handle Device stock
                         device = Device.objects.get(device_ref=object_id)
                         variant = device.variants.get(ram=order_item.variant.ram, storage=order_item.variant.storage)
-                        color_stock = variant.color_stocks.filter(color__name__iexact=color).first()
+                        color_stock = variant.color_stocks.filter(name=color).first()
                         if not color_stock:
                             print(f"Error: Color stock for Device {device.device_ref}, color {color} not found.")
                             continue
@@ -88,7 +88,7 @@ def update_induct_stock(instance):
                     elif content_type == ContentType.objects.get_for_model(Accessorise):
                         # Handle Accessorise stock
                         accessory = Accessorise.objects.get(device_ref=object_id)
-                        color_stock = accessory.color_stocks.filter(color__name__iexact=color).first()
+                        color_stock = accessory.color_stocks.filter(name=color).first()
                         if not color_stock:
                             print(f"Error: Color stock for Accessory {accessory.device_ref}, color {color} not found.")
                             continue

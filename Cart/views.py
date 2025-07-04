@@ -20,131 +20,6 @@ import logging
 logger = logging.getLogger(__name__)
 # Create your views here.
 
-class CartView(TemplateView):
-    template_name = 'cart/cart.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        cart_items = []
-        subtotal = 0
-        discount = 0
-
-        if not self.request.user.is_authenticated:
-            messages.error(self.request, "Please log in to view your cart.")
-            context['cart_items'] = []
-            context['subtotal'] = 0
-            context['discount'] = 0
-            context['total'] = 0
-            return context
-
-        try:
-            cart = Cart.objects.prefetch_related(
-                Prefetch('items', queryset=CartItem.objects.select_related('product', 'variant'))
-            ).get(user=self.request.user)
-        except Cart.DoesNotExist:
-            context['cart_items'] = []
-            context['subtotal'] = 0
-            context['discount'] = 0
-            context['total'] = 0
-            return context
-
-        for item in cart.items.all():
-            device = item.product
-            variant = item.variant
-            color = item.color
-
-            if not device or not variant:
-                messages.error(self.request, f"Invalid item {item.name} in cart. Removed.")
-                item.delete()
-                continue
-
-            color_stock = variant.color_stocks.filter(color__name__iexact=color).first()
-            is_preorder = item.is_preorder or (not color_stock or color_stock.stock <= 0)
-            item_total = item.total_price
-            subtotal += item_total
-
-            cart_items.append({
-                'id': item.id,
-                'device': device,
-                'variant': variant,
-                'color': color,
-                'quantity': item.quantity,
-                'unit_price': item.unit_price,
-                'item_total': item_total,
-                'is_preorder': is_preorder,
-                'stock': color_stock.stock if color_stock else 0
-            })
-
-        cart.update_total()
-        discount = cart.discount  # Get discount from Cart model
-        context['cart_items'] = cart_items
-        context['subtotal'] = subtotal
-        context['discount'] = discount
-        context['total'] = cart.total_price
-
-        return context
-
-    def post(self, request, *args, **kwargs):
-        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-            action = request.POST.get('action')
-            item_id = request.POST.get('item_id')
-
-            if not request.user.is_authenticated:
-                return JsonResponse({'status': 'error', 'message': 'Please log in.'}, status=401)
-
-            try:
-                cart = Cart.objects.get(user=request.user)
-            except Cart.DoesNotExist:
-                return JsonResponse({'status': 'error', 'message': 'Cart not found.'}, status=404)
-
-            if action == 'remove':
-                try:
-                    item = cart.items.get(id=item_id)
-                    item.delete()
-                    cart.update_total()
-                    return JsonResponse({
-                        'status': 'success',
-                        'message': 'Item removed from cart.',
-                        'cart_count': cart.items.count(),
-                        'total': str(cart.total_price),
-                        'discount': str(cart.discount)
-                    })
-                except CartItem.DoesNotExist:
-                    return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
-
-            elif action == 'update_quantity':
-                try:
-                    item = cart.items.get(id=item_id)
-                    quantity = int(request.POST.get('quantity', 1))
-                    if quantity < 1:
-                        quantity = 1
-
-                    color_stock = item.variant.color_stocks.filter(color__iexact=item.color).first()
-                    if not item.is_preorder and color_stock and color_stock.stock > 0 and quantity > color_stock.stock:
-                        return JsonResponse({
-                            'status': 'error',
-                            'message': f'Only {color_stock.stock} items available for {item.color}.'
-                        }, status=400)
-
-                    item.quantity = quantity
-                    item.save()
-                    cart.update_total()
-                    return JsonResponse({
-                        'status': 'success',
-                        'message': 'Quantity updated.',
-                        'cart_count': cart.items.count(),
-                        'item_total': str(item.total_price),
-                        'total': str(cart.total_price),
-                        'discount': str(cart.discount)
-                    })
-                except CartItem.DoesNotExist:
-                    return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
-                except ValueError:
-                    return JsonResponse({'status': 'error', 'message': 'Invalid quantity.'}, status=400)
-
-        return redirect('cart')
-
-
 class AddToCartView(View):
     def post(self, request, *args, **kwargs):
         device_ref = request.POST.get('device_ref')
@@ -203,7 +78,7 @@ class AddToCartView(View):
                 messages.error(request, "Selected variant not found.")
                 print(f"Variant not found: variant_id={variant_id}")
                 return redirect(request.META.get('HTTP_REFERER', 'home'))
-            color_stock = variant.color_stocks.filter(color__name__iexact=color).first()
+            color_stock = variant.color_stocks.filter(name=color).first()
             if not color_stock:
                 messages.error(request, f"Color {color} not available for this device.")
                 print(f"Color not available: color={color}")
@@ -218,7 +93,7 @@ class AddToCartView(View):
             storage = variant.storage
             model = product.model_name
         else:
-            color_stock = product.color_stocks.filter(color__name__iexact=color).first()
+            color_stock = product.color_stocks.filter(name=color).first()
             if not color_stock:
                 messages.error(request, f"Color {color} not available for this accessory.")
                 print(f"Color not available: color={color}")
@@ -302,134 +177,6 @@ class AddToCartView(View):
             return redirect('cart')
         return redirect(request.META.get('HTTP_REFERER', 'home'))
 
-class CartViewe(View):
-    template_name = 'cart/cart.html'
-
-    def get_context_data(self, **kwargs):
-        context = {}
-        cart_items = []
-        subtotal = Decimal('0.00')
-        any_preorder = False
-        all_preorder = True
-
-        if not self.request.user.is_authenticated:
-            messages.error(self.request, "Please log in to view your cart.")
-            context['cart_items'] = []
-            context['subtotal'] = 0
-            context['discount'] = 0
-            context['total'] = 0
-            context['any_preorder'] = False
-            context['all_preorder'] = False
-            return context
-
-        try:
-            cart = Cart.objects.prefetch_related(
-                Prefetch('items', queryset=CartItem.objects.select_related('content_type'))
-            ).get(user=self.request.user)
-        except Cart.DoesNotExist:
-            context['cart_items'] = []
-            context['subtotal'] = 0
-            context['discount'] = 0
-            context['total'] = 0
-            context['any_preorder'] = False
-            context['all_preorder'] = False
-            return context
-
-        for item in cart.items.all():
-            try:
-                if item.content_type.model == 'device':
-                    product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
-                    variant = product.variants.get(ram=item.ram, storage=item.storage)
-                    stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
-                else:
-                    product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
-                    stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
-                item_total = item.total_price
-                subtotal += item_total
-                any_preorder = any_preorder or item.is_preorder
-                all_preorder = all_preorder and item.is_preorder
-                cart_items.append({
-                    'id': item.id,
-                    'product': product,
-                    'variant': variant if item.content_type.model == 'device' else None,
-                    'color': item.color,
-                    'quantity': item.quantity,
-                    'unit_price': item.unit_price,
-                    'item_total': item_total,
-                    'is_preorder': item.is_preorder,
-                    'stock': stock
-                })
-            except (Device.DoesNotExist, Accessorise.DoesNotExist, DeviceVariant.DoesNotExist):
-                messages.error(self.request, f"Invalid item {item.name} in cart. Removed.")
-                item.delete()
-                continue
-
-        cart.update_total()
-        context['cart_items'] = cart_items
-        context['subtotal'] = subtotal
-        context['discount'] = cart.discount
-        context['total'] = cart.total_price
-        context['any_preorder'] = any_preorder
-        context['all_preorder'] = all_preorder
-        return context
-
-    def get(self, request, *args, **kwargs):
-        context = self.get_context_data()
-        return render(request, self.template_name, context)
-
-    def post(self, request, *args, **kwargs):
-        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-            action = request.POST.get('action')
-            item_id = request.POST.get('item_id')
-            quantity = request.POST.get('quantity')
-
-            if not self.request.user.is_authenticated:
-                return JsonResponse({'status': 'error', 'message': 'Please log in.'}, status=401)
-
-            try:
-                cart = Cart.objects.get(user=self.request.user)
-            except Cart.DoesNotExist:
-                return JsonResponse({'status': 'error', 'message': 'Cart not found.'}, status=404)
-
-            if action == 'update_quantity':
-                try:
-                    item = cart.items.get(id=item_id)
-                    quantity = int(quantity)
-                    if quantity < 1:
-                        return JsonResponse({'status': 'error', 'message': 'Quantity cannot be less than 1.'}, status=400)
-                    
-                    if item.content_type.model == 'device':
-                        print(f"line:397 Updating device item: {item_id}, quantity={quantity}")
-                        variant = DeviceVariant.objects.get(id=item.variant.pk)
-                        color_stock = variant.color_stocks.filter(color__name__iexact=item.color).first()
-                        stock = color_stock.stock if color_stock else 0
-                    else:
-                        product = Accessorise.objects.get(device_ref=item.object_id)
-                        color_stock = product.color_stocks.filter(color__name__iexact=item.color).first()
-                        stock = color_stock.stock if color_stock else 0
-
-                    if not item.is_preorder and stock > 0 and quantity > stock:
-                        return JsonResponse({'status': 'error', 'message': f'Only {stock} items available for {item.color}.'}, status=400)
-
-                    print(f"Updating item {item_id} to quantity {quantity}")
-                    item.quantity = quantity
-                    item.save()
-                    cart.update_total()
-                    return JsonResponse({
-                        'status': 'success',
-                        'message': 'Quantity updated.',
-                        'cart_count': sum(item.quantity for item in cart.items.all()),
-                        'item_total': str(item.total_price),
-                        'total': str(cart.total_price),
-                        'discount': str(cart.discount)
-                    })
-                except CartItem.DoesNotExist:
-                    return JsonResponse({'status': 'error', 'message': 'Item not found.'}, status=404)
-                except ValueError:
-                    return JsonResponse({'status': 'error', 'message': 'Invalid quantity.'}, status=400)
-
-        return redirect('cart')
-    
 class CartView(View):
     template_name = 'cart/cart.html'
 
@@ -484,12 +231,14 @@ class CartView(View):
                     if item.content_type.model == 'device':
                         product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
                         variant = product.variants.get(ram=item.ram, storage=item.storage)
-                        stock = variant.color_stocks.filter(color__name__iexact=item.color).first().stock if variant.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                        stock = variant.color_stocks.filter(name=item.color).first().stock if variant.color_stocks.filter(name=item.color).exists() else 0
+                        stock_image = variant.color_stocks.filter(name=item.color).first().image_url if variant.color_stocks.filter(name=item.color).exists() else None
                         delivery_in_dhaka = product.delivery_in_dhaka or Decimal('0.00')
                         delivery_out_dhaka = product.delivery_out_dhaka or Decimal('0.00')
                     else:
                         product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
-                        stock = product.color_stocks.filter(color__name__iexact=item.color).first().stock if product.color_stocks.filter(color__name__iexact=item.color).exists() else 0
+                        stock = product.color_stocks.filter(name=item.color).first().stock if product.color_stocks.filter(name=item.color).exists() else 0
+                        stock_image = product.color_stocks.filter(name=item.color).first().image_url if product.color_stocks.filter(name=item.color).exists() else None
                         delivery_in_dhaka = product.delivery_in_dhaka or Decimal('0.00')
                         delivery_out_dhaka = product.delivery_out_dhaka or Decimal('0.00')
 
@@ -512,7 +261,8 @@ class CartView(View):
                         'unit_price': item.unit_price,
                         'item_total': item_total,
                         'is_preorder': item.is_preorder,
-                        'stock': stock
+                        'stock': stock,
+                        'stock_image': stock_image,
                     })
                 except (Device.DoesNotExist, Accessorise.DoesNotExist, DeviceVariant.DoesNotExist) as e:
                     logger.error(f"Error processing item {item.id}: {str(e)}")
@@ -567,11 +317,11 @@ class CartView(View):
                     
                     if item.content_type.model == 'device':
                         variant = DeviceVariant.objects.get(id=item.variant.pk)
-                        color_stock = variant.color_stocks.filter(color__name__iexact=item.color).first()
+                        color_stock = variant.color_stocks.filter(name=item.color).first()
                         stock = color_stock.stock if color_stock else 0
                     else:
                         product = Accessorise.objects.get(device_ref=item.object_id)
-                        color_stock = product.color_stocks.filter(color__name__iexact=item.color).first()
+                        color_stock = product.color_stocks.filter(name=item.color).first()
                         stock = color_stock.stock if color_stock else 0
 
                     if not item.is_preorder and stock > 0 and quantity > stock:

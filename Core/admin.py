@@ -1,5 +1,5 @@
 from django.contrib import admin
-from Core.models import Category, Color, Brand, Coupon
+from Core.models import Category, Brand, Coupon
 
 @admin.register(Brand)
 class DeviceBrandAdmin(admin.ModelAdmin):
@@ -9,11 +9,6 @@ class DeviceBrandAdmin(admin.ModelAdmin):
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'image')
-    search_fields = ('name',)
-
-@admin.register(Color)
-class ColorAdmin(admin.ModelAdmin):
-    list_display = ['name']
     search_fields = ('name',)
 
 

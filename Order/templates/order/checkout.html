@@ -36,7 +36,7 @@
             {% for item in cart_items %}
                 <div class="grid grid-cols-12 gap-4 p-4 border-b items-center">
                     <div class="col-span-1">
-                        <img src="{{ item.product.images.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=80' }}" alt="Product Image" class="w-16 h-16 object-contain">
+                        <img src="{{ item.stock_image.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=80' }}" alt="Product Image" class="w-16 h-16 object-contain">
                     </div>
                     <div class="col-span-3">
                         <span class="font-medium">

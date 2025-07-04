@@ -10,7 +10,7 @@ from django.db.models import Sum, F
 from django.core.validators import MinValueValidator
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericForeignKey
-from Core.models import Category, Color, Coupon
+from Core.models import Category, Coupon
 
 
 # Create your models here.
@@ -40,7 +40,6 @@ class Device(BaseModel):
     profit_margin = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     delivery_in_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     delivery_out_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
-    colors = models.ManyToManyField(Color, related_name="devices")
     description = models.TextField(max_length=500, blank=True, null=True, help_text="e.g., 'This is a great device with amazing features.'")
     created_at = models.DateTimeField(auto_now_add=True)  # Add this field for ordering
 
@@ -77,19 +76,12 @@ class ColorStock(BaseModel):
     variant = models.ForeignKey(
         DeviceVariant, on_delete=models.CASCADE, related_name="color_stocks"
     )
-    color = models.ForeignKey(Color, on_delete=models.SET_NULL, null=True, blank=True, related_name="color_stocks")
+    name = models.CharField(max_length=50, blank=True, null=True, default='Unknown')
+    image_url = models.ImageField(upload_to="devices/")
     stock = models.PositiveIntegerField(default=0)
 
     def __str__(self):
-        return f"{self.variant} - {self.color.name}: {self.stock}"
-
-# this is the model for device image
-class DeviceImage(BaseModel):  # Inherit from BaseModel
-    device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name="images")
-    image_url = models.ImageField(upload_to="devices/")
-
-    def __str__(self):
-        return f"{self.device.model_name} Image"
+        return f"{self.variant} - {self.name}: {self.stock}"
 
 # this is the model for bodyInfo
 class BodyInfo(BaseModel):
