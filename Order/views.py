@@ -157,7 +157,7 @@ class CheckoutView(View):
         delivery_type = request.POST.get('delivery_type')
         payment_method = request.POST.get('payment_method')
         given_amount = request.POST.get('pay_amount')
-        payment_amount = Decimal(float(given_amount) if given_amount.replace('.', '', 1).isdigit() else 0.0)
+        payment_amount = Decimal(float(given_amount) if given_amount and given_amount.replace('.', '', 1).isdigit() else 0.0)
         pay_from_wallet = request.POST.get('pay_from_wallet', '0.00')
         combined_payment_type = request.POST.get('combined_payment_type')
         mobile_bank = request.POST.get('mobile_bank')
