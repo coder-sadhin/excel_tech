@@ -301,20 +301,13 @@ class WalletTopUp(BaseModel):
                         user=self.user,
                         transaction_type="deposit",
                         amount=self.amount,
-                        status="pending",  # Set to pending, deposit will complete it
+                        status="completed",  # Set to pending, deposit will complete it
                         created_by=user
                     )
                     # Link transaction
                     self.transaction = txn
                     logger.debug(f"Created transaction {txn.transaction_id}")
-                    # Deposit and update transaction
-                    self.wallet.deposit(
-                        amount=self.amount,
-                        user=user,
-                        transaction_type="deposit",
-                        txn=txn
-                    )
-                    logger.debug("Deposit completed")
+                    
                 # Update payment status
                 self.payment_status = "verified"
                 
