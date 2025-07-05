@@ -174,12 +174,15 @@
 
                 <!-- Desktop Navigation -->
                 <div class="hidden md:flex items-center space-x-4 lg:space-x-6">
-                    <a href="{% url 'offers' %}" class="flex items-center text-orange-500 hover:text-orange-400 transition-colors">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'user_dashboard:wallet' %}" class="flex items-center text-orange-500 hover:text-orange-400 transition-colors">
                         <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9.354a3 3 0 11-4.243 4.243M7.5 13.5l3-3M10.5 10.5l3 3"/>
                         </svg>
-                        <span class="text-sm">Offers</span>
+                        <span class="text-sm">My Wallet</span>
                     </a>
+                    {% endif %}
                     <a href="{% url 'cart' %}" class="flex items-center text-orange-500 hover:text-orange-400 transition-colors relative">
                         <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -221,7 +224,6 @@
                                     Welcome, {{ user.first_name|default:user.username }}
                                 </div>
                                 <a href="{% url 'user_dashboard:dashboard' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Dashboard</a>
-                                <a href="{% url 'profile_update' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Profile</a>
                                 <form method="POST" action="{% url 'logout' %}" class="block">
                                     {% csrf_token %}
                                     <button type="submit" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Logout</button>
@@ -271,12 +273,15 @@
                     </div>
                 </div>
                 
-                <a href="{% url 'offers' %}" class="flex items-center px-3 py-2 text-orange-500 hover:text-orange-400 hover:bg-gray-900 rounded-md transition-colors">
-                    <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    Offers
-                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'user_dashboard:wallet' %}" class="flex items-center px-3 py-2 text-orange-500 hover:text-orange-400 hover:bg-gray-900 rounded-md transition-colors">
+                        <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9.354a3 3 0 11-4.243 4.243M7.5 13.5l3-3M10.5 10.5l3 3"/>
+                        </svg>
+                        <span>My Wallet</span>
+                    </a>
+                {% endif %}
                 <a href="{% url 'cart' %}" class="flex items-center px-3 py-2 text-orange-500 hover:text-orange-400 hover:bg-gray-900 rounded-md transition-colors">
                     <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -319,7 +324,6 @@
                                 Welcome, {{ user.first_name|default:user.username }}
                             </div>
                             <a href="{% url 'user_dashboard:dashboard' %}" class="block py-2 text-orange-500 hover:text-orange-400 transition-colors">Dashboard</a>
-                            <a href="{% url 'profile_update' %}" class="block py-2 text-orange-500 hover:text-orange-400 transition-colors">Profile</a>
                             <form method="POST" action="{% url 'logout' %}">
                                 {% csrf_token %}
                                 <button type="submit" class="w-full text-left py-2 text-orange-500 hover:text-orange-400 transition-colors">Logout</button>

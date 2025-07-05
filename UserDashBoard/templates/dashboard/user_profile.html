@@ -1,121 +1,245 @@
 <!DOCTYPE html>
 <html lang="en">
+    {% load static %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Profile - Excel Tech</title>
+    <link rel="shortcut icon" href="{% static 'favicon/favicon.ico' %}" type="image/x-icon">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .input-focus {
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .input-focus:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card-blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .stat-card-green {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .stat-card-orange {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
 </head>
-<body class="bg-gray-50">
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen">
     <!-- Navigation -->
-    <nav class="bg-white shadow-sm border-b">
+    <nav class="glass-effect sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
-                    <a href="{% url 'user_dashboard:dashboard' %}" class="text-blue-600 hover:text-blue-800">
-                        <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                    <a href="{% url 'user_dashboard:dashboard' %}" class="group flex items-center text-slate-700 hover:text-blue-600 transition-all duration-300">
+                        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3 group-hover:bg-blue-200 transition-colors">
+                            <i class="fas fa-arrow-left text-sm"></i>
+                        </div>
+                        <span class="font-medium">Back to Dashboard</span>
                     </a>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <span class="text-gray-700">{{ user.get_full_name|default:user.username }}</span>
-                    <a href="{% url 'logout' %}" class="text-red-600 hover:text-red-800">
-                        <i class="fas fa-sign-out-alt"></i>
-                    </a>
-                </div>
+                </div>           
             </div>
         </div>
     </nav>
 
-    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <!-- Header -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">User Profile</h1>
-            <p class="mt-2 text-gray-600">Manage your account information and preferences</p>
+        <div class="text-center mb-12">     
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent mb-2">User Profile</h1>
+            <p class="text-slate-600 text-lg">Manage your account information and preferences</p>
         </div>
 
         <!-- Messages -->
         {% if messages %}
-            <div class="mb-6">
+            <div class="mb-8">
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} bg-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}blue{% endif %}-100 border border-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}blue{% endif %}-400 text-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}blue{% endif %}-700 px-4 py-3 rounded mb-4">
-                        {{ message }}
+                    <div class="alert alert-{{ message.tags }} glass-effect border-l-4 border-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% elif message.tags == 'warning' %}yellow{% else %}blue{% endif %}-500 bg-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% elif message.tags == 'warning' %}yellow{% else %}blue{% endif %}-50 text-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% elif message.tags == 'warning' %}yellow{% else %}blue{% endif %}-700 px-6 py-4 rounded-r-lg mb-4 relative shadow-lg" role="alert">
+                        <div class="flex items-center">
+                            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} mr-3"></i>
+                            <span class="font-medium">{{ message }}</span>
+                        </div>
+                        <button type="button" class="absolute top-2 right-2 w-8 h-8 flex items-center justify-center rounded-full hover:bg-black hover:bg-opacity-10 transition-colors" onclick="this.parentElement.remove()">
+                            <i class="fas fa-times text-sm"></i>
+                        </button>
                     </div>
                 {% endfor %}
             </div>
         {% endif %}
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-8">
             <!-- Profile Information -->
-            <div class="lg:col-span-2">
-                <div class="bg-white shadow rounded-lg">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <h2 class="text-xl font-semibold text-gray-900">
-                            <i class="fas fa-user mr-2 text-blue-600"></i>
-                            Profile Information
-                        </h2>
+            <div class="xl:col-span-3">
+                <div class="glass-effect rounded-2xl shadow-xl card-hover">
+                    <div class="px-8 py-6 border-b border-slate-200">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mr-4">
+                                <i class="fas fa-edit text-white"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-800">Profile Information</h2>
+                                <p class="text-slate-600">Update your personal details</p>
+                            </div>
+                        </div>
                     </div>
-                    <div class="p-6">
-                        <form method="post" class="space-y-6">
+                    <div class="p-8">
+                        <form method="post" class="space-y-8" novalidate>
                             {% csrf_token %}
                             
-                            <!-- First Name -->
-                            <div>
-                                <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                    First Name
-                                </label>
-                                {{ form.first_name }}
-                                {% if form.first_name.errors %}
-                                    <div class="mt-1 text-sm text-red-600">
-                                        {{ form.first_name.errors.0 }}
-                                    </div>
-                                {% endif %}
-                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- First Name -->
+                                <div class="space-y-2">
+                                    <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-semibold text-slate-700">
+                                        <i class="fas fa-user mr-2 text-blue-500"></i>
+                                        First Name {% if form.first_name.field.required %}<span class="text-red-500">*</span>{% endif %}
+                                    </label>
+                                    <input type="text" 
+                                           name="{{ form.first_name.name }}" 
+                                           id="{{ form.first_name.id_for_label }}"
+                                           value="{{ form.first_name.value|default:'' }}"
+                                           class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus {% if form.first_name.errors %}border-red-400{% endif %} transition-all duration-200"
+                                           {% if form.first_name.field.required %}required{% endif %}
+                                           placeholder="Enter your first name">
+                                    {% if form.first_name.errors %}
+                                        <div class="mt-2 text-sm text-red-600 flex items-center">
+                                            <i class="fas fa-exclamation-circle mr-2"></i>
+                                            {% for error in form.first_name.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
 
-                            <!-- Last Name -->
-                            <div>
-                                <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                    Last Name
-                                </label>
-                                {{ form.last_name }}
-                                {% if form.last_name.errors %}
-                                    <div class="mt-1 text-sm text-red-600">
-                                        {{ form.last_name.errors.0 }}
-                                    </div>
-                                {% endif %}
+                                <!-- Last Name -->
+                                <div class="space-y-2">
+                                    <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-semibold text-slate-700">
+                                        <i class="fas fa-user mr-2 text-blue-500"></i>
+                                        Last Name {% if form.last_name.field.required %}<span class="text-red-500">*</span>{% endif %}
+                                    </label>
+                                    <input type="text" 
+                                           name="{{ form.last_name.name }}" 
+                                           id="{{ form.last_name.id_for_label }}"
+                                           value="{{ form.last_name.value|default:'' }}"
+                                           class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus {% if form.last_name.errors %}border-red-400{% endif %} transition-all duration-200"
+                                           {% if form.last_name.field.required %}required{% endif %}
+                                           placeholder="Enter your last name">
+                                    {% if form.last_name.errors %}
+                                        <div class="mt-2 text-sm text-red-600 flex items-center">
+                                            <i class="fas fa-exclamation-circle mr-2"></i>
+                                            {% for error in form.last_name.errors %}
+                                                <span>{{ error }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
                             </div>
 
                             <!-- Email -->
-                            <div>
-                                <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                    Email Address
+                            <div class="space-y-2">
+                                <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold text-slate-700">
+                                    <i class="fas fa-envelope mr-2 text-blue-500"></i>
+                                    Email Address {% if form.email.field.required %}<span class="text-red-500">*</span>{% endif %}
                                 </label>
-                                {{ form.email }}
+                                <input type="email" 
+                                       name="{{ form.email.name }}" 
+                                       id="{{ form.email.id_for_label }}"
+                                       value="{{ form.email.value|default:'' }}"
+                                       class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus {% if form.email.errors %}border-red-400{% endif %} transition-all duration-200"
+                                       {% if form.email.field.required %}required{% endif %}
+                                       placeholder="Enter your email address">
                                 {% if form.email.errors %}
-                                    <div class="mt-1 text-sm text-red-600">
-                                        {{ form.email.errors.0 }}
+                                    <div class="mt-2 text-sm text-red-600 flex items-center">
+                                        <i class="fas fa-exclamation-circle mr-2"></i>
+                                        {% for error in form.email.errors %}
+                                            <span>{{ error }}</span>
+                                        {% endfor %}
                                     </div>
                                 {% endif %}
                             </div>
 
                             <!-- Phone Number -->
-                            <div>
-                                <label for="{{ form.phone_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                    Phone Number
+                            <div class="space-y-2">
+                                <label for="{{ form.phone_number.id_for_label }}" class="block text-sm font-semibold text-slate-700">
+                                    <i class="fas fa-phone mr-2 text-blue-500"></i>
+                                    Phone Number {% if form.phone_number.field.required %}<span class="text-red-500">*</span>{% endif %}
                                 </label>
-                                {{ form.phone_number }}
+                                <input type="tel" 
+                                       name="{{ form.phone_number.name }}" 
+                                       id="{{ form.phone_number.id_for_label }}"
+                                       value="{{ form.phone_number.value|default:'' }}"
+                                       class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus {% if form.phone_number.errors %}border-red-400{% endif %} transition-all duration-200"
+                                       {% if form.phone_number.field.required %}required{% endif %}
+                                       placeholder="Enter your phone number">
                                 {% if form.phone_number.errors %}
-                                    <div class="mt-1 text-sm text-red-600">
-                                        {{ form.phone_number.errors.0 }}
+                                    <div class="mt-2 text-sm text-red-600 flex items-center">
+                                        <i class="fas fa-exclamation-circle mr-2"></i>
+                                        {% for error in form.phone_number.errors %}
+                                            <span>{{ error }}</span>
+                                        {% endfor %}
                                     </div>
                                 {% endif %}
                             </div>
 
                             <!-- Submit Button -->
-                            <div class="flex justify-end">
-                                <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition duration-200">
-                                    <i class="fas fa-save mr-2"></i>
-                                    Update Profile
+                            <div class="flex justify-end pt-6">
+                                <button type="submit" class="group relative px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300">
+                                    <span class="flex items-center">
+                                        <i class="fas fa-save mr-2 group-hover:animate-pulse"></i>
+                                        Update Profile
+                                    </span>
+                                    <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 rounded-xl transition-opacity duration-300"></div>
                                 </button>
                             </div>
                         </form>
@@ -123,32 +247,33 @@
                 </div>
             </div>
 
-            <!-- Profile Summary -->
+            <!-- Sidebar -->
             <div class="space-y-6">
                 <!-- Account Summary -->
-                <div class="bg-white shadow rounded-lg">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            <i class="fas fa-info-circle mr-2 text-blue-600"></i>
+                <div class="glass-effect rounded-2xl shadow-xl card-hover">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-info-circle mr-3 text-blue-500"></i>
                             Account Summary
                         </h3>
                     </div>
                     <div class="p-6 space-y-4">
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Username:</span>
-                            <span class="font-medium">{{ user.username }}</span>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-slate-600 font-medium">Username:</span>
+                            <span class="font-bold text-slate-800 break-all">{{ user.username|default:"N/A" }}</span>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Member Since:</span>
-                            <span class="font-medium">{{ user.date_joined|date:"M d, Y" }}</span>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-slate-600 font-medium">Member Since:</span>
+                            <span class="font-bold text-slate-800">{{ user.date_joined|date:"M d, Y"|default:"N/A" }}</span>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Last Login:</span>
-                            <span class="font-medium">{{ user.last_login|date:"M d, Y" }}</span>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-slate-600 font-medium">Last Login:</span>
+                            <span class="font-bold text-slate-800">{% if user.last_login %}{{ user.last_login|date:"M d, Y" }}{% else %}Never{% endif %}</span>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Account Status:</span>
-                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full {% if user.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-slate-600 font-medium">Status:</span>
+                            <span class="inline-flex items-center px-3 py-1 text-xs font-bold rounded-full {% if user.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                <div class="w-2 h-2 rounded-full {% if user.is_active %}bg-green-500{% else %}bg-red-500{% endif %} mr-2 pulse-animation"></div>
                                 {% if user.is_active %}Active{% else %}Inactive{% endif %}
                             </span>
                         </div>
@@ -156,81 +281,195 @@
                 </div>
 
                 <!-- Quick Stats -->
-                <div class="bg-white shadow rounded-lg">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            <i class="fas fa-chart-bar mr-2 text-blue-600"></i>
+                <div class="glass-effect rounded-2xl shadow-xl card-hover">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-chart-line mr-3 text-blue-500"></i>
                             Quick Stats
                         </h3>
                     </div>
                     <div class="p-6 space-y-4">
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Total Orders:</span>
-                            <span class="font-medium text-blue-600">{{ user.order_set.count }}</span>
+                        <div class="stat-card-blue rounded-xl p-4 text-white">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-blue-100 text-sm font-medium">Total Orders</p>
+                                    <p class="text-2xl font-bold">{{ total_orders|default:0 }}</p>
+                                </div>
+                                <i class="fas fa-shopping-bag text-2xl text-blue-200"></i>
+                            </div>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Wallet Balance:</span>
-                            <span class="font-medium text-green-600">
-                                ৳{% if user.wallet %}{{ user.wallet.balance|floatformat:2 }}{% else %}0.00{% endif %}
-                            </span>
+                        
+                        <div class="stat-card-green rounded-xl p-4 text-white">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-green-100 text-sm font-medium">Wallet Balance</p>
+                                    <p class="text-2xl font-bold">৳{{ wallet_balance|floatformat:2|default:"0.00" }}</p>
+                                </div>
+                                <i class="fas fa-wallet text-2xl text-green-200"></i>
+                            </div>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">Cart Items:</span>
-                            <span class="font-medium text-orange-600">
-                                {% if user.cart %}{{ user.cart.cartitem_set.count }}{% else %}0{% endif %}
-                            </span>
+                        
+                        <div class="stat-card-orange rounded-xl p-4 text-white">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-orange-100 text-sm font-medium">Cart Items</p>
+                                    <p class="text-2xl font-bold">{{ cart_items|default:0 }}</p>
+                                </div>
+                                <i class="fas fa-shopping-cart text-2xl text-orange-200"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Quick Actions -->
-                <div class="bg-white shadow rounded-lg">
-                    <div class="px-6 py-4 border-b border-gray-200">
-                        <h3 class="text-lg font-semibold text-gray-900">
-                            <i class="fas fa-bolt mr-2 text-blue-600"></i>
+                <div class="glass-effect rounded-2xl shadow-xl card-hover">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-bolt mr-3 text-blue-500"></i>
                             Quick Actions
                         </h3>
                     </div>
                     <div class="p-6 space-y-3">
-                        <a href="{% url 'user_dashboard:orders' %}" class="block w-full text-center bg-blue-50 text-blue-700 py-2 px-4 rounded-lg hover:bg-blue-100 transition duration-200">
-                            <i class="fas fa-shopping-bag mr-2"></i>
+                        <a href="{% url 'user_dashboard:orders' %}" class="group block w-full text-center bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 py-3 px-4 rounded-xl hover:from-blue-100 hover:to-blue-200 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-all duration-300 transform hover:scale-105">
+                            <i class="fas fa-shopping-bag mr-2 group-hover:animate-bounce"></i>
                             View Orders
                         </a>
-                        <a href="{% url 'user_dashboard:wallet' %}" class="block w-full text-center bg-green-50 text-green-700 py-2 px-4 rounded-lg hover:bg-green-100 transition duration-200">
-                            <i class="fas fa-wallet mr-2"></i>
+                        <a href="{% url 'user_dashboard:wallet' %}" class="group block w-full text-center bg-gradient-to-r from-green-50 to-green-100 text-green-700 py-3 px-4 rounded-xl hover:from-green-100 hover:to-green-200 focus:outline-none focus:ring-4 focus:ring-green-300 transition-all duration-300 transform hover:scale-105">
+                            <i class="fas fa-wallet mr-2 group-hover:animate-bounce"></i>
                             Manage Wallet
                         </a>
-                        {% comment %} <a href="{% url 'password_change' %}" class="block w-full text-center bg-yellow-50 text-yellow-700 py-2 px-4 rounded-lg hover:bg-yellow-100 transition duration-200">
-                            <i class="fas fa-key mr-2"></i>
-                            Change Password
-                        </a> {% endcomment %}
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t mt-12">
-        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-            <p class="text-center text-gray-500 text-sm">
-                © 2024 Excel Tech. All rights reserved.
-            </p>
-        </div>
-    </footer>
 
     <script>
-        // Auto-hide messages after 5 seconds
+        // Enhanced auto-hide messages
         setTimeout(function() {
             const alerts = document.querySelectorAll('.alert');
             alerts.forEach(function(alert) {
-                alert.style.transition = 'opacity 0.5s';
-                alert.style.opacity = '0';
-                setTimeout(function() {
-                    alert.remove();
-                }, 500);
+                if (alert && !alert.querySelector('button')) {
+                    alert.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+                    alert.style.transform = 'translateX(100%)';
+                    alert.style.opacity = '0';
+                    setTimeout(function() {
+                        if (alert.parentNode) {
+                            alert.remove();
+                        }
+                    }, 500);
+                }
             });
         }, 5000);
+
+        // Enhanced form validation with modern feedback
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(function(field) {
+                const container = field.parentElement;
+                if (!field.value.trim()) {
+                    field.classList.add('border-red-400', 'bg-red-50');
+                    field.classList.remove('border-slate-200');
+                    isValid = false;
+                    
+                    // Add shake animation
+                    field.style.animation = 'shake 0.5s';
+                    setTimeout(() => field.style.animation = '', 500);
+                } else {
+                    field.classList.remove('border-red-400', 'bg-red-50');
+                    field.classList.add('border-green-400', 'bg-green-50');
+                }
+            });
+            
+            if (!isValid) {
+                e.preventDefault();
+                // Modern notification instead of alert
+                showNotification('Please fill in all required fields.', 'error');
+            }
+        });
+
+        // Real-time validation with enhanced feedback
+        document.querySelectorAll('input').forEach(function(input) {
+            input.addEventListener('focus', function() {
+                this.classList.add('ring-2', 'ring-blue-200');
+            });
+            
+            input.addEventListener('blur', function() {
+                this.classList.remove('ring-2', 'ring-blue-200');
+                
+                if (this.hasAttribute('required') && !this.value.trim()) {
+                    this.classList.add('border-red-400', 'bg-red-50');
+                    this.classList.remove('border-slate-200', 'border-green-400', 'bg-green-50');
+                } else if (this.value.trim()) {
+                    this.classList.add('border-green-400', 'bg-green-50');
+                    this.classList.remove('border-red-400', 'bg-red-50', 'border-slate-200');
+                } else {
+                    this.classList.add('border-slate-200');
+                    this.classList.remove('border-red-400', 'bg-red-50', 'border-green-400', 'bg-green-50');
+                }
+            });
+            
+            input.addEventListener('input', function() {
+                if (this.value.trim()) {
+                    this.classList.remove('border-red-400', 'bg-red-50');
+                }
+            });
+        });
+
+        // Modern notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-xl shadow-lg transform translate-x-full transition-transform duration-300 ${
+                type === 'error' ? 'bg-red-500 text-white' : 
+                type === 'success' ? 'bg-green-500 text-white' : 
+                'bg-blue-500 text-white'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'success' ? 'check-circle' : 'info-circle'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Add shake animation keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                75% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Smooth scroll for better UX
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
     </script>
 </body>
 </html>
