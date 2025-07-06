@@ -65,15 +65,15 @@
     {% include 'file/ReadytoOrderSection.html' %}
 
 
-    <!-- Latest Mobile Arrivals -->
-<section class="py-16 bg-white">
+<!-- Latest Mobile Arrivals -->
+<section class="py-8 sm:py-12 lg:py-16 bg-white">
   <div class="container mx-auto px-4">
-    <div class="text-center mb-12">
-      <h2 class="text-4xl font-bold text-gray-800 mb-4">Latest Mobile Arrivals</h2>
-      <p class="text-lg text-gray-600 max-w-2xl mx-auto">Discover the newest smartphones with cutting-edge technology and complete specifications</p>
+    <div class="text-center mb-8 sm:mb-12">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-2 sm:mb-4">Latest Mobile Arrivals</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Discover the newest smartphones with cutting-edge technology and complete specifications</p>
     </div>
     
-    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+    <div class="grid grid-cols-2 xs:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
       {% for device in featured_devices|slice:":8" %}
         <div class="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 group overflow-hidden border border-gray-100">
           <!-- Product Image -->
@@ -82,49 +82,22 @@
               <img 
                 src="{{ device.variants.first.color_stocks.first.image_url.url }}" 
                 alt="{{ device.brand }} {{ device.model_name }}" 
-                class="w-full h-64 object-contain p-4 group-hover:scale-105 transition-transform duration-500"
+                class="w-full h-48 sm:h-56 lg:h-64 object-cover p-4 group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               >
             {% else %}
-              <div class="w-full h-64 bg-gray-200 flex items-center justify-center">
-                <i class="fas fa-mobile-alt text-6xl text-gray-400"></i>
+              <div class="w-full h-48 sm:h-56 lg:h-64 bg-gray-200 flex items-center justify-center">
+                <i class="fas fa-mobile-alt text-4xl sm:text-5xl lg:text-6xl text-gray-400"></i>
               </div>
             {% endif %}
-            
-            <!-- Status Badges -->
-            <div class="absolute top-4 left-4 flex flex-col space-y-2">
-              {% if device.variants.first.final_price_bdt < device.variants.first.price %}
-                <div class="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
-                  SALE
-                </div>
-              {% endif %}
-              {% if device.is_featured %}
-                <div class="bg-yellow-500 text-white px-3 py-1 rounded-full text-xs font-bold">
-                  FEATURED
-                </div>
-              {% endif %}
-            </div>
-            
-            <!-- Availability Badge -->
-            <div class="absolute top-4 right-4">
-              {% if device.available %}
-                <div class="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">
-                  IN STOCK
-                </div>
-              {% else %}
-                <div class="bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold">
-                  OUT OF STOCK
-                </div>
-              {% endif %}
-            </div>
           </div>
           
           <!-- Product Info -->
-          <div class="p-6">
+          <div class="p-4 sm:p-6">
             <!-- Brand & Model -->
-            <div class="mb-3">
-              <span class="text-sm font-medium text-orange-500 uppercase tracking-wide">{{ device.brand }}</span>
-              <h3 class="text-lg font-bold text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2">
+            <div class="mb-2 sm:mb-3">
+              <span class="text-xs sm:text-sm font-medium text-orange-500 uppercase tracking-wide">{{ device.brand }}</span>
+              <h3 class="text-base sm:text-lg font-bold text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2">
                 {{ device.model_name }}
               </h3>
               {% if device.made_by %}
@@ -132,41 +105,17 @@
               {% endif %}
             </div>
             
-            <!-- Key Specifications -->
-            <div class="space-y-2 mb-4">
-              <!-- Memory & Storage -->
-              {% if device.variants.first.ram or device.variants.first.storage %}
-                <div class="flex items-center text-sm text-gray-600">
-                  <i class="fas fa-memory text-orange-500 w-4 mr-2"></i>
-                  <span>
-                    {% if device.variants.first.ram %}{{ device.variants.first.ram }}{% endif %}
-                    {% if device.variants.first.ram and device.variants.first.storage %} + {% endif %}
-                    {% if device.variants.first.storage %}{{ device.variants.first.storage }}{% endif %}
-                  </span>
-                </div>
-              {% endif %}
-            </div>
-            
             <!-- Price Section -->
-            <div class="mb-4">
+            <div class="mb-3 sm:mb-4">
               <div class="flex items-center justify-between">
                 <div>
                   {% if device.variants.first.final_price_bdt < device.variants.first.price %}
                     <div class="flex items-center space-x-2">
-                      <span class="text-2xl font-bold text-orange-500">৳{{ device.variants.first.final_price_bdt|floatformat:0 }}</span>
-                      <span class="text-lg text-gray-400 line-through">৳{{ device.variants.first.price|floatformat:0 }}</span>
+                      <span class="text-xl sm:text-2xl font-bold text-orange-500">৳{{ device.variants.first.final_price_bdt|floatformat:0 }}</span>
+                      <span class="text-base sm:text-lg text-gray-400 line-through">৳{{ device.variants.first.price|floatformat:0 }}</span>
                     </div>
                   {% else %}
-                    <span class="text-2xl font-bold text-gray-800">৳{{ device.variants.first.final_price_bdt|floatformat:0 }}</span>
-                  {% endif %}
-                </div>
-                
-                <!-- Stock Status -->
-                <div class="text-right">
-                  {% if device.variants.first.color_stocks.first.stock > 0 %}
-                    <span class="text-xs text-green-600 font-medium">{{ device.variants.first.color_stocks.first.stock }} in stock</span>
-                  {% else %}
-                    <span class="text-xs text-red-600 font-medium">Out of stock</span>
+                    <span class="text-xl sm:text-2xl font-bold text-gray-800">৳{{ device.variants.first.final_price_bdt|floatformat:0 }}</span>
                   {% endif %}
                 </div>
               </div>
@@ -176,16 +125,16 @@
             <div class="mt-auto">
               {% if device.device_ref %}
                 <a href="{% url 'product_detail' device.device_ref %}" 
-                   class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-medium rounded-lg hover:from-orange-600 hover:to-orange-700 transform hover:scale-[1.02] transition-all duration-300 shadow hover:shadow-lg text-sm sm:text-base">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                   class="w-full inline-flex items-center justify-center px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-medium rounded-lg hover:from-orange-600 hover:to-orange-700 transform hover:scale-[1.02] transition-all duration-300 shadow hover:shadow-lg text-xs sm:text-sm">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                     </svg>
                     View Details
                 </a>
               {% else %}
-                <span class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-gray-200 text-gray-500 font-medium rounded-lg cursor-not-allowed text-sm sm:text-base">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span class="w-full inline-flex items-center justify-center px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-200 text-gray-500 font-medium rounded-lg cursor-not-allowed text-xs sm:text-sm">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636M5.636 18.364l12.728-12.728"></path>
                     </svg>
                     No Details
@@ -195,16 +144,16 @@
           </div>
         </div>
       {% empty %}
-        <div class="col-span-full text-center text-gray-500 py-12">
-          <i class="fas fa-mobile-alt text-6xl text-gray-300 mb-4"></i>
-          <p class="text-xl">No mobile devices available</p>
+        <div class="col-span-full text-center text-gray-500 py-8 sm:py-12">
+          <i class="fas fa-mobile-alt text-4xl sm:text-6xl text-gray-300 mb-3 sm:mb-4"></i>
+          <p class="text-lg sm:text-xl">No mobile devices available</p>
         </div>
       {% endfor %}
     </div>
     
     <!-- View All Button -->
-    <div class="text-center mt-12">
-      <a href="#" class="inline-flex items-center bg-gradient-to-r from-orange-500 to-red-500 text-white px-8 py-3 rounded-lg font-medium hover:from-orange-600 hover:to-red-600 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+    <div class="text-center mt-8 sm:mt-12">
+      <a href="#" class="inline-flex items-center bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-medium hover:from-orange-600 hover:to-red-600 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 text-sm sm:text-base">
         View All Mobiles
         <i class="fas fa-arrow-right ml-2"></i>
       </a>
