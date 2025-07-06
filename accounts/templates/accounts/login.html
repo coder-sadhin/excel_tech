@@ -3,6 +3,39 @@
     {% load static %}
 <head>
     <meta charset="UTF-8">
+
+     <!-- SEO Meta Tags -->
+    <meta name="description" content="Login to Excel Tech - Access your account to shop the latest mobile phones, accessories, and tech gadgets. Secure login with remember me option.">
+    <meta name="keywords" content="login, Excel Tech, user account, mobile phones, tech accessories, secure login, sign in">
+    <meta name="author" content="Excel Tech">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="googlebot" content="noindex, nofollow">
+    
+    <!-- Open Graph Meta Tags for Social Media -->
+    <meta property="og:title" content="Login - Excel Tech">
+    <meta property="og:description" content="Login to Excel Tech - Access your account to shop the latest mobile phones, accessories, and tech gadgets.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:image" content="{% static 'images/logo.png' %}">
+    <meta property="og:site_name" content="Excel Tech">
+    <meta property="og:locale" content="en_US">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Login - Excel Tech">
+    <meta name="twitter:description" content="Login to Excel Tech - Access your account to shop the latest mobile phones, accessories, and tech gadgets.">
+    <meta name="twitter:image" content="{% static 'images/logo.png' %}">
+    
+    <!-- Mobile and App Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Excel Tech Login">
+    <meta name="theme-color" content="#f97316">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
     <link rel="shortcut icon" href="{% static 'favicon/favicon.ico' %}" type="image/x-icon">

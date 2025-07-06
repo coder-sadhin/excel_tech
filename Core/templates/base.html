@@ -5,6 +5,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Excel Tech - Top Tech Shop{% endblock %}</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="{% block meta_description %}Excel Tech - Your premier destination for the latest mobile phones, accessories, and tech gadgets. Shop top brands with competitive prices and excellent customer service.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}mobile phones, smartphones, tech accessories, electronics, gadgets, iPhone, Samsung, Android, phone cases, chargers, headphones{% endblock %}">
+    <meta name="author" content="Excel Tech">
+    <meta name="robots" content="index, follow">
+    <meta name="googlebot" content="index, follow">
+    <meta name="language" content="English">
+    <meta name="revisit-after" content="7 days">
+
+    <!-- Open Graph Meta Tags for Social Media -->
+    <meta property="og:title" content="{% block og_title %}Excel Tech - Top Tech Shop{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Excel Tech - Your premier destination for the latest mobile phones, accessories, and tech gadgets. Shop top brands with competitive prices and excellent customer service.{% endblock %}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{% static 'images/logo.png' %}{% endblock %}">
+    <meta property="og:site_name" content="Excel Tech">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}Excel Tech - Top Tech Shop{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Excel Tech - Your premier destination for the latest mobile phones, accessories, and tech gadgets. Shop top brands with competitive prices and excellent customer service.{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}{% static 'images/logo.png' %}{% endblock %}">
+
+    <!-- Mobile and App Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Excel Tech">
+    <meta name="theme-color" content="#f97316">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+
     <link rel="shortcut icon" href="{% static 'favicon/favicon.ico' %}" type="image/x-icon">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
