@@ -1,6 +1,20 @@
 {% load static %}
 <!-- Pros and Cons Section -->
 {% if device.pros.all or device.cons.all or device.display_info.display_type or device.platform_info.chipset_version_1 or sound_info.jack_3_5mm == 'No' or connectivity_info.nfc == 'No' %}
+
+
+<div class="mt-8 bg-white rounded-lg shadow-lg p-6 border border-gray-200">
+  <div class="prose prose-lg max-w-none">
+    <p class="text-gray-700 leading-relaxed">
+      {{device.description|linebreaks}}
+    </p>
+  </div>
+  <div class="mt-4 flex items-center justify-end space-x-2">
+    <span class="text-sm text-gray-500">
+      Last updated: {% now "F j, Y" %}
+    </span>
+  </div>
+</div>
   <div class="mt-8">
     <h2 class="text-2xl font-bold text-gray-900 pb-2 border-b-4 border-blue-500 inline-block">Pro and cons</h2>
     
