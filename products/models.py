@@ -40,7 +40,7 @@ class Device(BaseModel):
     profit_margin = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     delivery_in_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     delivery_out_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
-    description = models.TextField(max_length=500, blank=True, null=True, help_text="e.g., 'This is a great device with amazing features.'")
+    description = models.TextField(max_length=2000, blank=True, null=True, help_text="e.g., 'This is a great device with amazing features.'")
     created_at = models.DateTimeField(auto_now_add=True)  # Add this field for ordering
 
     class Meta:
