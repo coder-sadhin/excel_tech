@@ -73,7 +73,7 @@
       <p class="text-lg text-gray-600 max-w-2xl mx-auto">Discover the newest smartphones with cutting-edge technology and complete specifications</p>
     </div>
     
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
       {% for device in featured_devices|slice:":8" %}
         <div class="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 group overflow-hidden border border-gray-100">
           <!-- Product Image -->
@@ -145,94 +145,7 @@
                   </span>
                 </div>
               {% endif %}
-              
-              <!-- Display Info -->
-              {% if device.display_info.size %}
-                <div class="flex items-center text-sm text-gray-600">
-                  <i class="fas fa-tv text-blue-500 w-4 mr-2"></i>
-                  <span>{{ device.display_info.size }}</span>
-                  {% if device.display_info.refresh_rate %}
-                    <span class="ml-1 text-green-600 font-medium">{{ device.display_info.refresh_rate }}</span>
-                  {% endif %}
-                </div>
-              {% endif %}
-              
-              <!-- Main Camera -->
-              {% if device.main_camera_info.camera_specs %}
-                <div class="flex items-center text-sm text-gray-600">
-                  <i class="fas fa-camera text-purple-500 w-4 mr-2"></i>
-                  <span>{{ device.main_camera_info.camera_specs|truncatechars:25 }}</span>
-                </div>
-              {% endif %}
-              
-              <!-- Battery -->
-              {% if device.batteries.capacity %}
-                <div class="flex items-center text-sm text-gray-600">
-                  <i class="fas fa-battery-full text-green-500 w-4 mr-2"></i>
-                  <span>{{ device.batteries.capacity }}</span>
-                  {% if device.batteries.charging %}
-                    <span class="ml-1 text-orange-600 font-medium">{{ device.batteries.charging }}</span>
-                  {% endif %}
-                </div>
-              {% endif %}
-              
-              <!-- Platform/OS -->
-              {% if device.platform_info.os %}
-                <div class="flex items-center text-sm text-gray-600">
-                  <i class="fab fa-android text-green-500 w-4 mr-2"></i>
-                  <span>{{ device.platform_info.os|truncatechars:20 }}</span>
-                </div>
-              {% endif %}
-              
-              <!-- Chipset -->
-              {% if device.platform_info.chipset_version_1 %}
-                <div class="flex items-center text-sm text-gray-600">
-                  <i class="fas fa-microchip text-indigo-500 w-4 mr-2"></i>
-                  <span>{{ device.platform_info.chipset_version_1|truncatechars:25 }}</span>
-                </div>
-              {% endif %}
             </div>
-            
-            <!-- Advanced Features -->
-            <div class="mb-4">
-              <div class="flex flex-wrap gap-1">
-                <!-- Connectivity Features -->
-                {% if device.connectivity_info.nfc and 'Yes' in device.connectivity_info.nfc %}
-                  <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">NFC</span>
-                {% endif %}
-                {% if device.connectivity_info.infrared_port %}
-                  <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">IR</span>
-                {% endif %}
-                {% if device.features_info.fingerprints and 'display' in device.features_info.fingerprints.lower %}
-                  <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">In-Display FP</span>
-                {% elif device.features_info.fingerprints and device.features_info.fingerprints != 'no fingerprint sensor' %}
-                  <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">Fingerprint</span>
-                {% endif %}
-                {% if device.features_info.face_id and 'Yes' in device.features_info.face_id %}
-                  <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Face ID</span>
-                {% endif %}
-                {% if device.body_info.ip_rating %}
-                  <span class="bg-cyan-100 text-cyan-800 text-xs px-2 py-1 rounded-full">{{ device.body_info.ip_rating|truncatechars:8 }}</span>
-                {% endif %}
-              </div>
-            </div>
-            
-            <!-- Color Options -->
-            {% if device.variants.first.color_stocks.all %}
-              <div class="mb-4">
-                <div class="flex items-center space-x-2">
-                  <span class="text-xs text-gray-500">Colors:</span>
-                  <div class="flex space-x-1">
-                    {% for color in device.variants.first.color_stocks.all|slice:":4" %}
-                      <div class="w-4 h-4 rounded-full border border-gray-300 bg-gradient-to-br from-gray-200 to-gray-400" title="{{ color.name }}"></div>
-                    {% endfor %}
-                    {% if device.variants.first.color_stocks.all|length > 4 %}
-                      <span class="text-xs text-gray-500">+{{ device.variants.first.color_stocks.all|length|add:"-4" }}</span>
-                    {% endif %}
-                  </div>
-                </div>
-              </div>
-            {% endif %}
             
             <!-- Price Section -->
             <div class="mb-4">
@@ -246,15 +159,6 @@
                   {% else %}
                     <span class="text-2xl font-bold text-gray-800">৳{{ device.variants.first.final_price_bdt|floatformat:0 }}</span>
                   {% endif %}
-                  
-                  <!-- Delivery Info -->
-                  <div class="text-xs text-gray-500 mt-1">
-                    {% if device.delivery_in_dhaka > 0 %}
-                      <span>Delivery: ৳{{ device.delivery_in_dhaka|floatformat:0 }} (Dhaka)</span>
-                    {% else %}
-                      <span class="text-green-600">Free Delivery in Dhaka</span>
-                    {% endif %}
-                  </div>
                 </div>
                 
                 <!-- Stock Status -->
@@ -268,23 +172,25 @@
               </div>
             </div>
             
-            <!-- Action Buttons -->
-            <div class="flex space-x-2">
-              <a  
-                 class="flex-1 bg-orange-500 text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition-colors duration-300 text-center text-sm font-medium">
-                View Details
-              </a>
-              <button class="bg-gray-100 text-gray-600 p-2 rounded-lg hover:bg-gray-200 transition-colors duration-300" title="Add to Wishlist">
-                <i class="fas fa-heart"></i>
-              </button>
-              <button class="bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors duration-300" title="Compare">
-                <i class="fas fa-balance-scale"></i>
-              </button>
-            </div>
-            
-            <!-- Device Category -->
-            <div class="mt-3 pt-3 border-t border-gray-100">
-              <span class="text-xs text-gray-500">Category: {{ device.device_type.name }}</span>
+            <!-- Action Button -->
+            <div class="mt-auto">
+              {% if device.device_ref %}
+                <a href="{% url 'product_detail' device.device_ref %}" 
+                   class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-medium rounded-lg hover:from-orange-600 hover:to-orange-700 transform hover:scale-[1.02] transition-all duration-300 shadow hover:shadow-lg text-sm sm:text-base">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                    View Details
+                </a>
+              {% else %}
+                <span class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-gray-200 text-gray-500 font-medium rounded-lg cursor-not-allowed text-sm sm:text-base">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636M5.636 18.364l12.728-12.728"></path>
+                    </svg>
+                    No Details
+                </span>
+              {% endif %}
             </div>
           </div>
         </div>

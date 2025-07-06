@@ -9,7 +9,7 @@
             </div>
             
             <!-- Products Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6 lg:gap-8">
+            <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6 lg:gap-8">
                 {% for item in devices %}
                     <div class="group bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-200">
                         <!-- Image Container -->
@@ -23,7 +23,7 @@
                                             {% if first_color_stock and first_color_stock.image_url %}
                                                 <img src="{{ first_color_stock.image_url.url }}" 
                                                      alt="{{ item.brand }} {{ item.model_name }}" 
-                                                     class="w-auto h-auto max-w-[80%] max-h-[80%] object-cover group-hover:scale-105 transition-transform duration-300"
+                                                     class="w-auto h-auto max-w-[90%] max-h-[90%] object-cover group-hover:scale-105 transition-transform duration-300"
                                                      loading="lazy"
                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                                 <!-- Fallback placeholder (hidden by default) -->
@@ -123,7 +123,7 @@
                                 {% if item.device_ref %}
                                     {% if item.device_type.name == "Mobile" or item.device_type.name == "Laptop" %}
                                         <a href="{% url 'product_detail' item.device_ref %}" 
-                                           class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-medium rounded-lg hover:from-orange-600 hover:to-orange-700 transform hover:scale-[1.02] transition-all duration-300 shadow hover:shadow-lg text-sm sm:text-base">
+                                           class="w-full inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-medium rounded-lg hover:from-orange-600 hover:to-orange-700 transform hover:scale-[1.02] transition-all duration-300 shadow hover:shadow-lg text-xs sm:text-sm md:text-base">
                                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
@@ -132,7 +132,7 @@
                                         </a>
                                     {% else %}
                                         <a href="{% url 'accessory_detail' item.device_ref %}" 
-                                           class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-gradient-to-r from-green-500 to-green-600 text-white font-medium rounded-lg hover:from-green-600 hover:to-green-700 transform hover:scale-[1.02] transition-all duration-300 shadow hover:shadow-lg text-sm sm:text-base">
+                                           class="w-full inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5 bg-gradient-to-r from-green-500 to-green-600 text-white font-medium rounded-lg hover:from-green-600 hover:to-green-700 transform hover:scale-[1.02] transition-all duration-300 shadow hover:shadow-lg text-xs sm:text-sm md:text-base">
                                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>

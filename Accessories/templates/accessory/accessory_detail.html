@@ -1,11 +1,11 @@
 {% extends "base.html" %} 
 {% block content %}
-<div class="container mx-auto p-4 md:p-6 lg:p-8">
+<div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
   <!-- Debug Output -->
   {% if debug %}
-    <div class="bg-yellow-100 p-4 mb-4">
-      <p>Default Color: {{ default_color|default:"No default color" }}</p>
-      <p>Color Stocks: 
+    <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-lg mb-6">
+      <p class="text-sm text-yellow-800">Default Color: {{ default_color|default:"No default color" }}</p>
+      <p class="text-sm text-yellow-800 mt-2">Color Stocks: 
         {% for cs in accessory.color_stocks.all %}
           {{ cs.name }} (Stock: {{ cs.stock|default:"0" }}, Image: {{ cs.image_url.url|default:"No URL" }}),
         {% empty %}
@@ -15,8 +15,17 @@
     </div>
   {% endif %}
 
+  <nav class="mb-6">
+    <button onclick="history.back()" class="group inline-flex items-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm hover:shadow transition-all duration-200 text-gray-600 hover:text-gray-900">
+      <svg class="w-5 h-5 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+      <span class="font-medium">Back</span>
+    </button>
+  </nav>
+
   <div 
-    class="bg-white rounded-xl shadow-lg overflow-hidden md:flex md:space-x-8"
+    class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col lg:flex-row lg:space-x-8 space-y-6 lg:space-y-0"
     x-data="{
         activeImage: '',
         switching: false,
@@ -49,13 +58,15 @@
         }
     }"
   >
+
+
     <!-- Product Images -->
-    <div class="md:w-1/2">
+    <div class="w-full lg:w-1/2 p-4 lg:p-0">
       <div class="relative bg-gray-100 rounded-xl overflow-hidden">
         <img
           :src="activeImage"
           alt="Product Image"
-          class="w-full h-96 object-contain transition-opacity duration-300"
+          class="w-full h-64 sm:h-80 md:h-96 object-contain transition-opacity duration-300"
           :class="{ 'opacity-0': switching }"
           @click="switching = true; setTimeout(() => { switching = false }, 150)"
         />
@@ -63,51 +74,51 @@
     </div>
 
     <!-- Product Details -->
-    <div class="md:w-1/2 mt-6 md:mt-0">
-      <h1 class="text-3xl font-bold text-gray-900">
+    <div class="w-full lg:w-1/2 p-4 lg:p-0">
+      <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900">
         {{ accessory.name|default:"No name available" }}
       </h1>
-      <div class="flex items-center space-x-3 mt-3">
-        <p class="text-orange-600 font-bold text-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-3 mt-3 space-y-2 sm:space-y-0">
+        <p class="text-orange-600 font-bold text-xl sm:text-2xl">
           ৳{{ accessory.final_price_bdt|default:"0.00" }}
         </p>
         {% if accessory.discount > 0 %}
         <span class="text-gray-500 text-sm line-through">৳{{ accessory.price|default:"0.00" }}</span>
         {% endif %}
       </div>
-      <div class="flex items-center space-x-4 mt-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-4 mt-3 space-y-2 sm:space-y-0">
         <span
-          class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full"
+          class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full w-fit"
           x-show="getColorStock(selectedColor) > 0"
         >In Stock</span>
         <span
-          class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full"
+          class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full w-fit"
           x-show="getColorStock(selectedColor) <= 0"
         >Out of Stock</span>
-        <span class="text-gray-500 text-sm">Product Code: {{ accessory.device_ref|upper|default:"N/A" }}</span>
+        <span class="text-gray-500 text-xs sm:text-sm break-all">Product Code: {{ accessory.device_ref|upper|default:"N/A" }}</span>
       </div>
 
       <!-- Color Selection -->
       <div class="mt-6">
-        <p class="text-gray-800 font-semibold">Color:</p>
+        <p class="text-gray-800 font-semibold text-sm sm:text-base">Color:</p>
         
-        <div class="flex flex-wrap gap-3 mt-3">
+        <div class="flex flex-wrap gap-2 sm:gap-3 mt-3">
           {% for color_stock in accessory.color_stocks.all %}
               <button 
-                class="px-4 py-2 text-sm font-medium rounded-md border transition-colors"
+                class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-md border transition-colors"
                 :class="selectedColor === '{{ color_stock.name}}' ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'"
                 @click="selectedColor = '{{ color_stock.name}}'"
               >
                 {{ color_stock.name|default:"Unknown Color" }}
-                <span x-show="getColorStock('{{ color_stock.name}}') <= 0" class="ml-2 text-red-500">(Out of Stock)</span>
+                <span x-show="getColorStock('{{ color_stock.name}}') <= 0" class="ml-1 sm:ml-2 text-red-500 text-xs">(Out of Stock)</span>
               </button>
           {% empty %}
-            <div class="text-gray-500">No color options available</div>
+            <div class="text-gray-500 text-sm">No color options available</div>
           {% endfor %}
         </div>
         
         <!-- Color name display with stock information -->
-        <div class="text-sm text-gray-700 mt-2">
+        <div class="text-xs sm:text-sm text-gray-700 mt-2">
           <span x-text="selectedColor.charAt(0).toUpperCase() + selectedColor.slice(1)"></span>
           <span x-show="getColorStock(selectedColor) <= 0" class="text-red-500 ml-2">(Out of Stock)</span>
           <span x-show="getColorStock(selectedColor) > 0 && getColorStock(selectedColor) <= 5" class="text-orange-500 ml-2">(Low Stock: <span x-text="getColorStock(selectedColor)"></span> left)</span>
@@ -116,94 +127,79 @@
 
       <!-- Description -->
       <div class="mt-6">
-        <p class="text-gray-800 font-semibold">Description:</p>
-        <p class="text-gray-600 mt-2">
+        <p class="text-gray-800 font-semibold text-sm sm:text-base">Description:</p>
+        <p class="text-gray-600 mt-2 text-sm sm:text-base leading-relaxed">
           {{ accessory.description|default:"No description available" }}
         </p>
       </div>
 
       <!-- Quantity and Buttons -->
-      <div class="mt-8 flex items-center space-x-4 pb-4">
+      <div class="mt-8 flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 pb-4">
         <div
-          class="flex items-center border border-gray-300 rounded-lg overflow-hidden"
+          class="flex items-center border border-gray-300 rounded-lg overflow-hidden w-fit"
         >
           <button
-            class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
+            class="w-8 h-8 sm:w-10 sm:h-10 text-gray-600 hover:bg-gray-100 transition-colors text-sm sm:text-base"
             @click="quantity = Math.max(1, quantity - 1)"
           >
             -
           </button>
           <span
-            class="px-4 py-1 text-gray-700 w-12 text-center"
+            class="px-3 sm:px-4 py-1 text-gray-700 w-10 sm:w-12 text-center text-sm sm:text-base"
             x-text="quantity"
           ></span>
           <button
-            class="w-10 h-10 text-gray-600 hover:bg-gray-100 transition-colors"
+            class="w-8 h-8 sm:w-10 sm:h-10 text-gray-600 hover:bg-gray-100 transition-colors text-sm sm:text-base"
             @click="quantity++"
           >
             +
           </button>
         </div>
-        <!-- Buy Now Form -->
-        <form method="POST" action="{% url 'add_to_cart' %}" x-show="getColorStock(selectedColor) > 0">
-          {% csrf_token %}
-          <input
-            type="hidden"
-            name="device_ref"
-            value="{{ accessory.device_ref|default:'unknown' }}"
-          />
-          <input type="hidden" name="accessory" value="true" />
-          <input type="hidden" name="color" :value="selectedColor" />
-          <input type="hidden" name="quantity" :value="quantity" />
-          <input type="hidden" name="buy_now" :value="true" />
-          <button
-            type="submit"
-            class="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
-          >
-            Buy Now
-          </button>
-        </form>
+        
+        <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3 w-full sm:w-auto">
+          <!-- Buy Now Form -->
+          <form method="POST" action="{% url 'add_to_cart' %}" x-show="getColorStock(selectedColor) > 0" class="w-full sm:w-auto">
+            {% csrf_token %}
+            <input
+              type="hidden"
+              name="device_ref"
+              value="{{ accessory.device_ref|default:'unknown' }}"
+            />
+            <input type="hidden" name="accessory" value="true" />
+            <input type="hidden" name="color" :value="selectedColor" />
+            <input type="hidden" name="quantity" :value="quantity" />
+            <input type="hidden" name="buy_now" :value="true" />
+            <button
+              type="submit"
+              class="w-full sm:w-auto bg-orange-600 hover:bg-orange-700 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium transition-colors shadow-md text-sm sm:text-base"
+            >
+              Buy Now
+            </button>
+          </form>
 
-        <!-- Pre Order Form -->
-        {% comment %} <form method="POST" action="{% url 'pre_order' %}" x-show="getColorStock(selectedColor) <= 0">
-          {% csrf_token %}
-          <input
-            type="hidden"
-            name="device_ref"
-            value="{{ accessory.device_ref|default:'unknown' }}"
-          />
-          <input type="hidden" name="accessory" value="true" />
-          <input type="hidden" name="color" :value="selectedColor" />
-          <input type="hidden" name="quantity" :value="quantity" />
-          <button
-            type="submit"
-            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
-          >
-            Pre Order
-          </button>
-        </form> {% endcomment %}
-        <!-- Add to Cart Form -->
-        <form method="POST" action="{% url 'add_to_cart' %}">
-          {% csrf_token %}
-          <input
-            type="hidden"
-            name="device_ref"
-            value="{{ accessory.device_ref|default:'unknown' }}"
-          />
-          <input type="hidden" name="accessory" value="true" />
-          <input type="hidden" name="color" :value="selectedColor" />
-          <input type="hidden" name="quantity" :value="quantity" />
+          <!-- Add to Cart Form -->
+          <form method="POST" action="{% url 'add_to_cart' %}" class="w-full sm:w-auto">
+            {% csrf_token %}
+            <input
+              type="hidden"
+              name="device_ref"
+              value="{{ accessory.device_ref|default:'unknown' }}"
+            />
+            <input type="hidden" name="accessory" value="true" />
+            <input type="hidden" name="color" :value="selectedColor" />
+            <input type="hidden" name="quantity" :value="quantity" />
 
-          <button
-            type="submit"
-            class="border border-orange-600 text-orange-600 hover:bg-orange-50 px-6 py-3 rounded-lg font-medium transition-colors"
-            :class="{'opacity-50 cursor-not-allowed': getColorStock(selectedColor) <= 0}"
-            :disabled="getColorStock(selectedColor) <= 0"
-          >
-            <span x-show="getColorStock(selectedColor) > 0">Add to Cart</span>
-            <span x-show="getColorStock(selectedColor) <= 0">Out of Stock</span>
-          </button>
-        </form>
+            <button
+              type="submit"
+              class="w-full sm:w-auto border border-orange-600 text-orange-600 hover:bg-orange-50 px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium transition-colors text-sm sm:text-base"
+              :class="{'opacity-50 cursor-not-allowed': getColorStock(selectedColor) <= 0}"
+              :disabled="getColorStock(selectedColor) <= 0"
+            >
+              <span x-show="getColorStock(selectedColor) > 0">Add to Cart</span>
+              <span x-show="getColorStock(selectedColor) <= 0">Out of Stock</span>
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -211,50 +207,50 @@
   <!-- Features Table -->
   {% if features %}
   <div class="mt-8">
-    <h2 class="text-2xl font-bold text-gray-900 mb-4">Specifications</h2>
+    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Specifications</h2>
     
     <div class="mt-6 border rounded-lg overflow-hidden">
-      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
-        <h3 class="text-xl font-bold text-gray-800">Features</h3>
-        <span class="text-2xl text-gray-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div class="flex justify-between items-center bg-gray-100 p-3 sm:p-4 border-b">
+        <h3 class="text-lg sm:text-xl font-bold text-gray-800">Features</h3>
+        <span class="text-xl sm:text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" />
           </svg>
         </span>
       </div>
       <div class="divide-y">
         {% if features.brand %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Brand</div>
-          <div>{{ features.brand|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Brand</div>
+          <div class="text-sm sm:text-base break-words">{{ features.brand|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.model %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Model</div>
-          <div>{{ features.model|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Model</div>
+          <div class="text-sm sm:text-base break-words">{{ features.model|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.made_by %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Material</div>
-          <div>{{ features.made_by|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Material</div>
+          <div class="text-sm sm:text-base break-words">{{ features.made_by|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.weight %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Weight</div>
-          <div>{{ features.weight|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Weight</div>
+          <div class="text-sm sm:text-base break-words">{{ features.weight|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.dimensions %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Dimensions</div>
-          <div>{{ features.dimensions|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Dimensions</div>
+          <div class="text-sm sm:text-base break-words">{{ features.dimensions|default:"N/A" }}</div>
         </div>
         {% endif %}
       </div>
@@ -262,47 +258,47 @@
     
     {% if features.battery or features.charging_port or features.Charging or features.charging_time or features.working_time %}
     <div class="mt-6 border rounded-lg overflow-hidden">
-      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
-        <h3 class="text-xl font-bold text-gray-800">Battery & Charging</h3>
-        <span class="text-2xl text-gray-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div class="flex justify-between items-center bg-gray-100 p-3 sm:p-4 border-b">
+        <h3 class="text-lg sm:text-xl font-bold text-gray-800">Battery & Charging</h3>
+        <span class="text-xl sm:text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </span>
       </div>
       <div class="divide-y">
         {% if features.battery %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Battery</div>
-          <div>{{ features.battery|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Battery</div>
+          <div class="text-sm sm:text-base break-words">{{ features.battery|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.charging_port %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Charging Port</div>
-          <div>{{ features.charging_port|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Charging Port</div>
+          <div class="text-sm sm:text-base break-words">{{ features.charging_port|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.Charging %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Charging</div>
-          <div>{{ features.Charging|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Charging</div>
+          <div class="text-sm sm:text-base break-words">{{ features.Charging|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.charging_time %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Charging Time</div>
-          <div>{{ features.charging_time|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Charging Time</div>
+          <div class="text-sm sm:text-base break-words">{{ features.charging_time|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.working_time %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Working Time</div>
-          <div>{{ features.working_time|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Working Time</div>
+          <div class="text-sm sm:text-base break-words">{{ features.working_time|default:"N/A" }}</div>
         </div>
         {% endif %}
       </div>
@@ -311,26 +307,26 @@
     
     {% if features.display or features.resolution %}
     <div class="mt-6 border rounded-lg overflow-hidden">
-      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
-        <h3 class="text-xl font-bold text-gray-800">Display</h3>
-        <span class="text-2xl text-gray-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div class="flex justify-between items-center bg-gray-100 p-3 sm:p-4 border-b">
+        <h3 class="text-lg sm:text-xl font-bold text-gray-800">Display</h3>
+        <span class="text-xl sm:text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
         </span>
       </div>
       <div class="divide-y">
         {% if features.display %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Display Type</div>
-          <div>{{ features.display|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Display Type</div>
+          <div class="text-sm sm:text-base break-words">{{ features.display|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.resolution %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Resolution</div>
-          <div>{{ features.resolution|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Resolution</div>
+          <div class="text-sm sm:text-base break-words">{{ features.resolution|default:"N/A" }}</div>
         </div>
         {% endif %}
       </div>
@@ -339,10 +335,10 @@
     
     {% if features.os or features.processor or features.memory or features.connectivity or features.sensors %}
     <div class="mt-6 border rounded-lg overflow-hidden">
-      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
-        <h3 class="text-xl font-bold text-gray-800">Technical Specifications</h3>
-        <span class="text-2xl text-gray-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div class="flex justify-between items-center bg-gray-100 p-3 sm:p-4 border-b">
+        <h3 class="text-lg sm:text-xl font-bold text-gray-800">Technical Specifications</h3>
+        <span class="text-xl sm:text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
@@ -350,37 +346,37 @@
       </div>
       <div class="divide-y">
         {% if features.os %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Operating System</div>
-          <div>{{ features.os|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Operating System</div>
+          <div class="text-sm sm:text-base break-words">{{ features.os|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.processor %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Processor</div>
-          <div>{{ features.processor|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Processor</div>
+          <div class="text-sm sm:text-base break-words">{{ features.processor|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.memory %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Memory</div>
-          <div>{{ features.memory|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Memory</div>
+          <div class="text-sm sm:text-base break-words">{{ features.memory|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.connectivity %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Connectivity</div>
-          <div>{{ features.connectivity|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Connectivity</div>
+          <div class="text-sm sm:text-base break-words">{{ features.connectivity|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.sensors %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Sensors</div>
-          <div>{{ features.sensors|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Sensors</div>
+          <div class="text-sm sm:text-base break-words">{{ features.sensors|default:"N/A" }}</div>
         </div>
         {% endif %}
       </div>
@@ -389,26 +385,26 @@
     
     {% if features.warranty or features.other_info %}
     <div class="mt-6 border rounded-lg overflow-hidden">
-      <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
-        <h3 class="text-xl font-bold text-gray-800">Additional Information</h3>
-        <span class="text-2xl text-gray-500">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div class="flex justify-between items-center bg-gray-100 p-3 sm:p-4 border-b">
+        <h3 class="text-lg sm:text-xl font-bold text-gray-800">Additional Information</h3>
+        <span class="text-xl sm:text-2xl text-gray-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </span>
       </div>
       <div class="divide-y">
         {% if features.warranty %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Warranty</div>
-          <div>{{ features.warranty|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Warranty</div>
+          <div class="text-sm sm:text-base break-words">{{ features.warranty|default:"N/A" }}</div>
         </div>
         {% endif %}
         
         {% if features.other_info %}
-        <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">Other Information</div>
-          <div>{{ features.other_info|default:"N/A" }}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-0 p-3 sm:p-4">
+          <div class="font-medium text-sm sm:text-base">Other Information</div>
+          <div class="text-sm sm:text-base break-words">{{ features.other_info|default:"N/A" }}</div>
         </div>
         {% endif %}
       </div>
@@ -420,21 +416,21 @@
   <!-- Related Accessories -->
   {% if related_accessories %}
   <div class="mt-12">
-    <h2 class="text-2xl font-bold text-gray-900 mb-6">Related Products</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-6">Related Products</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
       {% for item in related_accessories %}
       <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
         <a href="{% url 'accessory_detail' item.device_ref %}">
           {% if item.color_stocks.first %}
-          <img src="{{ item.color_stocks.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400' }}" alt="{{ item.name|default:'No name' }}" class="w-full h-48 object-cover">
+          <img src="{{ item.color_stocks.first.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400' }}" alt="{{ item.name|default:'No name' }}" class="w-full h-32 sm:h-48 object-cover">
           {% else %}
-          <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
-            <span class="text-gray-500">No image</span>
+          <div class="w-full h-32 sm:h-48 bg-gray-200 flex items-center justify-center">
+            <span class="text-gray-500 text-xs sm:text-sm">No image</span>
           </div>
           {% endif %}
-          <div class="p-4">
-            <h3 class="text-lg font-semibold text-gray-800 truncate">{{ item.name|default:"No name" }}</h3>
-            <p class="text-orange-600 font-bold mt-2">৳{{ item.final_price_bdt|default:"0.00" }}</p>
+          <div class="p-2 sm:p-4">
+            <h3 class="text-sm sm:text-lg font-semibold text-gray-800 truncate">{{ item.name|default:"No name" }}</h3>
+            <p class="text-orange-600 font-bold mt-1 sm:mt-2 text-sm sm:text-base">৳{{ item.final_price_bdt|default:"0.00" }}</p>
           </div>
         </a>
       </div>
