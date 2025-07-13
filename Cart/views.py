@@ -248,7 +248,7 @@ class CartView(View):
                     all_preorder = all_preorder and item.is_preorder
 
                     # Calculate delivery charge for non-free delivery
-                    item_delivery_charge = (delivery_in_dhaka if delivery_option == 'inside_dhaka' else delivery_out_dhaka) * item.quantity
+                    item_delivery_charge = (delivery_in_dhaka if delivery_option == 'inside_dhaka' else delivery_out_dhaka) 
                     delivery_charge += item_delivery_charge
                     logger.info(f"Item {item.id}: {item.quantity} x {delivery_in_dhaka if delivery_option == 'inside_dhaka' else delivery_out_dhaka} = {item_delivery_charge}")
 
