@@ -1,9 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
+    {% load static %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Excel Tech - Top Tech Shop{% endblock %}</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="{% block meta_description %}Excel Tech - Your premier destination for the latest mobile phones, accessories, and tech gadgets. Shop top brands with competitive prices and excellent customer service.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}mobile phones, smartphones, tech accessories, electronics, gadgets, iPhone, Samsung, Android, phone cases, chargers, headphones{% endblock %}">
+    <meta name="author" content="Excel Tech">
+    <meta name="robots" content="index, follow">
+    <meta name="googlebot" content="index, follow">
+    <meta name="language" content="English">
+    <meta name="revisit-after" content="7 days">
+
+    <!-- Open Graph Meta Tags for Social Media -->
+    <meta property="og:title" content="{% block og_title %}Excel Tech - Top Tech Shop{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Excel Tech - Your premier destination for the latest mobile phones, accessories, and tech gadgets. Shop top brands with competitive prices and excellent customer service.{% endblock %}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{% static 'images/logo.png' %}{% endblock %}">
+    <meta property="og:site_name" content="Excel Tech">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}Excel Tech - Top Tech Shop{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Excel Tech - Your premier destination for the latest mobile phones, accessories, and tech gadgets. Shop top brands with competitive prices and excellent customer service.{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}{% static 'images/logo.png' %}{% endblock %}">
+
+    <!-- Mobile and App Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Excel Tech">
+    <meta name="theme-color" content="#f97316">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+
+    <link rel="shortcut icon" href="{% static 'favicon/favicon.ico' %}" type="image/x-icon">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -141,8 +178,15 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Logo -->
+                 <!-- Logo -->
                 <div class="flex-shrink-0">
-                    <a href="{% url 'home' %}" class="text-xl md:text-2xl font-bold text-orange-500">Excel Tech</a>
+                    <a href="{% url 'home' %}" class="flex items-center space-x-2 group">
+                        <img src="{% static 'images/logo.png' %}" 
+                             alt="Excel Tech Logo" 
+                             class="h-24 w-24 md:h-16 md:w-32 object-contain transition-transform duration-300 group-hover:scale-110"
+                             height="64"
+                             width="64">
+                    </a>
                 </div>
 
                 <!-- Search Bar - Hidden on small screens, shown in mobile menu -->
@@ -165,12 +209,15 @@
 
                 <!-- Desktop Navigation -->
                 <div class="hidden md:flex items-center space-x-4 lg:space-x-6">
-                    <a href="{% url 'offers' %}" class="flex items-center text-orange-500 hover:text-orange-400 transition-colors">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'user_dashboard:wallet' %}" class="flex items-center text-orange-500 hover:text-orange-400 transition-colors">
                         <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9.354a3 3 0 11-4.243 4.243M7.5 13.5l3-3M10.5 10.5l3 3"/>
                         </svg>
-                        <span class="text-sm">Offers</span>
+                        <span class="text-sm">My Wallet</span>
                     </a>
+                    {% endif %}
                     <a href="{% url 'cart' %}" class="flex items-center text-orange-500 hover:text-orange-400 transition-colors relative">
                         <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -212,7 +259,6 @@
                                     Welcome, {{ user.first_name|default:user.username }}
                                 </div>
                                 <a href="{% url 'user_dashboard:dashboard' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Dashboard</a>
-                                <a href="{% url 'profile_update' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Profile</a>
                                 <form method="POST" action="{% url 'logout' %}" class="block">
                                     {% csrf_token %}
                                     <button type="submit" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">Logout</button>
@@ -262,12 +308,15 @@
                     </div>
                 </div>
                 
-                <a href="{% url 'offers' %}" class="flex items-center px-3 py-2 text-orange-500 hover:text-orange-400 hover:bg-gray-900 rounded-md transition-colors">
-                    <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    Offers
-                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'user_dashboard:wallet' %}" class="flex items-center px-3 py-2 text-orange-500 hover:text-orange-400 hover:bg-gray-900 rounded-md transition-colors">
+                        <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9.354a3 3 0 11-4.243 4.243M7.5 13.5l3-3M10.5 10.5l3 3"/>
+                        </svg>
+                        <span>My Wallet</span>
+                    </a>
+                {% endif %}
                 <a href="{% url 'cart' %}" class="flex items-center px-3 py-2 text-orange-500 hover:text-orange-400 hover:bg-gray-900 rounded-md transition-colors">
                     <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -310,7 +359,6 @@
                                 Welcome, {{ user.first_name|default:user.username }}
                             </div>
                             <a href="{% url 'user_dashboard:dashboard' %}" class="block py-2 text-orange-500 hover:text-orange-400 transition-colors">Dashboard</a>
-                            <a href="{% url 'profile_update' %}" class="block py-2 text-orange-500 hover:text-orange-400 transition-colors">Profile</a>
                             <form method="POST" action="{% url 'logout' %}">
                                 {% csrf_token %}
                                 <button type="submit" class="w-full text-left py-2 text-orange-500 hover:text-orange-400 transition-colors">Logout</button>
@@ -334,7 +382,7 @@
 
     <!-- WhatsApp Button -->
     <div class="whatsapp-btn">
-        <a href="https://api.whatsapp.com/send/?phone=8801738577737&text=Hello!%20I%20need%20help!" 
+        <a href="https://api.whatsapp.com/send/?phone=8801829789998&text=Hello!%20I%20need%20help!" 
            target="_blank"
            class="bg-green-500 hover:bg-green-600 text-white p-3 md:p-4 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 ease-in-out hover:scale-110 hover:shadow-xl">
             <svg class="w-5 h-5 md:w-6 md:h-6 fill-current" viewBox="0 0 24 24">
@@ -344,65 +392,8 @@
     </div>
 
     <!-- Footer -->
-    <footer class="bg-black text-white mt-12">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-20 py-8 lg:py-12">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-                <div class="space-y-4">
-                    <h3 class="text-lg font-bold mb-4">About Us</h3>
-                    <p class="text-gray-300 text-sm leading-relaxed">Excel Tech is the top gadget shop in Bangladesh, offering a wide range of products from smartphones to accessories.</p>
-                </div>
-                <div class="space-y-4">
-                    <h3 class="text-lg font-bold mb-4">Quick Links</h3>
-                    <ul class="space-y-2">
-                        <li><a href="#" class="text-gray-300 hover:text-orange-500 transition-colors text-sm">Privacy Policy</a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-orange-500 transition-colors text-sm">Terms of Service</a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-orange-500 transition-colors text-sm">Return Policy</a></li>
-                        <li><a href="#" class="text-gray-300 hover:text-orange-500 transition-colors text-sm">Contact Us</a></li>
-                    </ul>
-                </div>
-                <div class="space-y-4">
-                    <h3 class="text-lg font-bold mb-4">Contact Info</h3>
-                    <div class="text-gray-300 text-sm space-y-2">
-                        <p class="flex items-center">
-                            <svg class="h-4 w-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                            </svg>
-                            0123-456-789
-                        </p>
-                        <p class="flex items-center">
-                            <svg class="h-4 w-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                            </svg>
-                            support@exceltech.com
-                        </p>
-                        <p class="flex items-start">
-                            <svg class="h-4 w-4 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                            123 Excel Tech Street, Dhaka, Bangladesh
-                        </p>
-                    </div>
-                </div>
-                <div class="space-y-4">
-                    <h3 class="text-lg font-bold mb-4">Newsletter</h3>
-                    <p class="text-gray-300 text-sm mb-4">Subscribe to our newsletter for the latest updates.</p>
-                    <form method="POST" class="space-y-3">
-                        {% csrf_token %}
-                        <input type="email" name="email" placeholder="Your Email" required
-                               class="w-full p-2 rounded-md text-black text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
-                        <button type="submit" 
-                                class="bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600 w-full transition-colors text-sm font-medium">
-                            Subscribe
-                        </button>
-                    </form>
-                </div>
-            </div>
-            <div class="mt-8 pt-6 border-t border-gray-800 text-center">
-                <p class="text-gray-400 text-sm">© {% now "Y" %} Excel Tech. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
+    {% include 'file/Footer.html' %}
+    
 
     {% block extra_js %}{% endblock %}
 </body>

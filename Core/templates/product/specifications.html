@@ -1,15 +1,33 @@
 {% load static %}
 <!-- Pros and Cons Section -->
-  <div class="mt-8  hidden">
+{% if device.pros.all or device.cons.all or device.display_info.display_type or device.platform_info.chipset_version_1 or sound_info.jack_3_5mm == 'No' or connectivity_info.nfc == 'No' %}
+
+
+{% if device.description %}
+<div class="mt-8 bg-white rounded-lg shadow-lg p-6 border border-gray-200">
+  <div class="prose prose-lg max-w-none">
+    <p class="text-gray-700 leading-relaxed">
+      {{device.description|linebreaks}}
+    </p>
+  </div>
+  <div class="mt-4 flex items-center justify-end space-x-2">
+    <span class="text-sm text-gray-500">
+      Last updated: {% now "F j, Y" %}
+    </span>
+  </div>
+</div>
+{% endif %}
+  <div class="mt-8">
     <h2 class="text-2xl font-bold text-gray-900 pb-2 border-b-4 border-blue-500 inline-block">Pro and cons</h2>
     
     <div class="grid md:grid-cols-2 gap-6 mt-4">
       <!-- Pros Column -->
+      {% if device.pros.all or device.display_info.display_type or device.platform_info.chipset_version_1 %}
       <div class="bg-green-500 rounded-lg overflow-hidden">
         <div class="bg-green-500 text-white text-xl font-bold p-3">Pros</div>
           <div class="bg-white p-4">
             <ul class="space-y-3">
-              {% if device.pros %}
+              {% if device.pros.all %}
                   {% for pro in device.pros.all %}
                   <li class="flex items-start">
                       <span class="text-green-500 mr-2">✓</span>
@@ -17,25 +35,31 @@
                   </li>
                   {% endfor %}
               {% else %}
+                  {% if device.display_info.display_type %}
                   <li class="flex items-start">
                       <span class="text-green-500 mr-2">✓</span>
-                      <span>{{ device.display_info.display_type }}, {{ device.display_info.refresh_rate }} refresh.</span>
+                      <span>{{ device.display_info.display_type }}{% if device.display_info.refresh_rate %}, {{ device.display_info.refresh_rate }} refresh{% endif %}.</span>
                   </li>
+                  {% endif %}
+                  {% if device.platform_info.chipset_version_1 %}
                   <li class="flex items-start">
                       <span class="text-green-500 mr-2">✓</span>
                       <span>{{ device.platform_info.chipset_version_1 }}</span>
                   </li>
+                  {% endif %}
               {% endif %}
             </ul>
           </div>
         </div>
+      {% endif %}
       
         <!-- Cons Column -->
+        {% if device.cons.all or sound_info.jack_3_5mm == 'No' or connectivity_info.nfc == 'No' %}
         <div class="bg-red-500 rounded-lg overflow-hidden">
           <div class="bg-red-500 text-white text-xl font-bold p-3">Cons</div>
             <div class="bg-white p-4">
               <ul class="space-y-3">
-                {% if device.cons %}
+                {% if device.cons.all %}
                     {% for con in device.cons.all %}
                     <li class="flex items-start">
                         <span class="text-red-500 mr-2">✕</span>
@@ -59,8 +83,10 @@
               </ul>
             </div>
           </div>
+        {% endif %}
       </div>
   </div>
+{% endif %}
 
   <!-- Specifications Section -->
   <div class="mt-8">
@@ -71,26 +97,31 @@
     </h2>
 
     <!-- Prices Table -->
+    {% if device.price_info.price_type or device.price_info.price_details or device.price_info.additional_prices %}
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Prices</h3>
         <span class="text-2xl text-gray-500">$</span>
       </div>
       <div class="divide-y">
+        {% if device.price_info.price_type or device.price_info.price_details %}
         <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">{% if device.price_info.price_type %}{{ device.price_info.price_type }}{% else %}Unofficial{% endif %}</div>
-          <div>{% if device.price_info.price_details %}{{ device.price_info.price_details }}{% else %}none{% endif %}</div>
-          {% if device.price_info.additional_prices %}
-    <div class="grid grid-cols-2 p-4">
-      <div class="font-medium">Additional Options</div>
-      <div>{{ device.price_info.additional_prices }}</div>
-    </div>
-    {% endif %}
+          <div class="font-medium">{{ device.price_info.price_type|default:"Unofficial" }}</div>
+          <div>{{ device.price_info.price_details|default:"Contact for pricing" }}</div>
         </div>
+        {% endif %}
+        {% if device.price_info.additional_prices %}
+        <div class="grid grid-cols-2 p-4">
+          <div class="font-medium">Additional Options</div>
+          <div>{{ device.price_info.additional_prices }}</div>
+        </div>
+        {% endif %}
       </div>
     </div>
+    {% endif %}
 
     <!-- Launch Table -->
+    {% if device.launch_info.announced_date or device.launch_info.status %}
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Launch</h3>
@@ -112,18 +143,24 @@
         </span>
       </div>
       <div class="divide-y">
+        {% if device.launch_info.announced_date %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Announced</div>
-          <div>{% if device.launch_info.announced_date %}{{ device.launch_info.announced_date }}{% else %}none{% endif %}</div>
+          <div>{{ device.launch_info.announced_date }}</div>
         </div>
+        {% endif %}
+        {% if device.launch_info.status %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Status</div>
-          <div>{% if device.launch_info.status %}{{ device.launch_info.status }}{% else %}none{% endif %}</div>
+          <div>{{ device.launch_info.status }}</div>
         </div>
+        {% endif %}
       </div>
     </div>
+    {% endif %}
 
     <!-- Body Table -->
+    {% if device.body_info.dimensions or device.body_info.weight or device.body_info.build or device.body_info.sim_options or device.body_info.ip_rating %}
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Body</h3>
@@ -145,34 +182,42 @@
         </span>
       </div>
       <div class="divide-y">
+        {% if device.body_info.dimensions %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Dimensions</div>
-          <div>{% if device.body_info.dimensions %}{{ device.body_info.dimensions }}{% else %}none{% endif %}</div>
+          <div>{{ device.body_info.dimensions }}</div>
         </div>
+        {% endif %}
+        {% if device.body_info.weight %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Weight</div>
-          <div>{% if device.body_info.weight %}{{ device.body_info.weight }}{% else %}none{% endif %}</div>
+          <div>{{ device.body_info.weight }}</div>
         </div>
+        {% endif %}
+        {% if device.body_info.build %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Build</div>
-          <div>
-            {% if device.body_info.build %}{{ device.body_info.build }}{% else %}none{% endif %}
-          </div>
+          <div>{{ device.body_info.build }}</div>
         </div>
+        {% endif %}
+        {% if device.body_info.sim_options %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">SIM</div>
-          <div>{% if device.body_info.sim_options %}{{ device.body_info.sim_options }}{% else %}none{% endif %}</div>
+          <div>{{ device.body_info.sim_options }}</div>
         </div>
+        {% endif %}
+        {% if device.body_info.ip_rating %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Others</div>
-          <div>
-            {% if device.body_info.ip_rating %}{{ device.body_info.ip_rating }}{% else %}none{% endif %}
-          </div>
+          <div>{{ device.body_info.ip_rating }}</div>
         </div>
+        {% endif %}
       </div>
     </div>
+    {% endif %}
 
     <!-- Display Table -->
+    {% if device.display_info.display_type or device.display_info.size or device.display_info.resolution or device.display_info.protection or device.display_info.refresh_rate or device.display_info.pixel_density or device.display_info.aspect_ratio or device.display_info.screen_to_body_ratio %}
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Display</h3>
@@ -194,42 +239,60 @@
         </span>
       </div>
       <div class="divide-y">
+        {% if device.display_info.display_type %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Type</div>
-          <div>{% if device.display_info.display_type %}{{ device.display_info.display_type }}{% else %}none{% endif %}</div>
+          <div>{{ device.display_info.display_type }}</div>
         </div>
+        {% endif %}
+        {% if device.display_info.size %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Size</div>
-          <div>{% if device.display_info.size %}{{ device.display_info.size }}{% else %}none{% endif %}</div>
+          <div>{{ device.display_info.size }}</div>
         </div>
+        {% endif %}
+        {% if device.display_info.resolution %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Resolution</div>
-          <div>{% if device.display_info.resolution %}{{ device.display_info.resolution }}{% else %}none{% endif %}</div>
+          <div>{{ device.display_info.resolution }}</div>
         </div>
+        {% endif %}
+        {% if device.display_info.protection %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Protection</div>
-          <div>{% if device.display_info.protection %}{{ device.display_info.protection }}{% else %}none{% endif %}</div>
+          <div>{{ device.display_info.protection }}</div>
         </div>
+        {% endif %}
+        {% if device.display_info.refresh_rate %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Refresh Rate</div>
-          <div>{% if device.display_info.refresh_rate %}{{ device.display_info.refresh_rate }}{% else %}none{% endif %}</div>
+          <div>{{ device.display_info.refresh_rate }}</div>
         </div>
+        {% endif %}
+        {% if device.display_info.pixel_density %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Pixel Density</div>
-          <div>{% if device.display_info.pixel_density %}{{ device.display_info.pixel_density }}{% else %}none{% endif %}</div>
+          <div>{{ device.display_info.pixel_density }}</div>
         </div>
+        {% endif %}
+        {% if device.display_info.aspect_ratio %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Aspect Ratio</div>
-          <div>{% if device.display_info.aspect_ratio %}{{ device.display_info.aspect_ratio }}{% else %}none{% endif %}</div>
+          <div>{{ device.display_info.aspect_ratio }}</div>
         </div>
+        {% endif %}
+        {% if device.display_info.screen_to_body_ratio %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Screen To Body Ratio</div>
-          <div>{% if device.display_info.screen_to_body_ratio %}{{ device.display_info.screen_to_body_ratio }}{% else %}none{% endif %}</div>
+          <div>{{ device.display_info.screen_to_body_ratio }}</div>
         </div>
+        {% endif %}
       </div>
     </div>
+    {% endif %}
 
     <!-- Platform Table -->
+    {% if device.platform_info.os or device.platform_info.chipset_version_1 or device.platform_info.cpu_version_1 or device.platform_info.gpu %}
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Platform</h3>
@@ -251,28 +314,36 @@
         </span>
       </div>
       <div class="divide-y">
+        {% if device.platform_info.os %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">OS</div>
-          <div>{% if device.platform_info.os %}{{ device.platform_info.os }}{% else %}none{% endif %}</div>
+          <div>{{ device.platform_info.os }}</div>
         </div>
+        {% endif %}
+        {% if device.platform_info.chipset_version_1 %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Chipset</div>
-          <div>{% if device.platform_info.chipset_version_1 %}{{ device.platform_info.chipset_version_1 }}{% else %}none{% endif %}</div>
+          <div>{{ device.platform_info.chipset_version_1 }}</div>
         </div>
+        {% endif %}
+        {% if device.platform_info.cpu_version_1 %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">CPU</div>
-          <div>
-            {% if device.platform_info.cpu_version_1%}{{ device.platform_info.cpu_version_1 }}{% else %}none{% endif %}
-          </div>
+          <div>{{ device.platform_info.cpu_version_1 }}</div>
         </div>
+        {% endif %}
+        {% if device.platform_info.gpu %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">GPU</div>
-          <div>{% if device.platform_info.gpu %}{{ device.platform_info.gpu }}{% else %}none{% endif %}</div>
+          <div>{{ device.platform_info.gpu }}</div>
         </div>
+        {% endif %}
       </div>
     </div>
+    {% endif %}
 
         <!-- Main Camera Table -->
+    {% if main_cameras %}
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Main camera</h3>
@@ -300,43 +371,30 @@
         </span>
       </div>
       <div class="divide-y">
+        {% if main_cameras.camera_count or main_cameras.camera_specs %}
         <div class="grid grid-cols-2 p-4 bg-yellow-50">
-          <div class="font-medium">{% if main_cameras %}
-              {{ main_cameras.camera_count }}
-          {% else %}
-            none
-          {% endif %}</div>
-          <div>
-            <div>
-                {% if main_cameras %}
-                  {{ main_cameras.camera_specs }}
-              {% else %}
-                none
-              {% endif %}
-            </div>
-            
-          </div>
+          <div class="font-medium">{{ main_cameras.camera_count }}</div>
+          <div>{{ main_cameras.camera_specs }}</div>
         </div>
+        {% endif %}
+        {% if main_cameras.features %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Features</div>
-          <div>{% if main_cameras %}
-              {{ main_cameras.features }}
-          {% else %}
-            none
-          {% endif %}</div>
+          <div>{{ main_cameras.features }}</div>
         </div>
+        {% endif %}
+        {% if main_cameras.video_specs %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Video</div>
-          <div>{% if main_cameras %}
-              {{ main_cameras.video_specs }}
-          {% else %}
-            none
-          {% endif %}</div>
+          <div>{{ main_cameras.video_specs }}</div>
         </div>
+        {% endif %}
       </div>
     </div>
+    {% endif %}
 
         <!-- Selfie Camera Table -->
+    {% if selfie_cameras %}
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Selfie camera</h3>
@@ -358,30 +416,24 @@
         </span>
       </div>
       <div class="divide-y">
+        {% if selfie_cameras.camera_count or selfie_cameras.camera_specs %}
         <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">{% if selfie_cameras %}
-              {{ selfie_cameras.camera_count }}
-          {% else %}
-            none
-          {% endif %}</div>
-          <div>{% if selfie_cameras %}
-              {{ selfie_cameras.camera_specs }}
-          {% else %}
-            none
-          {% endif %}</div>
+          <div class="font-medium">{{ selfie_cameras.camera_count }}</div>
+          <div>{{ selfie_cameras.camera_specs }}</div>
         </div>
+        {% endif %}
+        {% if selfie_cameras.video_specs %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Video</div>
-          <div>{% if selfie_cameras %}
-              {{ selfie_cameras.video_specs }}
-          {% else %}
-            none
-          {% endif %}</div>
+          <div>{{ selfie_cameras.video_specs }}</div>
         </div>
+        {% endif %}
       </div>
     </div>
+    {% endif %}
 
     <!-- Sound Table -->
+    {% if sound_info.loudspeaker or sound_info.headphone_jack %}
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Sound</h3>
@@ -403,19 +455,24 @@
         </span>
       </div>
       <div class="divide-y">
+        {% if sound_info.loudspeaker %}
         <div class="grid grid-cols-2 p-4">
           <div class="font-medium">Loudspeaker</div>
           <div>{{ sound_info.loudspeaker }}</div>
         </div>
+        {% endif %}
+        {% if sound_info.headphone_jack %}
         <div class="grid grid-cols-2 p-4">
-          <div class="font-medium">headphone_jack</div>
+          <div class="font-medium">Headphone Jack</div>
           <div>{{ sound_info.headphone_jack }}</div>
         </div>
-        
+        {% endif %}
       </div>
     </div>
+    {% endif %}
 
 <!-- Connectivity Table -->
+{% if connectivity_info.wlan or connectivity_info.bluetooth or connectivity_info.gps or connectivity_info.nfc or connectivity_info.usb %}
 <div class="mt-6 border rounded-lg overflow-hidden">
     <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Connectivity</h3>
@@ -426,32 +483,42 @@
         </span>
     </div>
     <div class="divide-y">
+        {% if connectivity_info.wlan %}
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">WLAN</div>
             <div>{{ connectivity_info.wlan }}</div>
         </div>
+        {% endif %}
+        {% if connectivity_info.bluetooth %}
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">Bluetooth</div>
             <div>{{ connectivity_info.bluetooth }}</div>
         </div>
+        {% endif %}
+        {% if connectivity_info.gps %}
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">GPS</div>
             <div>{{ connectivity_info.gps }}</div>
         </div>
+        {% endif %}
+        {% if connectivity_info.nfc %}
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">NFC</div>
             <div>{{ connectivity_info.nfc }}</div>
         </div>
+        {% endif %}
+        {% if connectivity_info.usb %}
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">USB</div>
             <div>{{ connectivity_info.usb }}</div>
         </div>
+        {% endif %}
     </div>
 </div>
-
-
+{% endif %}
 
  <!-- Features Table -->
+{% if features_info.sensors %}
 <div class="mt-6 border rounded-lg overflow-hidden">
     <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Features</h3>
@@ -468,8 +535,10 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 <!-- Battery Table -->
+{% if batteries %}
 <div class="mt-6 border rounded-lg overflow-hidden">
     <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Battery</h3>
@@ -481,31 +550,48 @@
     </div>
     <div class="divide-y">
         {% for battery in batteries %}
+        {% if battery.type %}
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">{% if forloop.first %}Type{% endif %}</div>
             <div>{{ battery.type }}</div>
         </div>
+        {% endif %}
+        {% if battery.capacity %}
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">{% if forloop.first %}Capacity{% endif %}</div>
             <div>{{ battery.capacity }}</div>
         </div>
+        {% endif %}
+        {% if battery.charging %}
         <div class="grid grid-cols-2 p-4">
             <div class="font-medium">{% if forloop.first %}Charging{% endif %}</div>
             <div>{{ battery.charging }}</div>
         </div>
+        {% endif %}
         {% endfor %}
     </div>
 </div>
+{% endif %}
 
     <!-- Disclaimer -->
-    <div
-      class="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-yellow-800 italic"
-    >
-      We do not guarantee that the information of this page is 100% accurate and
-      up to date.
+    <div class="mt-6 bg-yellow-50 border-2 border-yellow-300 rounded-lg p-6 shadow-md">
+      <div class="flex items-center space-x-3 mb-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <h4 class="font-semibold text-yellow-800">Disclaimer</h4>
+      </div>
+      <p class="text-yellow-700 italic leading-relaxed">
+        We do not guarantee that the information of this page is 100% accurate and
+        up to date. Please verify critical information from official sources.
+      </p>
+      <div class="mt-3 text-sm text-yellow-600">
+        Last updated: {% now "F j, Y" %}
+      </div>
     </div>
-
     {% comment %} end {% endcomment %}
   </div>
 
+  {% if device.brand.brand %}
   <div class="mt-8">{{device.brand.brand}}</div>
+  {% endif %}

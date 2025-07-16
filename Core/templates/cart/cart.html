@@ -2,239 +2,566 @@
 {% load static %}
 
 {% block content %}
-<div class="container mx-auto px-4 py-8" x-data="{ 
-    couponCode: '',
-    giftVoucher: '',
-    deliveryOption: '{{ delivery_option|default:"inside_dhaka" }}',
-    deliveryCharge: {{ delivery_charge|default:0|floatformat:2 }},
-    subtotal: {{ subtotal|default:0|floatformat:2 }},
-    discount: {{ discount|default:0|floatformat:2 }},
-    total: {{ total|default:0|floatformat:2 }},
-    applyCoupon(code) {
-        fetch('{% url 'apply_coupon' %}', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRFToken': '{{ csrf_token }}'
-            },
-            body: new URLSearchParams({ coupon_code: code })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success') {
-                alert(data.message);
-                location.reload();
-            } else {
-                alert(data.message);
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-2 sm:py-4 lg:py-8">
+
+
+    <div class="container mx-auto px-2 sm:px-4 lg:px-6 xl:px-8" x-data="{ 
+        couponCode: '',
+        giftVoucher: '',
+        deliveryOption: '{{ delivery_option|default:"inside_dhaka" }}',
+        deliveryCharge: {{ delivery_charge|default:0|floatformat:2 }},
+        subtotal: {{ subtotal|default:0|floatformat:2 }},
+        discount: {{ discount|default:0|floatformat:2 }},
+        total: {{ total|default:0|floatformat:2 }},
+        loading: false,
+        showNotification: false,
+        notificationMessage: '',
+        notificationType: 'success',
+        
+        showNotificationAlert(message, type = 'success') {
+            this.notificationMessage = message;
+            this.notificationType = type;
+            this.showNotification = true;
+            setTimeout(() => {
+                this.showNotification = false;
+            }, 3000);
+        },
+        
+        applyCoupon(code) {
+            if (!code.trim()) {
+                this.showNotificationAlert('Please enter a coupon code', 'error');
+                return;
             }
-        })
-        .catch(error => console.error('Coupon error:', error));
-    },
-    applyVoucher(code) {
-        console.log('Applying voucher:', code);
-        alert('Voucher application not implemented yet.');
-    },
-    updateQuantity(itemId, quantity) {
-        if (quantity < 1) {
-            console.log('Quantity cannot be less than 1 for item:', itemId);
-            return;
+            this.loading = true;
+            fetch('{% url 'apply_coupon' %}', {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: new URLSearchParams({ coupon_code: code })
+            })
+            .then(response => response.json())
+            .then(data => {
+                this.loading = false;
+                if (data.status === 'success') {
+                    this.showNotificationAlert(data.message, 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    this.showNotificationAlert(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                this.loading = false;
+                console.error('Coupon error:', error);
+                this.showNotificationAlert('Failed to apply coupon', 'error');
+            });
+        },
+        
+        applyVoucher(code) {
+            if (!code.trim()) {
+                this.showNotificationAlert('Please enter a voucher code', 'error');
+                return;
+            }
+            this.showNotificationAlert('Voucher application not implemented yet.', 'info');
+        },
+        
+        updateQuantity(itemId, quantity) {
+            if (quantity < 1) {
+                console.log('Quantity cannot be less than 1 for item:', itemId);
+                return;
+            }
+            this.loading = true;
+            fetch('{% url 'cart' %}', {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: new URLSearchParams({ action: 'update_quantity', item_id: itemId, quantity: quantity })
+            })
+            .then(response => response.json())
+            .then(data => {
+                this.loading = false;
+                if (data.status === 'success') {
+                    this.subtotal = parseFloat(data.subtotal);
+                    this.deliveryCharge = parseFloat(data.delivery_charge);
+                    this.discount = parseFloat(data.discount);
+                    this.total = parseFloat(data.total);
+                    this.showNotificationAlert(data.message, 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    this.showNotificationAlert(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                this.loading = false;
+                console.error('Update quantity error:', error);
+                this.showNotificationAlert('Failed to update quantity', 'error');
+            });
+        }, 
+        
+        removeItem(itemId) {
+            if (!confirm('Are you sure you want to remove this item from your cart?')) {
+                return;
+            }
+            this.loading = true;
+            fetch('{% url 'remove_from_cart' %}', {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: new URLSearchParams({ item_id: itemId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                this.loading = false;
+                if (data.status === 'success') {
+                    this.showNotificationAlert(data.message, 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    this.showNotificationAlert(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                this.loading = false;
+                console.error('Remove item error:', error);
+                this.showNotificationAlert('Failed to remove item', 'error');
+            });
+        },
+        
+        updateDeliveryOption(option) {
+            this.deliveryOption = option;
+            this.loading = true;
+            fetch('{% url 'update_delivery_option' %}', {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: new URLSearchParams({ delivery_option: option, action: 'update_delivery_option' })
+            })
+            .then(response => response.json())
+            .then(data => {
+                this.loading = false;
+                if (data.status === 'success') {
+                    this.subtotal = parseFloat(data.subtotal);
+                    this.deliveryCharge = parseFloat(data.delivery_charge);
+                    this.discount = parseFloat(data.discount);
+                    this.total = parseFloat(data.total);
+                    this.showNotificationAlert('Delivery option updated successfully', 'success');
+                } else {
+                    this.showNotificationAlert(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                this.loading = false;
+                console.error('Delivery option error:', error);
+                this.showNotificationAlert('Failed to update delivery option', 'error');
+            });
         }
-        fetch('{% url 'cart' %}', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRFToken': '{{ csrf_token }}'
-            },
-            body: new URLSearchParams({ action: 'update_quantity', item_id: itemId, quantity: quantity })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success') {
-                this.subtotal = parseFloat(data.subtotal);
-                this.deliveryCharge = parseFloat(data.delivery_charge);
-                this.discount = parseFloat(data.discount);
-                this.total = parseFloat(data.total);
-                alert(data.message);
-                location.reload();
-            } else {
-                alert(data.message);
-            }
-        })
-        .catch(error => console.error('Update quantity error:', error));
-    }, 
-    removeItem(itemId) {
-        fetch('{% url 'remove_from_cart' %}', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRFToken': '{{ csrf_token }}'
-            },
-            body: new URLSearchParams({ item_id: itemId })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success') {
-                alert(data.message);
-                location.reload();
-            } else {
-                alert(data.message);
-            }
-        })
-        .catch(error => console.error('Remove item error:', error));
-    },
-    updateDeliveryOption(option) {
-        this.deliveryOption = option;
-        fetch('{% url 'update_delivery_option' %}', {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRFToken': '{{ csrf_token }}'
-            },
-            body: new URLSearchParams({ delivery_option: option, action: 'update_delivery_option' })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success') {
-                this.subtotal = parseFloat(data.subtotal);
-                this.deliveryCharge = parseFloat(data.delivery_charge);
-                this.discount = parseFloat(data.discount);
-                this.total = parseFloat(data.total);
-                alert('Delivery option updated.');
-            } else {
-                alert(data.message);
-            }
-        })
-        .catch(error => {
-            console.error('Delivery option error:', error);
-            alert('Failed to update delivery option.');
-        });
-    }
-}">
-    <h1 class="text-2xl font-bold mb-6">Shopping Cart</h1>
-    
-    <!-- Cart Items -->
-    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
-        <!-- Table Header -->
-        <div class="grid grid-cols-12 gap-4 p-4 bg-gray-50 border-b text-sm font-medium text-gray-600">
-            <div class="col-span-1">Image</div>
-            <div class="col-span-3">Product Name</div>
-            <div class="col-span-3">Details</div>
-            <div class="col-span-2 text-center">Quantity</div>
-            <div class="col-span-1 text-right">Unit Price</div>
-            <div class="col-span-2 text-right">Total</div>
+    }">        
+<a href="javascript:history.back()" class="inline-block mb-4 text-gray-600 hover:text-gray-800 transition-colors duration-200 group">
+    <div class="flex items-center space-x-2 bg-white px-4 py-2 rounded-lg shadow-sm hover:shadow-md transition-all">
+        <svg class="w-5 h-5 text-gray-500 group-hover:text-gray-700 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        <span class="font-medium">Back</span>
+    </div>
+</a>
+        <!-- Loading Overlay -->
+        <div x-show="loading" x-transition class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg p-4 sm:p-6 flex items-center space-x-3 mx-4">
+                <div class="animate-spin rounded-full h-5 w-5 sm:h-6 sm:w-6 border-b-2 border-orange-500"></div>
+                <span class="text-gray-700 text-sm sm:text-base">Processing...</span>
+            </div>
         </div>
         
-        <!-- Cart Items -->
-        {% for item in cart_items %}
-            <div class="grid grid-cols-12 gap-4 p-4 border-b items-center">
-                <div class="col-span-1">
-                    <img src="{{ item.stock_image.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=80' }}" alt="Product Image" class="w-16 h-16 object-contain">
-                </div>
-                <div class="col-span-3">
-                    {% if item.product.model_name %}
-                        <span class="font-medium">{{ item.product.brand }} {{ item.product.model_name }}</span>
-                    {% endif %}
-                    <span class="font-medium">{{ item.product.name }}</span>
-                    <p class="text-sm text-gray-600">
-                        {% if item.is_preorder %}
-                            <span class="text-red-500">Pre Order</span>
-                        {% endif %}
-                    </p>
-                </div>
-                <div class="col-span-3 text-sm text-gray-600">
-                    {% if item.product.brand %}
-                        <div>Brand: <span class="text-orange-500">{{ item.product.brand }}</span></div>
-                    {% endif %}
-                    <div>Model: <span class="text-orange-500">{{ item.product.model }}</span></div>
-                    {% if item.variant.ram %}
-                        <div>{{ item.variant.ram }} / {{ item.variant.storage }}, {{ item.color|capfirst }}</div>
-                    {% endif %}
-                    <div>Color: {{ item.color|capfirst }}</div>
-                </div>
-                <div class="col-span-2 flex justify-center items-center">
-                    <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} - 1)" class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-l hover:bg-gray-100" {% if item.quantity <= 1 %}disabled{% endif %}>-</button>
-                    <span class="w-10 h-8 text-center border-t border-b border-gray-300 flex items-center justify-center">{{ item.quantity }}</span>
-                    <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} + 1)" class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-r hover:bg-gray-100">+</button>
-                </div>
-                <div class="col-span-1 text-right">{{ item.unit_price|floatformat:2 }}</div>
-                <div class="col-span-2 flex justify-end items-center">
-                    <span class="mr-2">{{ item.item_total|floatformat:2 }}</span>
-                    <button @click="removeItem('{{ item.id }}')" class="text-gray-500 hover:text-red-500">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        {% empty %}
-            <div class="p-8 text-center text-gray-500">
-                Your shopping cart is empty.
-            </div>
-        {% endfor %}
-    </div>
-    
-    {% if cart_items %}
-    <!-- Delivery Option Selection -->
-    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6 p-4">
-        <h2 class="text-lg font-medium mb-4">Select Delivery Location</h2>
-        <div class="flex space-x-4">
-            <label class="flex items-center">
-                <input type="radio" x-model="deliveryOption" value="inside_dhaka" class="mr-2" @change="updateDeliveryOption('inside_dhaka')" :checked="deliveryOption === 'inside_dhaka'">
-                Inside Dhaka
-            </label>
-            <label class="flex items-center">
-                <input type="radio" x-model="deliveryOption" value="outside_dhaka" class="mr-2" @change="updateDeliveryOption('outside_dhaka')" :checked="deliveryOption === 'outside_dhaka'">
-                Outside Dhaka
-            </label>
-            {% if is_superuser %}
-            <label class="flex items-center">
-                <input type="radio" x-model="deliveryOption" value="free_delivery" class="mr-2" @change="updateDeliveryOption('free_delivery')" :checked="deliveryOption === 'free_delivery'">
-                Free Delivery
-            </label>
-            {% endif %}
-        </div>
-    </div>
-    
-    <!-- Order Summary -->
-    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
-        <div class="p-4 space-y-3">
-            <div class="flex justify-between">
-                <span class="font-medium">Sub-Total:</span>
-                <span class="text-orange-500 font-medium">BDT <span x-text="subtotal.toFixed(2)">{{ subtotal|floatformat:2 }}</span></span>
-            </div>
-            <div class="flex justify-between">
-                <span class="font-medium">Delivery Charge:</span>
-                <span class="text-orange-500 font-medium" x-text="deliveryCharge == 0 ? 'Free Delivery' : 'BDT ' + deliveryCharge.toFixed(2)">{{ delivery_charge|floatformat:2 }}</span>
-            </div>
-            <div class="flex justify-between">
-                <span class="font-medium">Total Discount:</span>
-                <span>BDT <span x-text="discount.toFixed(2)">{{ discount|floatformat:2 }}</span></span>
-            </div>
-            <div class="flex justify-between pt-2 border-t">
-                <span class="font-bold">Total:</span>
-                <span class="text-orange-500 font-bold">BDT <span x-text="total.toFixed(2)">{{ total|floatformat:2 }}</span></span>
+        <!-- Notification -->
+        <div x-show="showNotification" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-y-2" x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform translate-y-2" class="fixed top-4 right-4 z-50 max-w-xs sm:max-w-sm mx-4">
+            <div :class="{
+                'bg-green-500': notificationType === 'success',
+                'bg-red-500': notificationType === 'error',
+                'bg-blue-500': notificationType === 'info'
+            }" class="text-white px-4 py-3 sm:px-6 rounded-lg shadow-lg">
+                <p x-text="notificationMessage" class="text-sm sm:text-base"></p>
             </div>
         </div>
-    </div>
-    
-    <!-- Coupon and Voucher -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <div class="flex">
-            <input type="text" x-model="couponCode" placeholder="Promo / Coupon Code" class="flex-grow px-4 py-2 border border-gray-300 rounded-l focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
-            <button @click="applyCoupon(couponCode)" class="bg-white border border-orange-500 border-l-0 text-orange-500 px-4 py-2 rounded-r hover:bg-orange-50 transition">APPLY COUPON</button>
+        
+        <!-- Header Section -->
+        <div class="bg-white rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 mb-4 sm:mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-2 sm:space-y-0">
+                <div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-800 mb-1 sm:mb-2">Shopping Cart</h1>
+                    <p class="text-gray-600 text-sm sm:text-base">Review your items before checkout</p>
+                </div>
+                <div class="flex items-center">
+                    <div class="bg-orange-100 text-orange-800 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium">
+                        {{ cart_items|length }} Item{{ cart_items|length|pluralize }}
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="flex">
-            <input type="text" x-model="giftVoucher" placeholder="Gift Voucher" class="flex-grow px-4 py-2 border border-gray-300 rounded-l focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent">
-            <button @click="applyVoucher(giftVoucher)" class="bg-white border border-orange-500 border-l-0 text-orange-500 px-4 py-2 rounded-r hover:bg-orange-50 transition">APPLY VOUCHER</button>
-        </div>
-    </div>
-    {% endif %}
-    
-    <!-- Action Buttons -->
-    <div class="flex flex-col sm:flex-row justify-between">
-        <a href="{% url 'home' %}" class="bg-orange-500 text-white px-6 py-3 rounded mb-4 sm:mb-0 text-center hover:bg-orange-600 transition">Continue Shopping</a>
+        
         {% if cart_items %}
-            <a href="{% url 'checkout' %}" class="bg-orange-500 text-white px-6 py-3 rounded text-center hover:bg-orange-600 transition">Check Out</a>
+        <!-- Cart Items -->
+        <div class="bg-white rounded-lg sm:rounded-xl shadow-lg overflow-hidden mb-4 sm:mb-6">
+            <!-- Desktop Header -->
+            <div class="hidden xl:grid grid-cols-12 gap-4 p-4 lg:p-6 bg-gradient-to-r from-gray-50 to-gray-100 border-b text-sm font-semibold text-gray-700">
+                <div class="col-span-1">Image</div>
+                <div class="col-span-4">Product Details</div>
+                <div class="col-span-2 text-center">Quantity</div>
+                <div class="col-span-2 text-center">Unit Price</div>
+                <div class="col-span-2 text-center">Total</div>
+                <div class="col-span-1 text-center">Action</div>
+            </div>
+            
+            <!-- Cart Items -->
+            {% for item in cart_items %}
+                <div class="border-b last:border-b-0 hover:bg-gray-50 transition-colors duration-200">
+                    <!-- Desktop Layout (XL screens) -->
+                    <div class="hidden xl:grid grid-cols-12 gap-4 p-4 lg:p-6 items-center">
+                        <div class="col-span-1">
+                            <div class="relative group">
+                                <img src="{{ item.stock_image.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=120' }}" alt="Product Image" class="w-16 h-16 lg:w-20 lg:h-20 object-contain rounded-lg border border-gray-200 group-hover:shadow-md transition-shadow">
+                                {% if item.is_preorder %}
+                                    <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">Pre-Order</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-span-4">
+                            <div class="space-y-2">
+                                {% if item.product.model_name %}
+                                    <h3 class="font-semibold text-gray-800 text-base lg:text-lg">{{ item.product.brand }} {{ item.product.model_name }}</h3>
+                                {% endif %}
+                                <h4 class="font-medium text-gray-700 text-sm lg:text-base">{{ item.product.name }}</h4>
+                                <div class="flex flex-wrap gap-2 text-xs lg:text-sm">
+                                    {% if item.product.brand %}
+                                        <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full">{{ item.product.brand }}</span>
+                                    {% endif %}
+                                    {% if item.variant.ram %}
+                                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">{{ item.variant.ram }} / {{ item.variant.storage }}</span>
+                                    {% endif %}
+                                    <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full">{{ item.color|capfirst }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-span-2 flex justify-center">
+                            <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                                <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} - 1)" class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center bg-gray-50 hover:bg-gray-100 transition-colors" {% if item.quantity <= 1 %}disabled{% endif %}>
+                                    <svg class="w-3 h-3 lg:w-4 lg:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                    </svg>
+                                </button>
+                                <span class="w-10 h-8 lg:w-12 lg:h-10 flex items-center justify-center bg-white font-medium text-sm lg:text-base">{{ item.quantity }}</span>
+                                <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} + 1)" class="w-8 h-8 lg:w-10 lg:h-10 flex items-center justify-center bg-gray-50 hover:bg-gray-100 transition-colors">
+                                    <svg class="w-3 h-3 lg:w-4 lg:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-span-2 text-center">
+                            <span class="text-base lg:text-lg font-semibold text-gray-800">৳{{ item.unit_price|floatformat:2 }}</span>
+                        </div>
+                        <div class="col-span-2 text-center">
+                            <span class="text-lg lg:text-xl font-bold text-orange-600">৳{{ item.item_total|floatformat:2 }}</span>
+                        </div>
+                        <div class="col-span-1 text-center">
+                            <button @click="removeItem('{{ item.id }}')" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                                <svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Tablet Layout (MD to LG screens) -->
+                    <div class="hidden md:block xl:hidden p-4 lg:p-6">
+                        <div class="flex space-x-4">
+                            <div class="relative flex-shrink-0">
+                                <img src="{{ item.stock_image.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=100' }}" alt="Product Image" class="w-20 h-20 lg:w-24 lg:h-24 object-contain rounded-lg border border-gray-200">
+                                {% if item.is_preorder %}
+                                    <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">Pre-Order</span>
+                                {% endif %}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="space-y-2">
+                                    {% if item.product.model_name %}
+                                        <h3 class="font-semibold text-gray-800 text-lg">{{ item.product.brand }} {{ item.product.model_name }}</h3>
+                                    {% endif %}
+                                    <h4 class="font-medium text-gray-700">{{ item.product.name }}</h4>
+                                    <div class="flex flex-wrap gap-2 text-sm">
+                                        {% if item.product.brand %}
+                                            <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full">{{ item.product.brand }}</span>
+                                        {% endif %}
+                                        {% if item.variant.ram %}
+                                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">{{ item.variant.ram }}/{{ item.variant.storage }}</span>
+                                        {% endif %}
+                                        <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full">{{ item.color|capfirst }}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-4">
+                                    <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                                        <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} - 1)" class="w-10 h-10 flex items-center justify-center bg-gray-50 hover:bg-gray-100" {% if item.quantity <= 1 %}disabled{% endif %}>
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                            </svg>
+                                        </button>
+                                        <span class="w-12 h-10 flex items-center justify-center bg-white font-medium">{{ item.quantity }}</span>
+                                        <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} + 1)" class="w-10 h-10 flex items-center justify-center bg-gray-50 hover:bg-gray-100">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-sm text-gray-600">৳{{ item.unit_price|floatformat:2 }} each</div>
+                                        <div class="text-xl font-bold text-orange-600">৳{{ item.item_total|floatformat:2 }}</div>
+                                    </div>
+                                    <button @click="removeItem('{{ item.id }}')" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Layout (SM and below) -->
+                    <div class="md:hidden p-3 sm:p-4">
+                        <div class="flex space-x-3">
+                            <div class="relative flex-shrink-0">
+                                <img src="{{ item.stock_image.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=100' }}" alt="Product Image" class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-lg border border-gray-200">
+                                {% if item.is_preorder %}
+                                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">Pre-Order</span>
+                                {% endif %}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="space-y-1.5">
+                                    {% if item.product.model_name %}
+                                        <h3 class="font-semibold text-gray-800 text-sm sm:text-base leading-tight">{{ item.product.brand }} {{ item.product.model_name }}</h3>
+                                    {% endif %}
+                                    <h4 class="font-medium text-gray-700 text-xs sm:text-sm leading-tight">{{ item.product.name }}</h4>
+                                    <div class="flex flex-wrap gap-1 text-xs">
+                                        {% if item.product.brand %}
+                                            <span class="bg-orange-100 text-orange-800 px-1.5 py-0.5 rounded-full">{{ item.product.brand }}</span>
+                                        {% endif %}
+                                        {% if item.variant.ram %}
+                                            <span class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded-full">{{ item.variant.ram }}/{{ item.variant.storage }}</span>
+                                        {% endif %}
+                                        <span class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded-full">{{ item.color|capfirst }}</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Mobile Price and Actions -->
+                                <div class="mt-3 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <div class="text-right">
+                                            <div class="text-xs text-gray-600">৳{{ item.unit_price|floatformat:2 }} each</div>
+                                            <div class="text-sm sm:text-base font-bold text-orange-600">৳{{ item.item_total|floatformat:2 }}</div>
+                                        </div>
+                                        <button @click="removeItem('{{ item.id }}')" class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-center">
+                                        <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                                            <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} - 1)" class="w-8 h-8 flex items-center justify-center bg-gray-50 hover:bg-gray-100" {% if item.quantity <= 1 %}disabled{% endif %}>
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                                </svg>
+                                            </button>
+                                            <span class="w-10 h-8 flex items-center justify-center bg-white text-sm font-medium">{{ item.quantity }}</span>
+                                            <button @click="updateQuantity('{{ item.id }}', {{ item.quantity }} + 1)" class="w-8 h-8 flex items-center justify-center bg-gray-50 hover:bg-gray-100">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+            <!-- Left Column: Delivery & Coupons -->
+            <div class="lg:col-span-2 space-y-4 sm:space-y-6">
+                <!-- Delivery Option Selection -->
+                <div class="bg-white rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6">
+                    <h2 class="text-lg sm:text-xl font-semibold mb-4 flex items-center">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                        Delivery Options
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+                        <label class="relative cursor-pointer">
+                            <input type="radio" x-model="deliveryOption" value="inside_dhaka" class="sr-only" @change="updateDeliveryOption('inside_dhaka')" :checked="deliveryOption === 'inside_dhaka'">
+                            <div :class="deliveryOption === 'inside_dhaka' ? 'border-orange-500 bg-orange-50' : 'border-gray-300'" class="border-2 rounded-lg p-3 sm:p-4 transition-all hover:border-orange-300">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="font-medium text-sm sm:text-base">Inside Dhaka</div>
+                                        <div class="text-xs sm:text-sm text-gray-600">1-2 days</div>
+                                    </div>
+                                    <div :class="deliveryOption === 'inside_dhaka' ? 'text-orange-500' : 'text-gray-400'" class="w-4 h-4 sm:w-5 sm:h-5">
+                                        <svg fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="relative cursor-pointer">
+                            <input type="radio" x-model="deliveryOption" value="outside_dhaka" class="sr-only" @change="updateDeliveryOption('outside_dhaka')" :checked="deliveryOption === 'outside_dhaka'">
+                            <div :class="deliveryOption === 'outside_dhaka' ? 'border-orange-500 bg-orange-50' : 'border-gray-300'" class="border-2 rounded-lg p-3 sm:p-4 transition-all hover:border-orange-300">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="font-medium text-sm sm:text-base">Outside Dhaka</div>
+                                        <div class="text-xs sm:text-sm text-gray-600">3-5 days</div>
+                                    </div>
+                                    <div :class="deliveryOption === 'outside_dhaka' ? 'text-orange-500' : 'text-gray-400'" class="w-4 h-4 sm:w-5 sm:h-5">
+                                        <svg fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                        {% if is_superuser %}
+                        <label class="relative cursor-pointer">
+                            <input type="radio" x-model="deliveryOption" value="free_delivery" class="sr-only" @change="updateDeliveryOption('free_delivery')" :checked="deliveryOption === 'free_delivery'">
+                            <div :class="deliveryOption === 'free_delivery' ? 'border-orange-500 bg-orange-50' : 'border-gray-300'" class="border-2 rounded-lg p-3 sm:p-4 transition-all hover:border-orange-300">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="font-medium text-sm sm:text-base">Free Delivery</div>
+                                        <div class="text-xs sm:text-sm text-gray-600">Admin Only</div>
+                                    </div>
+                                    <div :class="deliveryOption === 'free_delivery' ? 'text-orange-500' : 'text-gray-400'" class="w-4 h-4 sm:w-5 sm:h-5">
+                                        <svg fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Coupon and Voucher -->
+                <div class="bg-white rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6">
+                    <h2 class="text-lg sm:text-xl font-semibold mb-4 flex items-center">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                        </svg>
+                        Discounts & Offers
+                    </h2>
+                    <div class="space-y-3 sm:space-y-4">
+                        <div class="relative">
+                            <input type="text" x-model="couponCode" placeholder="Enter promo/coupon code" class="w-full px-3 py-2.5 sm:px-4 sm:py-3 pr-20 sm:pr-24 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm sm:text-base">
+                            <button @click="applyCoupon(couponCode)" class="absolute right-2 top-2 sm:top-2 bg-orange-500 text-white px-3 py-1.5 sm:px-4 rounded-md hover:bg-orange-600 transition-colors text-xs sm:text-sm font-medium">APPLY</button>
+                        </div>
+                        <div class="relative">
+                            <input type="text" x-model="giftVoucher" placeholder="Enter gift voucher code" class="w-full px-3 py-2.5 sm:px-4 sm:py-3 pr-20 sm:pr-24 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm sm:text-base">
+                            <button @click="applyVoucher(giftVoucher)" class="absolute right-2 top-2 sm:top-2 bg-orange-500 text-white px-3 py-1.5 sm:px-4 rounded-md hover:bg-orange-600 transition-colors text-xs sm:text-sm font-medium">APPLY</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column: Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg sm:rounded-xl shadow-lg p-4 sm:p-6 sticky top-4">
+                    <h2 class="text-lg sm:text-xl font-semibold mb-4 sm:mb-6 flex items-center">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6 mr-2 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                        Order Summary
+                    </h2>
+                    <div class="space-y-3 sm:space-y-4">
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-gray-600 text-sm sm:text-base">Subtotal ({{ cart_items|length }} items)</span>
+                            <span class="font-semibold text-gray-800 text-sm sm:text-base">৳<span x-text="subtotal.toFixed(2)">{{ subtotal|floatformat:2 }}</span></span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-gray-600 text-sm sm:text-base">Delivery Charge</span>
+                            <span class="font-semibold text-sm sm:text-base" :class="deliveryCharge == 0 ? 'text-green-600' : 'text-gray-800'" x-text="deliveryCharge == 0 ? 'Free' : '৳' + deliveryCharge.toFixed(2)">৳{{ delivery_charge|floatformat:2 }}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-gray-600 text-sm sm:text-base">Discount</span>
+                            <span class="font-semibold text-green-600 text-sm sm:text-base">-৳<span x-text="discount.toFixed(2)">{{ discount|floatformat:2 }}</span></span>
+                        </div>
+                        <div class="border-t pt-3 sm:pt-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-base sm:text-lg font-bold text-gray-800">Total</span>
+                                <span class="text-xl sm:text-2xl font-bold text-orange-600">৳<span x-text="total.toFixed(2)">{{ total|floatformat:2 }}</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="mt-4 sm:mt-6 space-y-2 sm:space-y-3">
+                        <a href="{% url 'checkout' %}" class="w-full bg-orange-500 text-white py-2.5 sm:py-3 px-4 sm:px-6 rounded-lg text-center font-semibold hover:bg-orange-600 transition-colors flex items-center justify-center text-sm sm:text-base">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"></path>
+                            </svg>
+                            Proceed to Checkout
+                        </a>
+                        <a href="{% url 'home' %}" class="w-full bg-gray-100 text-gray-700 py-2.5 sm:py-3 px-4 sm:px-6 rounded-lg text-center font-medium hover:bg-gray-200 transition-colors flex items-center justify-center text-sm sm:text-base">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path>
+                            </svg>
+                            Continue Shopping
+                        </a>
+                    </div>
+                    
+                    <!-- Trust Badges -->
+                    <div class="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t">
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4 text-center">
+                            <div class="flex flex-col items-center">
+                                <svg class="w-6 h-6 sm:w-8 sm:h-8 text-green-500 mb-1 sm:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                                <span class="text-xs text-gray-600">Secure Payment</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <svg class="w-6 h-6 sm:w-8 sm:h-8 text-blue-500 mb-1 sm:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                                <span class="text-xs text-gray-600">Warranty</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% else %}
+        <!-- Empty Cart -->
+        <div class="bg-white rounded-lg sm:rounded-xl shadow-lg p-8 sm:p-12 text-center">
+            <div class="max-w-md mx-auto">
+                <svg class="w-20 h-20 sm:w-24 sm:h-24 mx-auto text-gray-300 mb-4 sm:mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01"></path>
+                </svg>
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-3 sm:mb-4">Your cart is empty</h2>
+                <p class="text-gray-600 mb-6 sm:mb-8 text-sm sm:text-base">Looks like you haven't added any items to your cart yet. Start shopping to fill it up!</p>
+                <a href="{% url 'home' %}" class="inline-flex items-center bg-orange-500 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors text-sm sm:text-base">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                    Start Shopping
+                </a>
+            </div>
+        </div>
         {% endif %}
     </div>
 </div>

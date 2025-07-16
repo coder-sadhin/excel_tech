@@ -1,45 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
+    {% load static %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Money - Excel Tech</title>
+    <link rel="shortcut icon" href="{% static 'favicon/favicon.ico' %}" type="image/x-icon">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .form-input {
+            @apply w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500;
+        }
+        .form-select {
+            @apply w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500;
+        }
+    </style>
 </head>
-<body class="bg-gray-50">
+<body class="bg-gray-50 min-h-screen">
     <!-- Navigation -->
-    <nav class="bg-white shadow-sm border-b">
+    <nav class="bg-white shadow-sm border-b sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
-                    <a href="{% url 'user_dashboard:wallet' %}" class="text-blue-600 hover:text-blue-800">
+                    <a href="{% url 'user_dashboard:wallet' %}" class="text-blue-600 hover:text-blue-800 text-sm sm:text-base flex items-center">
                         <i class="fas fa-arrow-left mr-2"></i>Back to Wallet
                     </a>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <span class="text-gray-700">{{ user.get_full_name|default:user.username }}</span>
-                    <a href="{% url 'logout' %}" class="text-red-600 hover:text-red-800">
-                        <i class="fas fa-sign-out-alt"></i>
-                    </a>
-                </div>
+                </div> 
             </div>
         </div>
     </nav>
 
-    <div class="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">Add Money to Wallet</h1>
-            <p class="mt-2 text-gray-600">Top up your wallet balance securely</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Add Money to Wallet</h1>
+            <p class="mt-2 text-sm sm:text-base text-gray-600">Top up your wallet balance securely</p>
         </div>
 
         <!-- Messages -->
         {% if messages %}
-            <div class="mb-6">
+            <div class="mb-6 fixed top-20 right-4 z-50 w-full max-w-sm">
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} bg-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}blue{% endif %}-100 border border-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}blue{% endif %}-400 text-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}blue{% endif %}-700 px-4 py-3 rounded mb-4">
-                        {{ message }}
+                    <div class="alert alert-{{ message.tags }} bg-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}blue{% endif %}-100 border border-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}blue{% endif %}-400 text-{% if message.tags == 'success' %}green{% elif message.tags == 'error' %}red{% else %}blue{% endif %}-700 px-4 py-3 rounded-lg shadow-lg mb-4 flex items-center justify-between">
+                        <span>{{ message }}</span>
+                        <button onclick="this.parentElement.remove()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times"></i>
+                        </button>
                     </div>
                 {% endfor %}
             </div>
@@ -48,9 +63,9 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Add Money Form -->
             <div class="lg:col-span-2">
-                <div class="bg-white shadow rounded-lg">
+                <div class="bg-white shadow-lg rounded-lg">
                     <div class="px-6 py-4 border-b border-gray-200">
-                        <h2 class="text-xl font-semibold text-gray-900">
+                        <h2 class="text-xl font-semibold text-gray-900 flex items-center">
                             <i class="fas fa-plus-circle mr-2 text-green-600"></i>
                             Add Money
                         </h2>
@@ -74,19 +89,6 @@
                                     <p class="text-sm text-gray-500">Minimum: ৳ 200</p>
                                     <p id="amountError" class="text-sm text-red-600 hidden">Amount must be at least ৳ 200</p>
                                 </div>
-                                <script>
-                                    document.getElementById('{{ form.amount.id_for_label }}').addEventListener('input', function(e) {
-                                        const amount = parseFloat(e.target.value);
-                                        const errorElement = document.getElementById('amountError');
-                                        if (amount < 200) {
-                                            errorElement.classList.remove('hidden');
-                                            e.target.classList.add('border-red-500');
-                                        } else {
-                                            errorElement.classList.add('hidden');
-                                            e.target.classList.remove('border-red-500');
-                                        }
-                                    });
-                                </script>
                             </div>
 
                             <!-- Payment Method -->
@@ -95,98 +97,61 @@
                                     Payment Method <span class="text-red-500">*</span>
                                 </label>
                                 {{ form.payment_method }}
-                                {% if form.payment_method.errors %}
-                                    <div class="mt-1 text-sm text-red-600">
-                                        {{ form.payment_method.errors.0 }}
+                            </div>
+
+                            <!-- Dynamic Fields Container -->
+                            <div id="dynamic-fields" class="space-y-6">
+                                <!-- Mobile Banking Fields -->
+                                <div id="mobile-banking-fields" class="space-y-6 hidden">
+                                    <div>
+                                        <label for="{{ form.mobile_bank.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                            Mobile Bank <span class="text-red-500">*</span>
+                                        </label>
+                                        {{ form.mobile_bank }}
                                     </div>
-                                {% endif %}
-                            </div>
+                                    <div>
+                                        <label for="{{ form.mobile_account_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                            Mobile Account Number <span class="text-red-500">*</span>
+                                        </label>
+                                        {{ form.mobile_account_number }}
+                                    </div>
+                                    <div>
+                                        <label for="{{ form.reference_id.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                            Transaction Reference ID <span class="text-red-500">*</span>
+                                        </label>
+                                        {{ form.reference_id }}
+                                    </div>
+                                </div>
 
-                            <!-- Mobile Banking Fields -->
-                            <div id="mobile-banking-fields" class="space-y-4" style="display: none;">
-                                <div>
-                                    <label for="{{ form.mobile_bank.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                        Mobile Bank
-                                    </label>
-                                    {{ form.mobile_bank }}
-                                    {% if form.mobile_bank.errors %}
-                                        <div class="mt-1 text-sm text-red-600">
-                                            {{ form.mobile_bank.errors.0 }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <div>
-                                    <label for="{{ form.mobile_account_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                        Mobile Account Number
-                                    </label>
-                                    {{ form.mobile_account_number }}
-                                    {% if form.mobile_account_number.errors %}
-                                        <div class="mt-1 text-sm text-red-600">
-                                            {{ form.mobile_account_number.errors.0 }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <div>
-                                    <label for="{{ form.reference_id.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                        Transaction Reference ID
-                                    </label>
-                                    {{ form.reference_id }}
-                                    {% if form.reference_id.errors %}
-                                        <div class="mt-1 text-sm text-red-600">
-                                            {{ form.reference_id.errors.0 }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                            </div>
-
-                            <!-- Bank Transfer Fields -->
-                            <div id="bank-transfer-fields" class="space-y-4" style="display: none;">
-                                <div>
-                                    <label for="{{ form.bank_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                        Bank Name
-                                    </label>
-                                    {{ form.bank_name }}
-                                    {% if form.bank_name.errors %}
-                                        <div class="mt-1 text-sm text-red-600">
-                                            {{ form.bank_name.errors.0 }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <div>
-                                    <label for="{{ form.account_holder_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                        Account Holder Name
-                                    </label>
-                                    {{ form.account_holder_name }}
-                                    {% if form.account_holder_name.errors %}
-                                        <div class="mt-1 text-sm text-red-600">
-                                            {{ form.account_holder_name.errors.0 }}
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <div>
-                                    <label for="{{ form.bank_account_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                        Bank Account Number
-                                    </label>
-                                    {{ form.bank_account_number }}
-                                    {% if form.bank_account_number.errors %}
-                                        <div class="mt-1 text-sm text-red-600">
-                                            {{ form.bank_account_number.errors.0 }}
-                                        </div>
-                                    {% endif %}
+                                <!-- Bank Transfer Fields -->
+                                <div id="bank-transfer-fields" class="space-y-6 hidden">
+                                    <div>
+                                        <label for="{{ form.bank_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                            Bank Name <span class="text-red-500">*</span>
+                                        </label>
+                                        {{ form.bank_name }}
+                                    </div>
+                                    <div>
+                                        <label for="{{ form.account_holder_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                            Account Holder Name <span class="text-red-500">*</span>
+                                        </label>
+                                        {{ form.account_holder_name }}
+                                    </div>
+                                    <div>
+                                        <label for="{{ form.bank_account_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                            Bank Account Number <span class="text-red-500">*</span>
+                                        </label>
+                                        {{ form.bank_account_number }}
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Receipt Image -->
                             <div>
                                 <label for="{{ form.receipt_image.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
-                                    Payment Receipt 
+                                    Payment Receipt <span class="text-red-500">*</span>
                                 </label>
                                 {{ form.receipt_image }}
-                                {% if form.receipt_image.errors %}
-                                    <div class="mt-1 text-sm text-red-600">
-                                        {{ form.receipt_image.errors.0 }}
-                                    </div>
-                                {% endif %}
                                 <p class="mt-1 text-sm text-gray-500">Upload a screenshot or photo of your payment receipt</p>
                             </div>
 
@@ -196,29 +161,15 @@
                                     Additional Reference (Optional)
                                 </label>
                                 {{ form.transaction_reference }}
-                                {% if form.transaction_reference.errors %}
-                                    <div class="mt-1 text-sm text-red-600">
-                                        {{ form.transaction_reference.errors.0 }}
-                                    </div>
-                                {% endif %}
                             </div>
 
-                            <!-- Form Errors -->
-                            {% if form.non_field_errors %}
-                                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-                                    {% for error in form.non_field_errors %}
-                                        <p>{{ error }}</p>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-
                             <!-- Submit Button -->
-                            <div class="flex justify-end space-x-3">
-                                <a href="{% url 'user_dashboard:wallet' %}" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition duration-200">
+                            <div class="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-4">
+                                <a href="{% url 'user_dashboard:wallet' %}" class="w-full sm:w-auto px-6 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition duration-200 text-center text-sm font-medium">
                                     <i class="fas fa-arrow-left mr-2"></i>
                                     Back to Wallet
                                 </a>
-                                <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200 text-center text-sm font-medium">
                                     <i class="fas fa-plus mr-2"></i>
                                     Add Money
                                 </button>
@@ -231,9 +182,9 @@
             <!-- Sidebar -->
             <div class="space-y-6">
                 <!-- Current Balance -->
-                <div class="bg-white shadow rounded-lg">
+                <div class="bg-white shadow-lg rounded-lg overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-200">
-                        <h3 class="text-lg font-semibold text-gray-900">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                             <i class="fas fa-wallet mr-2 text-blue-600"></i>
                             Current Balance
                         </h3>
@@ -247,21 +198,21 @@
 
                 <!-- Recent Top-ups -->
                 {% if recent_topups %}
-                <div class="bg-white shadow rounded-lg">
+                <div class="bg-white shadow-lg rounded-lg overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-200">
-                        <h3 class="text-lg font-semibold text-gray-900">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                             <i class="fas fa-history mr-2 text-blue-600"></i>
                             Recent Top-ups
                         </h3>
                     </div>
-                    <div class="p-6 space-y-3">
+                    <div class="divide-y divide-gray-200">
                         {% for topup in recent_topups %}
-                        <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
+                        <div class="p-4 flex justify-between items-center hover:bg-gray-50">
                             <div>
                                 <div class="font-medium">৳{{ topup.amount }}</div>
                                 <div class="text-sm text-gray-500">{{ topup.created_at|date:"M d, Y" }}</div>
                             </div>
-                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full 
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full 
                                 {% if topup.payment_status == 'verified' %}bg-green-100 text-green-800
                                 {% elif topup.payment_status == 'pending' %}bg-yellow-100 text-yellow-800
                                 {% else %}bg-red-100 text-red-800{% endif %}">
@@ -275,16 +226,110 @@
 
                 <!-- Instructions -->
                 <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h4 class="font-semibold text-blue-900 mb-2">
+                    <h4 class="font-semibold text-blue-900 mb-3 flex items-center">
                         <i class="fas fa-info-circle mr-2"></i>
                         Instructions
                     </h4>
-                    <ul class="text-sm text-blue-800 space-y-1">
-                        <li>• All top-up requests are manually verified</li>
-                        <li>• Processing time: 2-24 hours</li>
-                        <li>• Upload payment receipt for faster processing</li>
-                        <li>• Minimum amount: ৳ 200</li>
+                    <ul class="text-sm text-blue-800 space-y-2">
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle mr-2 text-blue-600"></i>
+                            All top-up requests are manually verified
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-clock mr-2 text-blue-600"></i>
+                            Processing time: 2-24 hours
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-file-upload mr-2 text-blue-600"></i>
+                            Upload payment receipt for faster processing
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-money-bill-wave mr-2 text-blue-600"></i>
+                            Minimum amount: ৳ 200
+                        </li>
                     </ul>
+                </div>
+
+                <!-- Payment Details Accordion -->
+                <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                    <div class="divide-y divide-gray-200">
+                        <!-- Bank Account Details -->
+                        <details class="group">
+                            <summary class="flex items-center justify-between px-6 py-4 cursor-pointer">
+                                <div class="flex items-center">
+                                    <i class="fas fa-university mr-2 text-blue-600"></i>
+                                    <h3 class="text-lg font-semibold text-gray-900">Bank Account Details</h3>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-500 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-6 py-4 bg-gray-50">
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="text-sm text-gray-600">Bank Name</div>
+                                        <div class="font-medium">THE CITY BANK</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-gray-600">Account Name</div>
+                                        <div class="font-medium">EXCEL TECH</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-gray-600">Account Number</div>
+                                        <div class="font-medium select-all cursor-pointer flex items-center" onclick="copyToClipboard(this)">
+                                            1254183123001
+                                            <i class="fas fa-copy ml-2 text-gray-400 hover:text-gray-600"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-gray-600">Branch</div>
+                                        <div class="font-medium">SHYAMOLI BRANCH</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+
+                        <!-- Mobile Banking Details -->
+                        <details class="group">
+                            <summary class="flex items-center justify-between px-6 py-4 cursor-pointer">
+                                <div class="flex items-center">
+                                    <i class="fas fa-mobile-alt mr-2 text-blue-600"></i>
+                                    <h3 class="text-lg font-semibold text-gray-900">Mobile Banking Details</h3>
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-500 group-open:rotate-180 transition-transform"></i>
+                            </summary>
+                            <div class="px-6 py-4 bg-gray-50">
+                                <div class="space-y-6">
+                                    <!-- bKash -->
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900 mb-2">bKash</div>
+                                        <div class="space-y-2">
+                                            <div class="font-medium select-all cursor-pointer flex items-center" onclick="copyToClipboard(this)">
+                                                +8801715894999
+                                                <i class="fas fa-copy ml-2 text-gray-400 hover:text-gray-600"></i>
+                                            </div>
+                                            <div class="font-medium select-all cursor-pointer flex items-center" onclick="copyToClipboard(this)">
+                                                +8801303039457
+                                                <i class="fas fa-copy ml-2 text-gray-400 hover:text-gray-600"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Nagad -->
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900 mb-2">Nagad</div>
+                                        <div class="space-y-2">
+                                            <div class="font-medium select-all cursor-pointer flex items-center" onclick="copyToClipboard(this)">
+                                                +8801715894999
+                                                <i class="fas fa-copy ml-2 text-gray-400 hover:text-gray-600"></i>
+                                            </div>
+                                            <div class="font-medium select-all cursor-pointer flex items-center" onclick="copyToClipboard(this)">
+                                                +8801303039457
+                                                <i class="fas fa-copy ml-2 text-gray-400 hover:text-gray-600"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
                 </div>
             </div>
         </div>
@@ -296,32 +341,48 @@
             const mobileBankingFields = document.getElementById('mobile-banking-fields');
             const bankTransferFields = document.getElementById('bank-transfer-fields');
             
-            // Hide all fields first
-            mobileBankingFields.style.display = 'none';
-            bankTransferFields.style.display = 'none';
+            mobileBankingFields.classList.add('hidden');
+            bankTransferFields.classList.add('hidden');
             
-            // Show relevant fields
             if (paymentMethod === 'mobile_banking') {
-                mobileBankingFields.style.display = 'block';
+                mobileBankingFields.classList.remove('hidden');
             } else if (paymentMethod === 'bank_transfer') {
-                bankTransferFields.style.display = 'block';
+                bankTransferFields.classList.remove('hidden');
             }
         }
         
-        // Initialize on page load
         document.addEventListener('DOMContentLoaded', function() {
             togglePaymentFields();
+            document.getElementById('id_payment_method').addEventListener('change', togglePaymentFields);
         });
         
-        // Auto-hide messages after 5 seconds
+        function copyToClipboard(element) {
+            const text = element.textContent.trim();
+            navigator.clipboard.writeText(text).then(() => {
+                const tooltip = document.createElement('div');
+                tooltip.className = 'fixed bg-gray-900 text-white px-2 py-1 rounded text-sm';
+                tooltip.textContent = 'Copied!';
+                tooltip.style.zIndex = '1000';
+                
+                document.body.appendChild(tooltip);
+                
+                const rect = element.getBoundingClientRect();
+                tooltip.style.top = `${rect.top - 30}px`;
+                tooltip.style.left = `${rect.left + (rect.width / 2) - (tooltip.offsetWidth / 2)}px`;
+                
+                setTimeout(() => {
+                    tooltip.remove();
+                }, 2000);
+            });
+        }
+        
+        // Auto-hide alerts
         setTimeout(function() {
-            const alerts = document.querySelectorAll('.alert');
-            alerts.forEach(function(alert) {
-                alert.style.transition = 'opacity 0.5s';
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.style.transition = 'opacity 0.5s, transform 0.5s';
                 alert.style.opacity = '0';
-                setTimeout(function() {
-                    alert.remove();
-                }, 500);
+                alert.style.transform = 'translateX(100%)';
+                setTimeout(() => alert.remove(), 500);
             });
         }, 5000);
     </script>

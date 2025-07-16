@@ -4,12 +4,13 @@ from Accessories.views import AccessoryDetailView
 from Cart.views import AddToCartView, ApplyCouponView, CartView, ClearCartView, RemoveFromCartView, UpdateCartView
 from Order.views import CheckoutView, CustomerOrdersView, OrderView
 from products.views import ProductDetailView
-from .views import  HomeView, OfferingView
+from .views import  HomeView, OfferingView, SearchProductsView
 
 urlpatterns = [
     # Add other URL patterns as needed
     path('', HomeView.as_view(), name='home'),
     path('offers/', OfferingView.as_view(), name='offers'),
+    path('search/', SearchProductsView.as_view(), name='search_products'),
 
     # this is the all urls form products app
     path('device/<str:device_ref>/', ProductDetailView.as_view(), name='product_detail'),

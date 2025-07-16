@@ -343,7 +343,7 @@ class CartView(View):
                             else:
                                 product = Accessorise.objects.get(device_ref=cart_item.object_id)
                             delivery_cost = (product.delivery_in_dhaka if delivery_option == 'inside_dhaka' else product.delivery_out_dhaka) or Decimal('0.00')
-                            delivery_charge += delivery_cost * cart_item.quantity
+                            delivery_charge += delivery_cost 
                             logger.info(f"Recalculated item {cart_item.id}: {cart_item.quantity} x {delivery_cost} = {delivery_cost * cart_item.quantity}")
 
                     subtotal = sum(item.total_price for item in cart.items.all())
@@ -387,7 +387,7 @@ class CartView(View):
                         else:
                             product = Accessorise.objects.get(device_ref=cart_item.object_id)
                         delivery_cost = (product.delivery_in_dhaka if delivery_option == 'inside_dhaka' else product.delivery_out_dhaka) or Decimal('0.00')
-                        delivery_charge += delivery_cost * cart_item.quantity
+                        delivery_charge += delivery_cost 
                         logger.info(f"Delivery item {cart_item.id}: {cart_item.quantity} x {delivery_cost} = {delivery_cost * cart_item.quantity}")
 
                 subtotal = sum(item.total_price for item in cart.items.all())

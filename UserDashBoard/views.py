@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404
-from django.views.generic import TemplateView, CreateView
+from django.views.generic import TemplateView, CreateView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Sum, Count, Q
 from django.utils import timezone
@@ -14,11 +14,14 @@ from django.core.mail import send_mail, mail_admins
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.conf import settings
+from decimal import Decimal
 
 from Order.models import Order, OrderItem
 from Wallet.models import Wallet, WalletTransaction, WalletTopUp
 from Cart.models import Cart, CartItem
 from django.contrib.auth import get_user_model
+from accounts.forms import ProfileUpdateForm
+from accounts.models import CustomUser
 
 User = get_user_model()
 
@@ -149,14 +152,80 @@ class UserDashBoardView(LoginRequiredMixin, TemplateView):
             'status_distribution': status_distribution
         }
 
-class UserProfileView(LoginRequiredMixin, TemplateView):
+class UserProfileView(LoginRequiredMixin, UpdateView):
+    model = CustomUser
+    form_class = ProfileUpdateForm
     template_name = 'dashboard/user_profile.html'
     login_url = '/accounts/login/'
+    success_url = reverse_lazy('user_dashboard:profile')
+    
+    def get_object(self):
+        return self.request.user
+    
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['instance'] = self.request.user
+        return kwargs
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['user'] = self.request.user
+        user = self.request.user
+        
+        # Add user data to context
+        context['user'] = user
+        
+        # Add account statistics with error handling
+        try:
+            # Total orders
+            total_orders = Order.objects.filter(user=user).count()
+            context['total_orders'] = total_orders
+        except Exception as e:
+            context['total_orders'] = 0
+            messages.error(self.request, f"Error loading order data: {str(e)}")
+        
+        try:
+            # Wallet balance
+            wallet = Wallet.objects.get(user=user)
+            context['wallet_balance'] = wallet.balance
+        except Wallet.DoesNotExist:
+            context['wallet_balance'] = Decimal('0.00')
+        except Exception as e:
+            context['wallet_balance'] = Decimal('0.00')
+            messages.error(self.request, f"Error loading wallet data: {str(e)}")
+        
+        try:
+            # Cart items count
+            cart = Cart.objects.get(user=user)
+            cart_items_count = sum(item.quantity for item in cart.items.all())
+            context['cart_items'] = cart_items_count
+        except Cart.DoesNotExist:
+            context['cart_items'] = 0
+        except Exception as e:
+            context['cart_items'] = 0
+            messages.error(self.request, f"Error loading cart data: {str(e)}")
+        
         return context
+    
+    def form_valid(self, form):
+        # Ensure the user can only update their own profile
+        if form.instance != self.request.user:
+            messages.error(self.request, "You can only update your own profile.")
+            return redirect('user_dashboard:profile')
+        
+        messages.success(self.request, "Your profile has been updated successfully!")
+        return super().form_valid(form)
+    
+    def form_invalid(self, form):
+        # Add detailed error messages
+        for field, errors in form.errors.items():
+            for error in errors:
+                if field == '__all__':
+                    messages.error(self.request, f"Form error: {error}")
+                else:
+                    field_name = form.fields[field].label or field.replace('_', ' ').title()
+                    messages.error(self.request, f"{field_name}: {error}")
+        
+        return super().form_invalid(form)
 
 class UserOrdersView(LoginRequiredMixin, TemplateView):
     template_name = 'dashboard/user_orders.html'
@@ -196,13 +265,24 @@ class UserWalletView(LoginRequiredMixin, TemplateView):
             page_number = self.request.GET.get('page')
             page_obj = paginator.get_page(page_number)
             
+            # Calculate totals using the new methods
+            total_deposits = wallet.get_total_deposits()
+            total_withdrawals = wallet.get_total_withdrawals()
+            total_transactions = wallet.get_total_transactions()
+            
             context['wallet'] = wallet
             context['transactions'] = page_obj
             context['page_obj'] = page_obj
+            context['total_deposits'] = wallet.get_total_deposits()
+            context['total_withdrawals'] = wallet.get_total_withdrawals()
+            context['total_transactions'] = total_transactions
             
         except Wallet.DoesNotExist:
             context['wallet'] = None
             context['transactions'] = []
+            context['total_deposits'] = Decimal('0.00')
+            context['total_withdrawals'] = Decimal('0.00')
+            context['total_transactions'] = 0
         
         return context
 
@@ -260,9 +340,9 @@ class AddMoneyForm(forms.ModelForm):
     
     def clean_amount(self):
         amount = self.cleaned_data.get('amount')
-        if amount and amount < 1:
-            raise forms.ValidationError("Minimum top-up amount is ৳1")
-        if amount and amount > 50000:
+        if amount and amount < 200:
+            raise forms.ValidationError("Minimum top-up amount is ৳200")
+        if amount and amount > 500000:
             raise forms.ValidationError("Maximum top-up amount is ৳50,000")
         return amount
     

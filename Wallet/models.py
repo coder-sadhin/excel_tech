@@ -3,6 +3,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db.models import Index
+from decimal import Decimal
 import uuid
 import os
 import logging
@@ -110,6 +111,29 @@ class Wallet(models.Model):
                 status="completed",
                 created_by=user
             )
+            
+    def get_total_deposits(self):
+        """Calculate total deposits (including refunds) from completed transactions."""
+        from django.db.models import Sum
+        total = self.transactions.filter(
+            transaction_type__in=['deposit', 'refund'],
+            status='completed'
+        ).aggregate(total=Sum('amount'))['total']
+        return total or Decimal('0.00')
+    
+       
+    def get_total_withdrawals(self):
+        """Calculate total withdrawals from completed transactions."""
+        from django.db.models import Sum
+        total = self.transactions.filter(
+            transaction_type='withdraw',
+            status='completed'
+        ).aggregate(total=Sum('amount'))['total']
+        return total or Decimal('0.00')
+    
+    def get_total_transactions(self):
+        """Get total number of transactions."""
+        return self.transactions.filter(status='completed').count()
 
 
 class WalletTransaction(BaseModel):
@@ -277,20 +301,13 @@ class WalletTopUp(BaseModel):
                         user=self.user,
                         transaction_type="deposit",
                         amount=self.amount,
-                        status="pending",  # Set to pending, deposit will complete it
+                        status="completed",  # Set to pending, deposit will complete it
                         created_by=user
                     )
                     # Link transaction
                     self.transaction = txn
                     logger.debug(f"Created transaction {txn.transaction_id}")
-                    # Deposit and update transaction
-                    self.wallet.deposit(
-                        amount=self.amount,
-                        user=user,
-                        transaction_type="deposit",
-                        txn=txn
-                    )
-                    logger.debug("Deposit completed")
+                    
                 # Update payment status
                 self.payment_status = "verified"
                 

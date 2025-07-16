@@ -142,7 +142,7 @@ AUTHENTICATION_BACKENDS = [
 AUTH_USER_MODEL = 'accounts.CustomUser'
 # Authentication settings
 LOGIN_REDIRECT_URL = 'home'  # Replace with your homepage URL name
-LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_REDIRECT_URL = 'home'
 
 
 # Email settings for Gmail

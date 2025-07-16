@@ -5,236 +5,187 @@
   <!-- Banner Section -->
   {% include 'file/banner.html' %}
 
-    <!-- Categories Section -->
-    <section class="py-10">
+        <!-- Categories Section -->
+    <section class="py-16 bg-gradient-to-br from-gray-50 to-blue-50">
         <div class="container mx-auto px-4">
-            <h2 class="text-2xl font-bold mb-6 text-center">Featured Categories</h2>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-8 gap-4">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Shop by Categories</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Discover our wide range of premium tech products across different categories</p>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
                 {% for category in categories %}
-                    <div>
-                        <i class="{{ category.icon_class }} fa-2x bg-red-600"></i>
-                        <p>{{ category.name }}</p>
-                    </div>
+                    <a href="#" class="group">
+                        <div class="bg-white rounded-xl p-4 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 hover:border-blue-200 h-full flex flex-col items-center">
+                            <!-- Image or Icon Container -->
+                            <div class="relative mb-3">
+                                {% if category.image %}
+                                    <div class="w-14 h-14 rounded-lg overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 p-2">
+                                        <img 
+                                            src="{{ category.image.url }}" 
+                                            alt="{{ category.name }}" 
+                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                            loading="lazy"
+                                        >
+                                    </div>
+                                {% elif category.icon_class %}
+                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center group-hover:from-blue-600 group-hover:to-purple-700 transition-all duration-300">
+                                        <i class="{{ category.icon_class }} text-xl text-white group-hover:scale-105 transition-transform duration-300"></i>
+                                    </div>
+                                {% else %}
+                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-gray-400 to-gray-500 flex items-center justify-center group-hover:from-gray-500 group-hover:to-gray-600 transition-all duration-300">
+                                        <i class="fas fa-cube text-xl text-white group-hover:scale-105 transition-transform duration-300"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Category Name -->
+                            <h3 class="text-sm font-medium text-gray-700 text-center group-hover:text-blue-600 transition-colors duration-300 line-clamp-2">
+                                {{ category.name }}
+                            </h3>
+                        </div>
+                    </a>
                 {% empty %}
-                    <p>No categories available.</p>
-                {% endfor %}
-
-
-                <div class="text-center">
-                    <img src="https://via.placeholder.com/100?text=Phones" alt="Phones" class="mx-auto">
-                    <p class="mt-2">Phones & Tablets</p>
-                </div>
-                <div class="text-center">
-                    <img src="https://via.placeholder.com/100?text=Laptops" alt="Laptops" class="mx-auto">
-                    <p class="mt-2">Laptops</p>
-                </div>
-                <div class="text-center">
-                    <img src="https://via.placeholder.com/100?text=Smart+Watch" alt="Smart Watch" class="mx-auto">
-                    <p class="mt-2">Smart Watch</p>
-                </div>
-                <div class="text-center">
-                    <img src="https://via.placeholder.com/100?text=AirPods" alt="AirPods" class="mx-auto">
-                    <p class="mt-2">AirPods</p>
-                </div>
-                <div class="text-center">
-                    <img src="https://via.placeholder.com/100?text=Headphones" alt="Headphones" class="mx-auto">
-                    <p class="mt-2">Headphones</p>
-                </div>
-                <div class="text-center">
-                    <img src="https://via.placeholder.com/100?text=Power+Bank" alt="Power Bank" class="mx-auto">
-                    <p class="mt-2">Power Bank</p>
-                </div>
-                <div class="text-center">
-                    <img src="https://via.placeholder.com/100?text=Chargers" alt="Chargers" class="mx-auto">
-                    <p class="mt-2">Chargers</p>
-                </div>
-                <div class="text-center">
-                    <img src="https://via.placeholder.com/100?text=Speakers" alt="Speakers" class="mx-auto">
-                    <p class="mt-2">Speakers</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Ready to Order Section -->
-    <section class="bg-gray-100 py-10">
-        <div class="container mx-auto px-4">
-            <h2 class="text-2xl font-bold mb-6 text-center">Ready to Order</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-                {% for device in devices %}
-                    <div class="bg-white p-4 rounded-md shadow-md text-center">
-                        {% with device.images.all|first as image %}
-                            {% if image %}
-                                <img src="{{ image.image_url.url }}" alt="{{ device.model_name }}" class="mx-auto">
-                            {% else %}
-                                <img src="#" alt="No Image" class="mx-auto">
-                            {% endif %}
-                        {% endwith %}
-                        {% if device.model_name %}
-                            <h3 class="mt-2 font-semibold">{{ device.model_name }}</h3>
-                        {% else %}
-                            <h3 class="mt-2 font-semibold text-red-500">No model name</h3>
-                        {% endif %}
-
-
-                        {% with device.variants.all|dictsort:"final_price_bdt"|first as cheapest_variant %}
-                            {% if cheapest_variant %}
-                                <p class="text-orange-500 font-bold">৳ {{ cheapest_variant.final_price_bdt }}</p>
-                            {% else %}
-                                <p class="text-gray-400">Price not available</p>
-                            {% endif %}
-                        {% endwith %}
-
-                        {% if device.device_ref %}
-                            {% if device.device_type.name == "Mobile" or device.device_type.name == "Laptop" %}
-                                <a href="{% url 'product_detail' device.device_ref %}" class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">
-                                    Go Details
-                                </a>
-                            {% else %}
-                                <a href="{% url 'accessory_detail' device.device_ref %}" class="mt-2 bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600">
-                                    Go Details
-                                </a>
-                            {% endif %}
-                        {% else %}
-                            <span class="mt-2 inline-block bg-gray-400 text-white px-4 py-2 rounded-md cursor-not-allowed">
-                                No Details
-                            </span>
-                        {% endif %}
+                    <div class="col-span-full text-center text-gray-500">
+                        No categories found
                     </div>
                 {% endfor %}
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=iPhone+14+Pro" alt="iPhone 14 Pro" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">iPhone 14 Pro</h3>
-                    <p class="text-orange-500 font-bold">৳ 120,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=Samsung+S23" alt="Samsung S23" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">Samsung S23</h3>
-                    <p class="text-orange-500 font-bold">৳ 90,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=MacBook+Pro" alt="MacBook Pro" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">MacBook Pro</h3>
-                    <p class="text-orange-500 font-bold">৳ 200,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=AirPods+Pro" alt="AirPods Pro" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">AirPods Pro</h3>
-                    <p class="text-orange-500 font-bold">৳ 25,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=Apple+Watch" alt="Apple Watch" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">Apple Watch</h3>
-                    <p class="text-orange-500 font-bold">৳ 45,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
+            </div>
+            
+            <!-- View All Categories Button -->
+            <div class="text-center mt-10">
+                <a href="#" class="inline-flex items-center bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2.5 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-md hover:shadow-lg">
+                    View All Categories
+                    <i class="fas fa-arrow-right ml-2 text-sm"></i>
+                </a>
             </div>
         </div>
     </section>
 
-    <!-- Featured Products Section -->
-    <section class="py-10">
-        <div class="container mx-auto px-4">
-            <h2 class="text-2xl font-bold mb-6 text-center">Featured Products</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=Samsung+S24" alt="Samsung S24" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">Samsung S24</h3>
-                    <p class="text-orange-500 font-bold">৳ 100,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=iPhone+15" alt="iPhone 15" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">iPhone 15</h3>
-                    <p class="text-orange-500 font-bold">৳ 130,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=Redmi+Note+12" alt="Redmi Note 12" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">Redmi Note 12</h3>
-                    <p class="text-orange-500 font-bold">৳ 35,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=Galaxy+Tab+S9" alt="Galaxy Tab S9" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">Galaxy Tab S9</h3>
-                    <p class="text-orange-500 font-bold">৳ 80,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=MacBook+Air" alt="MacBook Air" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">MacBook Air</h3>
-                    <p class="text-orange-500 font-bold">৳ 150,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-            </div>
-        </div>
-    </section>
+    {% include 'file/ReadytoOrderSection.html' %}
 
-    <!-- Banner Section -->
-    <section class="py-10 bg-gray-100">
-        <div class="container mx-auto px-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+<!-- Latest Mobile Arrivals -->
+<section class="py-8 sm:py-12 lg:py-16 bg-white">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-8 sm:mb-12">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-2 sm:mb-4">Latest Mobile Arrivals</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Discover the newest smartphones with cutting-edge technology and complete specifications</p>
+    </div>
+    
+    <div class="grid grid-cols-2 xs:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+      {% for device in featured_devices|slice:":8" %}
+        <div class="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 group overflow-hidden border border-gray-100">
+          <!-- Product Image -->
+          <div class="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+            {% if device.variants.first.color_stocks.first.image_url %}
+              <img 
+                src="{{ device.variants.first.color_stocks.first.image_url.url }}" 
+                alt="{{ device.brand }} {{ device.model_name }}" 
+                class="w-full h-48 sm:h-56 lg:h-64 object-cover p-4 group-hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+              >
+            {% else %}
+              <div class="w-full h-48 sm:h-56 lg:h-64 bg-gray-200 flex items-center justify-center">
+                <i class="fas fa-mobile-alt text-4xl sm:text-5xl lg:text-6xl text-gray-400"></i>
+              </div>
+            {% endif %}
+          </div>
+          
+          <!-- Product Info -->
+          <div class="p-4 sm:p-6">
+            <!-- Brand & Model -->
+            <div class="mb-2 sm:mb-3">
+              <span class="text-xs sm:text-sm font-medium text-orange-500 uppercase tracking-wide">{{ device.brand }}</span>
+              <h3 class="text-base sm:text-lg font-bold text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2">
+                {{ device.model_name }}
+              </h3>
+              {% if device.made_by %}
+                <span class="text-xs text-gray-500">({{ device.made_by }})</span>
+              {% endif %}
+            </div>
+            
+            <!-- Price Section -->
+            <div class="mb-3 sm:mb-4">
+              <div class="flex items-center justify-between">
                 <div>
-                    <img src="https://via.placeholder.com/600x300?text=Pixel+8+Pro" alt="Pixel 8 Pro" class="w-full rounded-md">
+                  {% if device.variants.first.final_price_bdt < device.variants.first.price %}
+                    <div class="flex items-center space-x-2">
+                      <span class="text-xl sm:text-2xl font-bold text-orange-500">৳{{ device.variants.first.final_price_bdt|floatformat:0 }}</span>
+                      <span class="text-base sm:text-lg text-gray-400 line-through">৳{{ device.variants.first.price|floatformat:0 }}</span>
+                    </div>
+                  {% else %}
+                    <span class="text-xl sm:text-2xl font-bold text-gray-800">৳{{ device.variants.first.final_price_bdt|floatformat:0 }}</span>
+                  {% endif %}
                 </div>
-                <div>
-                    <img src="https://via.placeholder.com/600x300?text=Redmi+14+Pro" alt="Redmi 14 Pro" class="w-full rounded-md">
-                </div>
+              </div>
             </div>
+            
+            <!-- Action Button -->
+            <div class="mt-auto">
+              {% if device.device_ref %}
+                <a href="{% url 'product_detail' device.device_ref %}" 
+                   class="w-full inline-flex items-center justify-center px-3 sm:px-4 py-2 sm:py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-medium rounded-lg hover:from-orange-600 hover:to-orange-700 transform hover:scale-[1.02] transition-all duration-300 shadow hover:shadow-lg text-xs sm:text-sm">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                    </svg>
+                    View Details
+                </a>
+              {% else %}
+                <span class="w-full inline-flex items-center justify-center px-3 sm:px-4 py-2 sm:py-2.5 bg-gray-200 text-gray-500 font-medium rounded-lg cursor-not-allowed text-xs sm:text-sm">
+                    <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636M5.636 18.364l12.728-12.728"></path>
+                    </svg>
+                    No Details
+                </span>
+              {% endif %}
+            </div>
+          </div>
         </div>
-    </section>
+      {% empty %}
+        <div class="col-span-full text-center text-gray-500 py-8 sm:py-12">
+          <i class="fas fa-mobile-alt text-4xl sm:text-6xl text-gray-300 mb-3 sm:mb-4"></i>
+          <p class="text-lg sm:text-xl">No mobile devices available</p>
+        </div>
+      {% endfor %}
+    </div>
+    
+    <!-- View All Button -->
+    <div class="text-center mt-8 sm:mt-12">
+      <a href="#" class="inline-flex items-center bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-medium hover:from-orange-600 hover:to-red-600 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 text-sm sm:text-base">
+        View All Mobiles
+        <i class="fas fa-arrow-right ml-2"></i>
+      </a>
+    </div>
+  </div>
+</section>
 
-    <!-- New Arrivals Section -->
-    <section class="py-10">
-        <div class="container mx-auto px-4">
-            <h2 class="text-2xl font-bold mb-6 text-center">New Arrivals</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=Huawei+Band+9" alt="Huawei Band 9" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">Huawei Band 9</h3>
-                    <p class="text-orange-500 font-bold">৳ 5,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=AirPods+3" alt="AirPods 3" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">AirPods 3</h3>
-                    <p class="text-orange-500 font-bold">৳ 20,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=Sony+WH-1000XM5" alt="Sony WH-1000XM5" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">Sony WH-1000XM5</h3>
-                    <p class="text-orange-500 font-bold">৳ 40,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=Anker+Charger" alt="Anker Charger" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">Anker Charger</h3>
-                    <p class="text-orange-500 font-bold">৳ 3,000</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-                <div class="bg-white p-4 rounded-md shadow-md text-center">
-                    <img src="https://via.placeholder.com/150?text=Defender+Fan" alt="Defender Fan" class="mx-auto">
-                    <h3 class="mt-2 font-semibold">Defender Fan</h3>
-                    <p class="text-orange-500 font-bold">৳ 2,500</p>
-                    <button class="mt-2 bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600">Add to Cart</button>
-                </div>
-            </div>
-        </div>
-    </section>
+
+
+  
 
     <!-- Top Brands Section -->
-    <section class="py-10 bg-gray-100">
+    <section class="py-16 bg-gradient-to-br from-gray-50 to-blue-50">
         <div class="container mx-auto px-4">
-            <h2 class="text-2xl font-bold mb-6 text-center">Top Brands</h2>
-            <div class="flex flex-wrap justify-center gap-6">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Our Trusted Brands</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Partnering with industry leaders to bring you the best in tech</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8">
                 {% for brand in brands %}
-                    <img src="{{brand.image.url}}" alt="{{brand.brand}}" class="h-12">
+                    <div class="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
+                        <img 
+                            src="{{brand.image.url}}" 
+                            alt="{{brand.brand}}" 
+                            class="h-12 w-full object-cover group-hover:scale-105 transition-transform duration-300 filter grayscale hover:grayscale-0"
+                            loading="lazy"
+                        >
+                    </div>
+                {% empty %}
+                    <div class="col-span-full text-center text-gray-500">
+                        No brands available
+                    </div>
                 {% endfor %}
             </div>
         </div>
