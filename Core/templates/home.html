@@ -15,7 +15,7 @@
             
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
                 {% for category in categories %}
-                    <a href="#" class="group">
+                    <a href="{% url 'all_products' %}?category={{ category.id }}" class="group">
                         <div class="bg-white rounded-xl p-4 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 hover:border-blue-200 h-full flex flex-col items-center">
                             <!-- Image or Icon Container -->
                             <div class="relative mb-3">
