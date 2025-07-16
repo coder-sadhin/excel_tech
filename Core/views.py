@@ -395,10 +395,9 @@ class AllProductsView(View):
                 'description': device.description,
                 'is_featured': device.is_featured,
                 'image_url': first_image.url if first_image and hasattr(first_image, 'url') else '',
-                'detail_url': '',
+                'detail_url': reverse('product_detail', args=[device.device_ref]),
                 'created_at': device.created_at,
             })
-                # 'detail_url': reverse('device-detail', args=[device.device_ref]),
 
         for acc in accessories:
             colors = set(cs.name for cs in acc.color_stocks.all() if cs.stock > 0)
@@ -412,10 +411,9 @@ class AllProductsView(View):
                 'description': acc.description,
                 'is_featured': acc.is_featured,
                 'image_url': first_image.url if first_image and hasattr(first_image, 'url') else '',
-                'detail_url': '',
+                'detail_url': reverse('accessory_detail', args=[acc.device_ref]),
                 'created_at': acc.created_at,
             })
-                # 'detail_url': reverse('accessory-detail', args=[acc.device_ref]),
 
         # Sort by created_at descending
         product_list.sort(key=lambda p: p['created_at'], reverse=True)
