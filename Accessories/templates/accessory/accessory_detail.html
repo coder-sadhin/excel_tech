@@ -177,6 +177,21 @@
             </button>
           </form>
 
+          <!-- Pre-order -->
+          <form method="POST" action="{% url 'add_to_cart' %}" x-show="getColorStock(selectedColor) <= 0">
+            {% csrf_token %}
+            <input
+              type="hidden"
+              name="device_ref"
+              value="{{ accessory.device_ref|default:'unknown' }}"
+            />
+            <input type="hidden" name="accessory" value="true" />
+            <input type="hidden" name="color" :value="selectedColor">
+            <input type="hidden" name="quantity" :value="quantity">
+            <input type="hidden" name="pre_order" value="true">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow transition text-sm">Pre Order</button>
+          </form>
+
           <!-- Add to Cart Form -->
           <form method="POST" action="{% url 'add_to_cart' %}" class="w-full sm:w-auto">
             {% csrf_token %}

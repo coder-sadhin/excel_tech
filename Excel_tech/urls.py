@@ -8,7 +8,8 @@ from django.contrib.staticfiles.urls import static, staticfiles_urlpatterns
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('Core.urls')),
-    path('accounts/', include('accounts.urls')),
+    path('accounts/', include('allauth.urls')),  # Add allauth URLs
+    path('custom-accounts/', include('accounts.urls')),
     path('user_dashboard/', include('UserDashBoard.urls')),
 ]
 

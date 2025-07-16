@@ -2,6 +2,7 @@ from django.forms import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 # Create your views here.
+from django.db.models import Q
 from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
 from Accessories.models import Accessorise
@@ -27,6 +28,7 @@ class AddToCartView(View):
         color = request.POST.get('color')
         quantity_str = request.POST.get('quantity', '1')
         buy_now = request.POST.get('buy_now') == 'true'
+        pre_order = request.POST.get('pre_order') == 'true'
 
         if not device_ref or not color:
             messages.error(request, "Device reference or color missing.")
@@ -126,6 +128,22 @@ class AddToCartView(View):
             color=color,
         ).first()
 
+        # Check for mixing preorder and regular items
+        if cart_item:
+            # Exclude the current item if updating
+            opposite_items_qs = cart.items.exclude(id=cart_item.id).filter(is_preorder=not is_preorder)
+        else:
+            opposite_items_qs = cart.items.filter(is_preorder=not is_preorder)
+
+        if opposite_items_qs.exists():
+            if is_preorder:
+                messages.error(request, "Not possible to add preorder item as you have regular items in your cart.")
+                print("Mixing check failed: Cart has regular items, trying to add preorder")
+            else:
+                messages.error(request, "Not possible to add regular item as you have preorder items in your cart.")
+                print("Mixing check failed: Cart has preorder items, trying to add regular")
+            return redirect(request.META.get('HTTP_REFERER', 'home'))
+
         if cart_item:
             new_quantity = cart_item.quantity + quantity
             if not is_preorder and stock < new_quantity:
@@ -173,7 +191,7 @@ class AddToCartView(View):
                 'is_preorder': is_preorder
             })
 
-        if buy_now:
+        if buy_now or pre_order:
             return redirect('cart')
         return redirect(request.META.get('HTTP_REFERER', 'home'))
 

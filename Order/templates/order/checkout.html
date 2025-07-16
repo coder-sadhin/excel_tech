@@ -344,6 +344,9 @@
                                             <option value="{{ value }}" {% if all_preorder and value == "preorder" %}selected{% endif %}>{{ label }}</option>
                                         {% endfor %}
                                     </select>
+                                    {% if all_preorder %}
+                                        <input type="hidden" name="delivery_type" value="preorder">
+                                    {% endif %}
                                 </div>
 
                                 <div x-show="deliveryType !== 'incash'">
