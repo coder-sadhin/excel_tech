@@ -2,7 +2,7 @@ import os
 
 from .local_settings import (
     SECRET_KEY, DEBUG, ALLOWED_HOSTS, DB_CONFIG,
-    TEMPLATES_DIR, STATICFILES_DIR, STATIC_DIR, MEDIA_DIR, LOGS_DIR, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL
+    TEMPLATES_DIR, STATICFILES_DIR, STATIC_DIR, MEDIA_DIR, LOGS_DIR, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL, SOCIAL_AUTH_GOOGLE_OAUTH2_KEY, SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET
 )
 from Excel_tech.logging import LOGGING
 
@@ -37,6 +37,14 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django_extensions',
+    'django.contrib.sites',
+    # Allauth apps
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    # Optional social providers
+    'allauth.socialaccount.providers.google',
+    
     'Core',
     'accounts',
     'products',
@@ -56,6 +64,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -135,6 +144,8 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = MEDIA_DIR
 
 AUTHENTICATION_BACKENDS = [
+    # Allauth specific authentication methods
+    'allauth.account.auth_backends.AuthenticationBackend',
     'accounts.backends.EmailBackend',
     'django.contrib.auth.backends.ModelBackend',  # Fallback to default backend
 ]
@@ -163,11 +174,69 @@ ADMINS = [
 SITE_URL = '127.0.0.1'  # Update with your actual domain
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
-
+SITE_ID = 1
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SITE_DOMAIN = '127.0.0.1'  # Update to your actual domain
 SITE_NAME = 'Excel Tech'
+
+
+# NEW: Login methods (replaces ACCOUNT_AUTHENTICATION_METHOD)
+ACCOUNT_LOGIN_METHODS = {'email'}
+
+# NEW: Signup fields (replaces ACCOUNT_EMAIL_REQUIRED and ACCOUNT_USERNAME_REQUIRED)
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+
+# NEW: Rate limiting (replaces ACCOUNT_LOGIN_ATTEMPTS_LIMIT/TIMEOUT)
+# NEW: Rate limiting (replaces ACCOUNT_LOGIN_ATTEMPTS_LIMIT/TIMEOUT)
+ACCOUNT_RATE_LIMITS = {
+    'login_failed': '5/d',  # 5 failed attempts per day
+}
+
+# # Keep these existing settings (they're still valid)
+# ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
+# ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
+# ACCOUNT_LOGOUT_ON_GET = True
+# ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS = 3
+
+# # Redirect URLs
+# LOGIN_REDIRECT_URL = '/'
+# ACCOUNT_LOGOUT_REDIRECT_URL = '/'
+
+# # Social account settings
+# SOCIALACCOUNT_QUERY_EMAIL = True
+# SOCIALACCOUNT_EMAIL_REQUIRED = True
+# SOCIALACCOUNT_STORE_TOKENS = False
+# # Auto-connect social accounts
+# SOCIALACCOUNT_AUTO_SIGNUP = True
+
+
+LOGIN_REDIRECT_URL = '/'  # Redirect to the home page after login
+SOCIALACCOUNT_LOGIN_ON_GET = True  # Redirect to the login page after successful login
+LOGIN_REDIRECT_URL = '/'  # Redirect to the home page after login
+
+# Optional but useful settings
+LOGIN_URL = 'login'
+LOGOUT_URL = 'logout'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
+
+
+
+# Provider specific settings 
+# Provider specific settings 
+SOCIALACCOUNT_PROVIDERS = { 
+    'google': { 
+        'SCOPE': [
+            'profile',
+            'email',
+        ],
+        'AUTH_PARAMS': { 
+            'access_type': 'online', 
+        }, 
+        'OAUTH_PKCE_ENABLED': True,
+    } 
+}
 
 
 # Messages framework (for success/error messages)
