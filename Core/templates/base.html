@@ -149,13 +149,39 @@
             max-height: calc(100vh - 64px);
             overflow-y: auto;
         }
-        /* Search input responsive behavior */
+        /* Search Component Styles */
         .search-container {
+            position: relative;
             transition: all 0.3s ease;
+        }
+        .search-container input:focus {
+            box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.1);
+        }
+        /* Search Results Dropdown */
+        .search-results {
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            scroll-behavior: smooth;
+        }
+        /* Loading animation */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        /* Highlight search terms */
+        .search-highlight {
+            background-color: rgba(251, 146, 60, 0.2);
+            font-weight: 600;
         }
         @media (max-width: 768px) {
             .search-container {
                 max-width: 200px;
+            }
+            .search-results {
+                max-height: 50vh;
             }
         }
         /* WhatsApp button responsive positioning */
@@ -178,7 +204,6 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <!-- Logo -->
-                 <!-- Logo -->
                 <div class="flex-shrink-0">
                     <a href="{% url 'home' %}" class="flex items-center space-x-2 group">
                         <img src="{% static 'images/logo.png' %}" 
@@ -191,17 +216,85 @@
 
                 <!-- Search Bar - Hidden on small screens, shown in mobile menu -->
                 <div class="hidden md:flex flex-1 items-center justify-center px-4 lg:px-6">
-                    <div class="w-full max-w-xl search-container">
+                    <div class="w-full max-w-xl search-container" x-data="searchComponent()">
                         <div class="relative">
-                            <input type="text" 
-                                placeholder="Search products..."
-                                class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all"
-                                @focus="isSearchFocused = true"
-                                @blur="isSearchFocused = false">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
-                                </svg>
+                            <form @submit.prevent="performSearch" class="relative">
+                                <input type="text" 
+                                    x-model="searchQuery"
+                                    @input="handleSearchInput"
+                                    @focus="isSearchFocused = true"
+                                    @blur="handleSearchBlur"
+                                    @keydown.escape="clearSearch"
+                                    @keydown.arrow-down.prevent="navigateResults(1)"
+                                    @keydown.arrow-up.prevent="navigateResults(-1)"
+                                    @keydown.enter.prevent="selectResult"
+                                    placeholder="Search products..."
+                                    class="w-full pl-10 pr-12 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all"
+                                    autocomplete="off">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                    <button type="submit" class="text-gray-400 hover:text-orange-500 transition-colors">
+                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <!-- Search Results Dropdown -->
+                            <div x-show="showResults && searchResults.length > 0" 
+                                 x-transition:enter="transition ease-out duration-200"
+                                 x-transition:enter-start="opacity-0 transform scale-95"
+                                 x-transition:enter-end="opacity-100 transform scale-100"
+                                 x-transition:leave="transition ease-in duration-150"
+                                 x-transition:leave-start="opacity-100 transform scale-100"
+                                 x-transition:leave-end="opacity-0 transform scale-95"
+                                 class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-96 overflow-y-auto search-results">
+                                
+                                <template x-for="(result, index) in searchResults" :key="result.id">
+                                    <a :href="result.url" 
+                                       @click="selectSearchResult(result)"
+                                       :class="{'bg-orange-50': selectedIndex === index}"
+                                       class="flex items-center p-3 hover:bg-orange-50 border-b border-gray-100 last:border-b-0 transition-colors">
+                                        <div class="flex-shrink-0 w-12 h-12 mr-3">
+                                            <img :src="result.image || '/static/images/no-image.png'" 
+                                                 :alt="result.name"
+                                                 class="w-full h-full object-cover rounded-md"
+                                                 @error="$event.target.src='/static/images/no-image.png'">
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-medium text-gray-900 truncate" x-text="result.name"></p>
+                                            <p class="text-sm text-gray-500 capitalize" x-text="result.type"></p>
+                                        </div>
+                                        <div class="flex-shrink-0">
+                                            <span class="text-sm font-semibold text-orange-600" x-text="'৳' + result.price"></span>
+                                        </div>
+                                    </a>
+                                </template>
+                                
+                                <!-- No Results Message -->
+                                <div x-show="showResults && searchResults.length === 0 && searchQuery.length >= 2" 
+                                     class="p-4 text-center text-gray-500">
+                                    <svg class="mx-auto h-12 w-12 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6-4h6m2 5.291A7.962 7.962 0 0112 20a7.962 7.962 0 01-5.657-2.343m0 0L9.172 16.172a4 4 0 015.656 0M9.172 16.172L6.343 13.343a4 4 0 010-5.656m0 0L9.172 7.515a4 4 0 015.656 0M9.172 7.515L6.343 4.686a4 4 0 015.656-5.656l2.829 2.829-5.657 5.657z"/>
+                                    </svg>
+                                    <p>No products found for "<span x-text="searchQuery"></span>"</p>
+                                </div>
+                                
+                                <!-- Loading State -->
+                                <div x-show="isLoading" class="p-4 text-center">
+                                    <div class="inline-flex items-center">
+                                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-orange-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        <span class="text-gray-500">Searching...</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -295,15 +388,65 @@
              x-transition:leave-end="transform opacity-0 scale-95">
             <div class="px-4 pt-2 pb-3 space-y-1 bg-black border-t border-gray-800">
                 <!-- Mobile Search -->
-                <div class="mb-4">
+                <div class="mb-4" x-data="searchComponent()">
                     <div class="relative">
-                        <input type="text" 
-                            placeholder="Search products..."
-                            class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
-                            </svg>
+                        <form @submit.prevent="performSearch" class="relative">
+                            <input type="text" 
+                                x-model="searchQuery"
+                                @input="handleSearchInput"
+                                @focus="isSearchFocused = true"
+                                @blur="handleSearchBlur"
+                                @keydown.escape="clearSearch"
+                                @keydown.arrow-down.prevent="navigateResults(1)"
+                                @keydown.arrow-up.prevent="navigateResults(-1)"
+                                @keydown.enter.prevent="selectResult"
+                                placeholder="Search products..."
+                                class="w-full pl-10 pr-12 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+                                autocomplete="off">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <button type="submit" class="text-gray-400 hover:text-orange-500 transition-colors">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- Mobile Search Results Dropdown -->
+                        <div x-show="showResults && searchResults.length > 0" 
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0 transform scale-95"
+                             x-transition:enter-end="opacity-100 transform scale-100"
+                             x-transition:leave="transition ease-in duration-150"
+                             x-transition:leave-start="opacity-100 transform scale-100"
+                             x-transition:leave-end="opacity-0 transform scale-95"
+                             class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-64 overflow-y-auto search-results">
+                            
+                            <template x-for="(result, index) in searchResults" :key="result.id">
+                                <a :href="result.url" 
+                                   @click="selectSearchResult(result)"
+                                   :class="{'bg-orange-50': selectedIndex === index}"
+                                   class="flex items-center p-3 hover:bg-orange-50 border-b border-gray-100 last:border-b-0 transition-colors">
+                                    <div class="flex-shrink-0 w-10 h-10 mr-3">
+                                        <img :src="result.image || '/static/images/no-image.png'" 
+                                             :alt="result.name"
+                                             class="w-full h-full object-cover rounded-md"
+                                             @error="$event.target.src='/static/images/no-image.png'">
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-medium text-gray-900 truncate" x-text="result.name"></p>
+                                        <p class="text-xs text-gray-500 capitalize" x-text="result.type"></p>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        <span class="text-sm font-semibold text-orange-600" x-text="'৳' + result.price"></span>
+                                    </div>
+                                </a>
+                            </template>
                         </div>
                     </div>
                 </div>
@@ -394,6 +537,144 @@
     <!-- Footer -->
     {% include 'file/Footer.html' %}
     
+    <!-- Search Component JavaScript -->
+    <script>
+    function searchComponent() {
+        return {
+            searchQuery: '',
+            searchResults: [],
+            showResults: false,
+            isSearchFocused: false,
+            isLoading: false,
+            selectedIndex: -1,
+            searchTimeout: null,
+
+            init() {
+                // Initialize component
+                this.$watch('searchQuery', (value) => {
+                    if (value.length >= 2) {
+                        this.debouncedSearch();
+                    } else {
+                        this.clearResults();
+                    }
+                });
+            },
+
+            handleSearchInput() {
+                this.selectedIndex = -1;
+                if (this.searchQuery.length >= 2) {
+                    this.debouncedSearch();
+                } else {
+                    this.clearResults();
+                }
+            },
+
+            debouncedSearch() {
+                clearTimeout(this.searchTimeout);
+                this.searchTimeout = setTimeout(() => {
+                    this.performSearch();
+                }, 300); // 300ms delay
+            },
+
+            async performSearch() {
+                if (this.searchQuery.length < 2) {
+                    this.clearResults();
+                    return;
+                }
+
+                this.isLoading = true;
+                this.showResults = true;
+
+                try {
+                    const response = await fetch(`/search/?q=${encodeURIComponent(this.searchQuery)}`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Search request failed');
+                    }
+
+                    const data = await response.json();
+                    this.searchResults = data.results || [];
+                    this.selectedIndex = -1;
+                } catch (error) {
+                    console.error('Search error:', error);
+                    this.searchResults = [];
+                } finally {
+                    this.isLoading = false;
+                }
+            },
+
+            navigateResults(direction) {
+                if (this.searchResults.length === 0) return;
+
+                this.selectedIndex += direction;
+
+                if (this.selectedIndex < -1) {
+                    this.selectedIndex = this.searchResults.length - 1;
+                } else if (this.selectedIndex >= this.searchResults.length) {
+                    this.selectedIndex = -1;
+                }
+            },
+
+            selectResult() {
+                if (this.selectedIndex >= 0 && this.selectedIndex < this.searchResults.length) {
+                    const selectedResult = this.searchResults[this.selectedIndex];
+                    this.selectSearchResult(selectedResult);
+                } else if (this.searchQuery.length >= 2) {
+                    // Perform full search if no specific result is selected
+                    this.redirectToSearchPage();
+                }
+            },
+
+            selectSearchResult(result) {
+                // Track search analytics if needed
+                this.trackSearchClick(result);
+                
+                // Navigate to product page
+                window.location.href = result.url;
+            },
+
+            redirectToSearchPage() {
+                // Redirect to a full search results page if you have one
+                // For now, we'll just clear the search
+                window.location.href = `/?search=${encodeURIComponent(this.searchQuery)}`;
+            },
+
+            handleSearchBlur() {
+                // Delay hiding results to allow for clicks
+                setTimeout(() => {
+                    this.isSearchFocused = false;
+                    this.showResults = false;
+                }, 200);
+            },
+
+            clearSearch() {
+                this.searchQuery = '';
+                this.clearResults();
+            },
+
+            clearResults() {
+                this.searchResults = [];
+                this.showResults = false;
+                this.selectedIndex = -1;
+                this.isLoading = false;
+            },
+
+            trackSearchClick(result) {
+                // Optional: Track search analytics
+                console.log('Search result clicked:', result);
+                
+                // You can send analytics data here
+                // Example: Google Analytics, custom analytics, etc.
+            }
+        }
+    }
+    </script>
 
     {% block extra_js %}{% endblock %}
 </body>
