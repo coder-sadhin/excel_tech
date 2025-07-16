@@ -4,19 +4,24 @@ from django.shortcuts import get_object_or_404, redirect, render
 # Create your views here.
 from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
-from Accessories.models import Accessorise
+from Accessories.models import Accessorise, AccessoryColorStock
 from Core.models import Brand, Category
-from products.models import  Device, Features, MainCamera, SelfieCamera, Sound, Connectivity
+from products.models import  ColorStock, Device, DeviceVariant, Features, MainCamera, SelfieCamera, Sound, Connectivity
 from django.contrib import messages
 from itertools import chain
 from operator import attrgetter
 from django.http import HttpResponseRedirect
 from django.urls import reverse
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from django.db.models import Prefetch
 from django.contrib.contenttypes.models import ContentType
 from typing import Optional
 from django.db import models  # Add this import
+from django.db.models import Exists, OuterRef, F, DecimalField, Min, Max
+from django.db.models import Q  # Import Q for complex queries
+from django.db.models.functions import Coalesce
+from decimal import Decimal, Decimal
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 
 class HomeView(TemplateView):
     template_name = 'home.html'
@@ -285,3 +290,192 @@ class SearchProductsView(View):
         if device.variants.exists():
             return device.variants.first().price
         return None
+    
+
+class AllProductsView(View):
+    template_name = 'product/all_products.html'
+
+    def get(self, request, *args, **kwargs):
+        # Base querysets with prefetch for efficiency
+        devices = Device.objects.filter(available=True).prefetch_related(
+            Prefetch('variants', queryset=DeviceVariant.objects.prefetch_related('color_stocks'))
+        )
+        accessories = Accessorise.objects.filter(available=True).prefetch_related('color_stocks')
+
+        # Parse filters from GET params
+        brand_filter = request.GET.get('brand', '').strip()
+        model_filter = request.GET.get('model', '').strip()
+        category_filter = request.GET.get('category', '').strip()
+        color_filter = request.GET.get('color', '').strip()
+        min_price_str = request.GET.get('min_price', '').strip()
+        max_price_str = request.GET.get('max_price', '').strip()
+
+        # Apply category filter
+        selected_category = None
+        if category_filter:
+            try:
+                selected_category = int(category_filter)
+                devices = devices.filter(device_type_id=selected_category)
+                accessories = accessories.filter(device_type_id=selected_category)
+            except (ValueError, TypeError):
+                pass  # Invalid or empty input
+
+        # Apply brand filter
+        if brand_filter:
+            devices = devices.filter(brand__icontains=brand_filter)
+            accessories = accessories.filter(brand__icontains=brand_filter)
+
+        # Apply model filter
+        if model_filter:
+            devices = devices.filter(model_name__icontains=model_filter)
+            accessories = accessories.filter(Q(model__icontains=model_filter) | Q(name__icontains=model_filter))
+
+        # Apply color filter
+        if color_filter:
+            devices = devices.filter(
+                variants__color_stocks__name__icontains=color_filter,
+                variants__color_stocks__stock__gt=0
+            ).distinct()
+            accessories = accessories.filter(
+                color_stocks__name__icontains=color_filter,
+                color_stocks__stock__gt=0
+            ).distinct()
+
+        # Price range filter
+        min_price = Decimal('0')
+        max_price = Decimal('999999999')
+
+        if min_price_str or max_price_str:
+            try:
+                if min_price_str:
+                    min_price = Decimal(min_price_str)
+                if max_price_str:
+                    max_price = Decimal(max_price_str)
+            except (ValueError, InvalidOperation):
+                min_price = Decimal('0')
+                max_price = Decimal('999999999')
+
+            # For devices: final price is variant.price + device.profit_margin
+            device_subquery = DeviceVariant.objects.filter(
+                device=OuterRef('pk'),  # Make sure DeviceVariant has a ForeignKey named 'device'
+                price__gte=min_price - OuterRef('profit_margin'),
+                price__lte=max_price - OuterRef('profit_margin')
+            )
+
+            devices = devices.filter(Exists(device_subquery))
+
+            # For accessories: final price is price + profit_margin
+            accessories = accessories.annotate(
+                final_price=Coalesce(
+                    F('price') + F('profit_margin'),
+                    Decimal('0'),
+                    output_field=DecimalField()
+                )
+            ).filter(
+                final_price__gte=min_price,
+                final_price__lte=max_price
+            )
+
+        # Build unified product list
+        product_list = []
+
+        for device in devices:
+            variants = device.variants.all()
+            if not variants:
+                continue
+            min_final_price = min(v.final_price_bdt for v in variants)
+            colors = set(cs.name for v in variants for cs in v.color_stocks.all() if cs.stock > 0)
+            first_image = next((cs.image_url for v in variants for cs in v.color_stocks.all() if cs.image_url), None)
+            product_list.append({
+                'type': 'device',
+                'brand': device.brand,
+                'name': device.model_name,
+                'min_price': min_final_price,
+                'colors': colors,
+                'description': device.description,
+                'is_featured': device.is_featured,
+                'image_url': first_image.url if first_image and hasattr(first_image, 'url') else '',
+                'detail_url': '',
+                'created_at': device.created_at,
+            })
+                # 'detail_url': reverse('device-detail', args=[device.device_ref]),
+
+        for acc in accessories:
+            colors = set(cs.name for cs in acc.color_stocks.all() if cs.stock > 0)
+            first_image = next((cs.image_url for cs in acc.color_stocks.all() if cs.image_url), None)
+            product_list.append({
+                'type': 'accessory',
+                'brand': acc.brand,
+                'name': acc.name,
+                'min_price': acc.final_price_bdt,
+                'colors': colors,
+                'description': acc.description,
+                'is_featured': acc.is_featured,
+                'image_url': first_image.url if first_image and hasattr(first_image, 'url') else '',
+                'detail_url': '',
+                'created_at': acc.created_at,
+            })
+                # 'detail_url': reverse('accessory-detail', args=[acc.device_ref]),
+
+        # Sort by created_at descending
+        product_list.sort(key=lambda p: p['created_at'], reverse=True)
+
+        # Pagination (example: 20 per page)
+        page = request.GET.get('page', 1)
+        paginator = Paginator(product_list, 20)
+        try:
+            products_page = paginator.page(page)
+        except PageNotAnInteger:
+            products_page = paginator.page(1)
+        except EmptyPage:
+            products_page = paginator.page(paginator.num_pages)
+
+        # Prepare filter options
+        categories = Category.objects.all()
+
+        # Brands: filter and distinct before union
+        device_brands = Device.objects.filter(brand__isnull=False).values_list('brand', flat=True).distinct()
+        accessory_brands = Accessorise.objects.filter(brand__isnull=False).values_list('brand', flat=True).distinct()
+        brands_union = device_brands.union(accessory_brands)
+        brands = sorted(list(brands_union))
+
+        # Colors: same approach
+        color_stock_names = ColorStock.objects.values_list('name', flat=True).distinct()
+        accessory_color_stock_names = AccessoryColorStock.objects.values_list('name', flat=True).distinct()
+        colors_union = color_stock_names.union(accessory_color_stock_names)
+        colors = sorted(list(colors_union))
+
+        # Overall min/max for price slider
+        device_min = DeviceVariant.objects.annotate(
+            final=F('price') + F('device__profit_margin')
+        ).aggregate(min_p=Min('final'))['min_p'] or Decimal('0')
+        device_max = DeviceVariant.objects.annotate(
+            final=F('price') + F('device__profit_margin')
+        ).aggregate(max_p=Max('final'))['max_p'] or Decimal('0')
+        acc_min = Accessorise.objects.annotate(
+            final=F('price') + F('profit_margin')
+        ).aggregate(min_p=Min('final'))['min_p'] or Decimal('0')
+        acc_max = Accessorise.objects.annotate(
+            final=F('price') + F('profit_margin')
+        ).aggregate(max_p=Max('final'))['max_p'] or Decimal('0')
+        overall_min_price = min(device_min, acc_min)
+        overall_max_price = max(device_max, acc_max)
+
+        context = {
+            'products': products_page,
+            'categories': categories,
+            'brands': brands,
+            'colors': colors,
+            'overall_min_price': overall_min_price,
+            'overall_max_price': overall_max_price,
+            'selected_category': selected_category,
+            'current_filters': {
+                'brand': brand_filter,
+                'model': model_filter,
+                'color': color_filter,
+                'min_price': min_price_str,
+                'max_price': max_price_str,
+            }
+        }
+
+        return render(request, self.template_name, context)

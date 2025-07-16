@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="container mx-auto px-4">
+        <h1 class="text-3xl font-bold my-6">All Products</h1>
+        
+        <!-- Filters Form -->
+        <div class="filters bg-white p-4 rounded shadow mb-8">
+            <form method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Brand
+                        <input type="text" name="brand" value="{{ request.GET.brand }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500">
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Model
+                        <input type="text" name="model" value="{{ request.GET.model }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category
+                        <select name="category" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            <option value="">All</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if request.GET.category|add:"0" == cat.id %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Color
+                        <select name="color" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            <option value="">All</option>
+                            {% for col in colors %}
+                                <option value="{{ col }}" {% if col == request.GET.color %}selected{% endif %}>
+                                    {{ col }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Min Price
+                        <input type="number" name="min_price" value="{{ request.GET.min_price }}" min="{{ overall_min_price }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Max Price
+                        <input type="number" name="max_price" value="{{ request.GET.max_price }}" max="{{ overall_max_price }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </label>
+                </div>
+                <div class="col-span-1 sm:col-span-2 lg:col-span-6">
+                    <button type="submit" class="bg-orange-500 text-white px-6 py-2 rounded-lg hover:bg-orange-600 transition">Apply Filters</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Products Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for product in products %}
+                <div class="product-card border rounded-lg overflow-hidden shadow hover:shadow-lg transition">
+                    {% if product.image_url %}
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-48 object-cover">
+                    {% endif %}
+                    <div class="p-4">
+                        <h2 class="text-lg font-bold mb-2">{{ product.name }}</h2>
+                        <p class="text-sm text-gray-600">Brand: {{ product.brand }}</p>
+                        <p class="text-sm text-gray-600">Starting from {{ product.min_price }} BDT</p>
+                        <p class="text-sm text-gray-600">Available Colors: {{ product.colors|join:", " }}</p>
+                        <p class="text-sm text-gray-500 mt-2">{{ product.description|truncatechars:100 }}</p>
+                        <a href="{{ product.detail_url }}" class="block mt-4 text-center bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 transition">View Details</a>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="col-span-4 text-center text-gray-500">No products found matching your criteria.</p>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if products.has_other_pages %}
+            <div class="pagination flex justify-center space-x-2 mt-6">
+                {% if products.has_previous %}
+                    <a href="?page={{ products.previous_page_number }}" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">&laquo; Prev</a>
+                {% endif %}
+
+                <span class="px-4 py-2">
+                    Page {{ products.number }} of {{ products.paginator.num_pages }}
+                </span>
+
+                {% if products.has_next %}
+                    <a href="?page={{ products.next_page_number }}" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">Next &raquo;</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
