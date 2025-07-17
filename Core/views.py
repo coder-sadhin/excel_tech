@@ -1,6 +1,7 @@
 from django.forms import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.core.serializers.json import DjangoJSONEncoder  # Add this import
 # Create your views here.
 from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
@@ -134,18 +135,26 @@ class SearchProductsView(View):
         if len(query) < 2:
             return JsonResponse({'results': []})
         
-        # Search devices with optimized queries
-        devices = self._search_devices(query)
-        
-        # Search accessories with optimized queries
-        accessories = self._search_accessories(query)
-        
-        # Process and combine results
-        results = []
-        results.extend(self._process_device_results(devices))
-        results.extend(self._process_accessory_results(accessories))
-        
-        return JsonResponse({'results': results})
+        try:
+            # Search devices with optimized queries
+            devices = self._search_devices(query)
+            
+            # Search accessories with optimized queries
+            accessories = self._search_accessories(query)
+            
+            # Process and combine results
+            results = []
+            results.extend(self._process_device_results(devices))
+            results.extend(self._process_accessory_results(accessories))
+            
+            return JsonResponse({'results': results})
+            
+        except Exception as e:
+            # Log the error and return empty results
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Search error: {str(e)}")
+            return JsonResponse({'results': [], 'error': 'Search temporarily unavailable'})
     
     def _search_devices(self, query):
         """
@@ -181,6 +190,7 @@ class SearchProductsView(View):
             available=True
         ).filter(
             models.Q(name__icontains=query) |
+            models.Q(brand__icontains=query) |
             models.Q(device_type__name__icontains=query)
         ).select_related('device_type').prefetch_related(
             'color_stocks'
@@ -199,20 +209,31 @@ class SearchProductsView(View):
         results = []
         
         for device in devices:
-            # Get first available image
-            image_url = self._get_device_image(device)
-            
-            # Get price from first variant
-            price = self._get_device_price(device)
-            
-            results.append({
-                'id': device.device_ref,
-                'name': f"{device.brand} {device.model_name}",
-                'type': 'device',
-                'image': image_url,
-                'price': str(price) if price else 'N/A',
-                'url': reverse('product_detail', kwargs={'device_ref': device.device_ref})
-            })
+            try:
+                # Get first available image
+                image_url = self._get_device_image(device)
+                
+                # Get price from first variant
+                price = self._get_device_price(device)
+                
+                # Generate URL safely
+                try:
+                    detail_url = reverse('product_detail', kwargs={'device_ref': device.device_ref})
+                except:
+                    detail_url = f"/products/device/{device.device_ref}/"
+                
+                results.append({
+                    'id': device.device_ref,
+                    'name': f"{device.brand} {device.model_name}",
+                    'type': 'device',
+                    'category': getattr(device.device_type, 'name', 'Unknown'),
+                    'image': image_url,
+                    'price': str(price) if price else 'N/A',
+                    'url': detail_url
+                })
+            except Exception as e:
+                # Skip this device if there's an error
+                continue
         
         return results
     
@@ -229,17 +250,28 @@ class SearchProductsView(View):
         results = []
         
         for accessory in accessories:
-            # Get first available image
-            image_url = self._get_accessory_image(accessory)
-            
-            results.append({
-                'id': accessory.device_ref,
-                'name': accessory.name,
-                'type': 'accessory',
-                'image': image_url,
-                'price': str(accessory.price) if accessory.price else 'N/A',
-                'url': reverse('accessory_detail', kwargs={'device_ref': accessory.device_ref})
-            })
+            try:
+                # Get first available image
+                image_url = self._get_accessory_image(accessory)
+                
+                # Generate URL safely
+                try:
+                    detail_url = reverse('accessory_detail', kwargs={'device_ref': accessory.device_ref})
+                except:
+                    detail_url = f"/accessories/{accessory.device_ref}/"
+                
+                results.append({
+                    'id': accessory.device_ref,
+                    'name': accessory.name,
+                    'type': 'accessory',
+                    'category': getattr(accessory.device_type, 'name', 'Unknown'),
+                    'image': image_url,
+                    'price': str(accessory.final_price_bdt) if hasattr(accessory, 'final_price_bdt') else str(accessory.price),
+                    'url': detail_url
+                })
+            except Exception as e:
+                # Skip this accessory if there's an error
+                continue
         
         return results
     
@@ -253,12 +285,15 @@ class SearchProductsView(View):
         Returns:
             str or None: Image URL or None if no image found
         """
-        if device.variants.exists():
-            for variant in device.variants.all():
-                if variant.color_stocks.exists():
-                    color_stock = variant.color_stocks.first()
-                    if color_stock.image_url:
-                        return color_stock.image_url
+        try:
+            if hasattr(device, 'variants') and device.variants.exists():
+                for variant in device.variants.all():
+                    if hasattr(variant, 'color_stocks') and variant.color_stocks.exists():
+                        color_stock = variant.color_stocks.first()
+                        if color_stock and color_stock.image_url:
+                            return color_stock.image_url.url if hasattr(color_stock.image_url, 'url') else str(color_stock.image_url)
+        except Exception:
+            pass
         return None
     
     def _get_accessory_image(self, accessory):
@@ -271,10 +306,13 @@ class SearchProductsView(View):
         Returns:
             str or None: Image URL or None if no image found
         """
-        if accessory.color_stocks.exists():
-            color_stock = accessory.color_stocks.first()
-            if color_stock.image_url:
-                return color_stock.image_url
+        try:
+            if hasattr(accessory, 'color_stocks') and accessory.color_stocks.exists():
+                color_stock = accessory.color_stocks.first()
+                if color_stock and color_stock.image_url:
+                    return color_stock.image_url.url if hasattr(color_stock.image_url, 'url') else str(color_stock.image_url)
+        except Exception:
+            pass
         return None
     
     def _get_device_price(self, device):
@@ -287,10 +325,663 @@ class SearchProductsView(View):
         Returns:
             Decimal or None: Price or None if no variant found
         """
-        if device.variants.exists():
-            return device.variants.first().price
+        try:
+            if hasattr(device, 'variants') and device.variants.exists():
+                variant = device.variants.first()
+                if hasattr(variant, 'final_price_bdt'):
+                    return variant.final_price_bdt
+                elif hasattr(variant, 'price'):
+                    return variant.price
+        except Exception:
+            pass
         return None
+
+
+class ProductDataRetrievalView(View):
+    """
+    Comprehensive view for retrieving product data from Device and Accessorise models.
+    Demonstrates various data retrieval patterns and methods.
+    """
     
+    def get(self, request, *args, **kwargs):
+        """
+        Handle GET request to retrieve and display product data.
+        Supports various query parameters for filtering and data selection.
+        """
+        # Get query parameters
+        data_type = request.GET.get('type', 'all')  # 'devices', 'accessories', 'all'
+        include_variants = request.GET.get('variants', 'true').lower() == 'true'
+        include_colors = request.GET.get('colors', 'true').lower() == 'true'
+        include_features = request.GET.get('features', 'false').lower() == 'true'
+        format_type = request.GET.get('format', 'json')  # 'json', 'html'
+        limit = int(request.GET.get('limit', 50))
+        
+        # Initialize data containers
+        data = {
+            'devices': [],
+            'accessories': [],
+            'summary': {},
+            'metadata': {
+                'total_devices': 0,
+                'total_accessories': 0,
+                'available_devices': 0,
+                'available_accessories': 0,
+                'featured_count': 0
+            }
+        }
+        
+        # Retrieve device data
+        if data_type in ['devices', 'all']:
+            data['devices'] = self._get_device_data(
+                include_variants=include_variants,
+                include_colors=include_colors,
+                include_features=include_features,
+                limit=limit
+            )
+            data['metadata']['total_devices'] = Device.objects.count()
+            data['metadata']['available_devices'] = Device.objects.filter(available=True).count()
+        
+        # Retrieve accessory data
+        if data_type in ['accessories', 'all']:
+            data['accessories'] = self._get_accessory_data(
+                include_colors=include_colors,
+                include_features=include_features,
+                limit=limit
+            )
+            data['metadata']['total_accessories'] = Accessorise.objects.count()
+            data['metadata']['available_accessories'] = Accessorise.objects.filter(available=True).count()
+        
+        # Calculate summary statistics
+        data['summary'] = self._calculate_summary_statistics()
+        data['metadata']['featured_count'] = self._get_featured_count()
+        
+        # Return response based on format
+        if format_type == 'html':
+            return render(request, 'product/product_data.html', {'data': data})
+        else:
+            return JsonResponse(data, cls=DecimalEncoder)
+    
+    def _get_device_data(self, include_variants=True, include_colors=True, include_features=False, limit=50):
+        """
+        Retrieve comprehensive device data with optional related information.
+        
+        Args:
+            include_variants (bool): Include variant information
+            include_colors (bool): Include color stock information
+            include_features (bool): Include detailed features
+            limit (int): Maximum number of devices to retrieve
+            
+        Returns:
+            list: List of device data dictionaries
+        """
+        # Base queryset with optimized prefetching
+        queryset = Device.objects.select_related('device_type')
+        
+        if include_variants:
+            queryset = queryset.prefetch_related(
+                Prefetch(
+                    'variants',
+                    queryset=DeviceVariant.objects.select_related('device').prefetch_related(
+                        'color_stocks' if include_colors else Prefetch('color_stocks', queryset=ColorStock.objects.none())
+                    )
+                )
+            )
+        
+        if include_features:
+            queryset = queryset.prefetch_related(
+                'body_info',
+                'display_info',
+                'platform_info'
+            )
+        
+        devices = queryset[:limit]
+        device_data = []
+        
+        for device in devices:
+            device_info = {
+                'device_ref': device.device_ref,
+                'brand': device.brand,
+                'model_name': device.model_name,
+                'made_by': device.made_by,
+                'available': device.available,
+                'is_featured': device.is_featured,
+                'device_type': {
+                    'id': device.device_type.id,
+                    'name': device.device_type.name
+                },
+                'profit_margin': float(device.profit_margin),
+                'delivery_costs': {
+                    'dhaka': float(device.delivery_in_dhaka),
+                    'outside_dhaka': float(device.delivery_out_dhaka)
+                },
+                'description': device.description,
+                'created_at': device.created_at.isoformat(),
+                'updated_at': device.updated_at.isoformat()
+            }
+            
+            # Add variant information
+            if include_variants and hasattr(device, 'variants'):
+                device_info['variants'] = self._get_device_variants(device, include_colors)
+                device_info['price_range'] = self._calculate_device_price_range(device)
+            
+            # Add feature information
+            if include_features:
+                device_info['features'] = self._get_device_features(device)
+            
+            # Add stock information
+            device_info['stock_info'] = self._get_device_stock_info(device)
+            
+            device_data.append(device_info)
+        
+        return device_data
+    
+    def _get_device_variants(self, device, include_colors=True):
+        """
+        Get variant information for a device.
+        
+        Args:
+            device (Device): Device instance
+            include_colors (bool): Include color stock information
+            
+        Returns:
+            list: List of variant dictionaries
+        """
+        variants = []
+        
+        for variant in device.variants.all():
+            variant_info = {
+                'id': variant.id,
+                'ram': variant.ram,
+                'storage': variant.storage,
+                'price': float(variant.price),
+                'final_price_bdt': float(variant.final_price_bdt),
+                'created_at': variant.created_at.isoformat()
+            }
+            
+            if include_colors:
+                variant_info['colors'] = []
+                for color_stock in variant.color_stocks.all():
+                    color_info = {
+                        'id': color_stock.id,
+                        'name': color_stock.name,
+                        'stock': color_stock.stock,
+                        'image_url': color_stock.image_url.url if color_stock.image_url else None,
+                        'in_stock': color_stock.stock > 0
+                    }
+                    variant_info['colors'].append(color_info)
+                
+                variant_info['total_stock'] = sum(cs.stock for cs in variant.color_stocks.all())
+            
+            variants.append(variant_info)
+        
+        return variants
+    
+    def _get_device_features(self, device):
+        """
+        Get detailed feature information for a device.
+        
+        Args:
+            device (Device): Device instance
+            
+        Returns:
+            dict: Dictionary containing feature information
+        """
+        features = {}
+        
+        # Body information
+        if hasattr(device, 'body_info'):
+            body = device.body_info
+            features['body'] = {
+                'dimensions': body.dimensions,
+                'weight': body.weight,
+                'build': body.build,
+                'sim_options': body.sim_options,
+                'ip_rating': body.ip_rating,
+                'drop_resistance': body.drop_resistance,
+                'military_grade_cert': body.military_grade_cert,
+                'disclaimer': body.disclaimer
+            }
+        
+        # Display information
+        if hasattr(device, 'display_info'):
+            display = device.display_info
+            features['display'] = {
+                'type': display.display_type,
+                'size': display.size,
+                'screen_to_body_ratio': display.screen_to_body_ratio,
+                'resolution': display.resolution,
+                'aspect_ratio': display.aspect_ratio,
+                'pixel_density': display.pixel_density,
+                'refresh_rate': display.refresh_rate,
+                'protection': display.protection
+            }
+        
+        # Platform information
+        if hasattr(device, 'platform_info'):
+            platform = device.platform_info
+            features['platform'] = {
+                'os': platform.os,
+                'chipset_v1': platform.chipset_version_1,
+                'chipset_v2': platform.chipset_version_2,
+                'cpu_v1': platform.cpu_version_1,
+                'cpu_v2': platform.cpu_version_2,
+                'gpu': platform.gpu
+            }
+        
+        return features
+    
+    def _get_accessory_data(self, include_colors=True, include_features=False, limit=50):
+        """
+        Retrieve comprehensive accessory data.
+        
+        Args:
+            include_colors (bool): Include color stock information
+            include_features (bool): Include detailed features
+            limit (int): Maximum number of accessories to retrieve
+            
+        Returns:
+            list: List of accessory data dictionaries
+        """
+        # Base queryset with optimized prefetching
+        queryset = Accessorise.objects.select_related('device_type')
+        
+        if include_colors:
+            queryset = queryset.prefetch_related('color_stocks')
+        
+        if include_features:
+            queryset = queryset.prefetch_related('features')
+        
+        accessories = queryset[:limit]
+        accessory_data = []
+        
+        for accessory in accessories:
+            accessory_info = {
+                'device_ref': accessory.device_ref,
+                'name': accessory.name,
+                'model': accessory.model,
+                'brand': accessory.brand,
+                'is_featured': accessory.is_featured,
+                'available': accessory.available,
+                'device_type': {
+                    'id': accessory.device_type.id,
+                    'name': accessory.device_type.name
+                },
+                'price': float(accessory.price),
+                'profit_margin': float(accessory.profit_margin),
+                'final_price_bdt': float(accessory.final_price_bdt),
+                'discount': float(accessory.discount),
+                'delivery_costs': {
+                    'dhaka': float(accessory.delivery_in_dhaka),
+                    'outside_dhaka': float(accessory.delivery_out_dhaka)
+                },
+                'description': accessory.description,
+                'created_at': accessory.created_at.isoformat(),
+                'updated_at': accessory.updated_at.isoformat()
+            }
+            
+            # Add color information
+            if include_colors:
+                accessory_info['colors'] = []
+                total_stock = 0
+                
+                for color_stock in accessory.color_stocks.all():
+                    color_info = {
+                        'id': color_stock.id,
+                        'name': color_stock.name,
+                        'stock': color_stock.stock,
+                        'image_url': color_stock.image_url.url if color_stock.image_url else None,
+                        'in_stock': color_stock.stock > 0
+                    }
+                    accessory_info['colors'].append(color_info)
+                    total_stock += color_stock.stock
+                
+                accessory_info['total_stock'] = total_stock
+            
+            # Add feature information
+            if include_features and hasattr(accessory, 'features'):
+                accessory_info['features'] = self._get_accessory_features(accessory)
+            
+            accessory_data.append(accessory_info)
+        
+        return accessory_data
+    
+    def _get_accessory_features(self, accessory):
+        """
+        Get detailed feature information for an accessory.
+        
+        Args:
+            accessory (Accessorise): Accessory instance
+            
+        Returns:
+            dict: Dictionary containing feature information
+        """
+        if not hasattr(accessory, 'features'):
+            return {}
+        
+        features = accessory.features
+        return {
+            'brand': features.brand,
+            'speaker': features.speaker,
+            'model': features.model,
+            'made_by': features.made_by,
+            'weight': features.weight,
+            'battery': features.battery,
+            'charging_port': features.charging_port,
+            'charging': features.Charging,
+            'charging_time': features.charging_time,
+            'working_time': features.working_time,
+            'dimensions': features.dimensions,
+            'display': features.display,
+            'resolution': features.resolution,
+            'os': features.os,
+            'processor': features.processor,
+            'memory': features.memory,
+            'connectivity': features.connectivity,
+            'sensors': features.sensors,
+            'warranty': features.warranty,
+            'other_info': features.other_info
+        }
+    
+    def _calculate_device_price_range(self, device):
+        """
+        Calculate price range for a device based on its variants.
+        
+        Args:
+            device (Device): Device instance
+            
+        Returns:
+            dict: Price range information
+        """
+        if not device.variants.exists():
+            return {'min_price': None, 'max_price': None, 'variant_count': 0}
+        
+        prices = [variant.final_price_bdt for variant in device.variants.all()]
+        return {
+            'min_price': float(min(prices)),
+            'max_price': float(max(prices)),
+            'variant_count': len(prices),
+            'price_difference': float(max(prices) - min(prices)) if len(prices) > 1 else 0
+        }
+    
+    def _get_device_stock_info(self, device):
+        """
+        Get stock information for a device.
+        
+        Args:
+            device (Device): Device instance
+            
+        Returns:
+            dict: Stock information
+        """
+        total_stock = 0
+        variant_count = 0
+        color_count = 0
+        
+        for variant in device.variants.all():
+            variant_count += 1
+            for color_stock in variant.color_stocks.all():
+                total_stock += color_stock.stock
+                color_count += 1
+        
+        return {
+            'total_stock': total_stock,
+            'variant_count': variant_count,
+            'color_count': color_count,
+            'in_stock': total_stock > 0
+        }
+    
+    def _calculate_summary_statistics(self):
+        """
+        Calculate summary statistics for all products.
+        
+        Returns:
+            dict: Summary statistics
+        """
+        from django.db.models import Avg, Count, Sum
+        
+        # Device statistics
+        device_stats = Device.objects.aggregate(
+            total_devices=Count('device_ref'),
+            available_devices=Count('device_ref', filter=Q(available=True)),
+            featured_devices=Count('device_ref', filter=Q(is_featured=True)),
+            avg_profit_margin=Avg('profit_margin')
+        )
+        
+        # Accessory statistics
+        accessory_stats = Accessorise.objects.aggregate(
+            total_accessories=Count('device_ref'),
+            available_accessories=Count('device_ref', filter=Q(available=True)),
+            featured_accessories=Count('device_ref', filter=Q(is_featured=True)),
+            avg_price=Avg('price'),
+            avg_profit_margin=Avg('profit_margin')
+        )
+        
+        # Stock statistics
+        device_stock = ColorStock.objects.aggregate(
+            total_device_stock=Sum('stock')
+        )
+        
+        accessory_stock = AccessoryColorStock.objects.aggregate(
+            total_accessory_stock=Sum('stock')
+        )
+        
+        # Category statistics
+        category_stats = Category.objects.annotate(
+            device_count=Count('devices', filter=Q(devices__available=True)),
+            accessory_count=Count('accessorise_set', filter=Q(accessorise_set__available=True))
+        ).values('id', 'name', 'device_count', 'accessory_count')
+        
+        return {
+            'devices': device_stats,
+            'accessories': accessory_stats,
+            'stock': {
+                'total_device_stock': device_stock['total_device_stock'] or 0,
+                'total_accessory_stock': accessory_stock['total_accessory_stock'] or 0
+            },
+            'categories': list(category_stats)
+        }
+    
+    def _get_featured_count(self):
+        """
+        Get count of featured products.
+        
+        Returns:
+            dict: Featured product counts
+        """
+        return {
+            'featured_devices': Device.objects.filter(is_featured=True, available=True).count(),
+            'featured_accessories': Accessorise.objects.filter(is_featured=True, available=True).count()
+        }
+
+
+class DecimalEncoder(DjangoJSONEncoder):
+    """
+    Custom JSON encoder to handle Decimal fields.
+    """
+    def default(self, obj):
+        if isinstance(obj, Decimal):
+            return float(obj)
+        return super().default(obj)
+
+
+class ProductAnalyticsView(View):
+    """
+    View for product analytics and reporting.
+    """
+    
+    def get(self, request, *args, **kwargs):
+        """
+        Generate product analytics report.
+        """
+        analytics_data = {
+            'inventory_analysis': self._get_inventory_analysis(),
+            'price_analysis': self._get_price_analysis(),
+            'brand_analysis': self._get_brand_analysis(),
+            'category_analysis': self._get_category_analysis(),
+            'stock_alerts': self._get_stock_alerts()
+        }
+        
+        return JsonResponse(analytics_data, cls=DecimalEncoder)
+    
+    def _get_inventory_analysis(self):
+        """Get inventory analysis data."""
+        from django.db.models import Sum, Count, Avg
+        
+        # Device inventory
+        device_inventory = Device.objects.aggregate(
+            total_devices=Count('device_ref'),
+            available_devices=Count('device_ref', filter=Q(available=True)),
+            total_variants=Count('variants'),
+            avg_variants_per_device=Avg('variants__id')
+        )
+        
+        # Accessory inventory
+        accessory_inventory = Accessorise.objects.aggregate(
+            total_accessories=Count('device_ref'),
+            available_accessories=Count('device_ref', filter=Q(available=True))
+        )
+        
+        # Stock levels
+        device_stock = ColorStock.objects.aggregate(
+            total_stock=Sum('stock'),
+            zero_stock_items=Count('id', filter=Q(stock=0)),
+            low_stock_items=Count('id', filter=Q(stock__lte=5, stock__gt=0))
+        )
+        
+        accessory_stock = AccessoryColorStock.objects.aggregate(
+            total_stock=Sum('stock'),
+            zero_stock_items=Count('id', filter=Q(stock=0)),
+            low_stock_items=Count('id', filter=Q(stock__lte=5, stock__gt=0))
+        )
+        
+        return {
+            'devices': device_inventory,
+            'accessories': accessory_inventory,
+            'stock': {
+                'devices': device_stock,
+                'accessories': accessory_stock
+            }
+        }
+    
+    def _get_price_analysis(self):
+        """Get price analysis data."""
+        from django.db.models import Min, Max, Avg
+        
+        # Device price analysis
+        device_prices = DeviceVariant.objects.aggregate(
+            min_price=Min('price'),
+            max_price=Max('price'),
+            avg_price=Avg('price')
+        )
+        
+        # Accessory price analysis
+        accessory_prices = Accessorise.objects.aggregate(
+            min_price=Min('price'),
+            max_price=Max('price'),
+            avg_price=Avg('price')
+        )
+        
+        return {
+            'devices': device_prices,
+            'accessories': accessory_prices
+        }
+    
+    def _get_brand_analysis(self):
+        """Get brand analysis data."""
+        from django.db.models import Count
+        
+        # Device brands
+        device_brands = Device.objects.values('brand').annotate(
+            count=Count('device_ref'),
+            available_count=Count('device_ref', filter=Q(available=True))
+        ).order_by('-count')
+        
+        # Accessory brands
+        accessory_brands = Accessorise.objects.values('brand').annotate(
+            count=Count('device_ref'),
+            available_count=Count('device_ref', filter=Q(available=True))
+        ).order_by('-count')
+        
+        return {
+            'devices': list(device_brands),
+            'accessories': list(accessory_brands)
+        }
+    
+    def _get_category_analysis(self):
+        """Get category analysis data."""
+        from django.db.models import Count
+        
+        categories = Category.objects.annotate(
+            device_count=Count('devices'),
+            accessory_count=Count('accessorise_set'),
+            available_device_count=Count('devices', filter=Q(devices__available=True)),
+            available_accessory_count=Count('accessorise_set', filter=Q(accessorise_set__available=True))
+        ).values(
+            'id', 'name', 'device_count', 'accessory_count',
+            'available_device_count', 'available_accessory_count'
+        )
+        
+        return list(categories)
+    
+    def _get_stock_alerts(self):
+        """Get stock alert data."""
+        # Low stock devices
+        low_stock_devices = ColorStock.objects.filter(
+            stock__lte=5, stock__gt=0
+        ).select_related('variant__device').values(
+            'variant__device__device_ref',
+            'variant__device__brand',
+            'variant__device__model_name',
+            'variant__ram',
+            'variant__storage',
+            'name',
+            'stock'
+        )
+        
+        # Out of stock devices
+        out_of_stock_devices = ColorStock.objects.filter(
+            stock=0
+        ).select_related('variant__device').values(
+            'variant__device__device_ref',
+            'variant__device__brand',
+            'variant__device__model_name',
+            'variant__ram',
+            'variant__storage',
+            'name'
+        )
+        
+        # Low stock accessories
+        low_stock_accessories = AccessoryColorStock.objects.filter(
+            stock__lte=5, stock__gt=0
+        ).select_related('accessory').values(
+            'accessory__device_ref',
+            'accessory__name',
+            'accessory__brand',
+            'name',
+            'stock'
+        )
+        
+        # Out of stock accessories
+        out_of_stock_accessories = AccessoryColorStock.objects.filter(
+            stock=0
+        ).select_related('accessory').values(
+            'accessory__device_ref',
+            'accessory__name',
+            'accessory__brand',
+            'name'
+        )
+        
+        return {
+            'low_stock': {
+                'devices': list(low_stock_devices),
+                'accessories': list(low_stock_accessories)
+            },
+            'out_of_stock': {
+                'devices': list(out_of_stock_devices),
+                'accessories': list(out_of_stock_accessories)
+            }
+        }
+
 
 class AllProductsView(View):
     template_name = 'product/all_products.html'
