@@ -1,4 +1,5 @@
 {% extends "base.html" %} 
+{% load accessory_filters %}
 {% block content %}
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
   <!-- Debug Output -->
@@ -71,7 +72,7 @@
           @click="switching = true; setTimeout(() => { switching = false }, 150)"
         />
       </div>
-    </div>
+    </div> 
 
     <!-- Product Details -->
     <div class="w-full lg:w-1/2 p-4 lg:p-0">
@@ -95,8 +96,16 @@
           class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full w-fit"
           x-show="getColorStock(selectedColor) <= 0"
         >Out of Stock</span>
-        <span class="text-gray-500 text-xs sm:text-sm break-all">Product Code: {{ accessory.device_ref|upper|default:"N/A" }}</span>
+        {% comment %} <span class="text-gray-500 text-xs sm:text-sm break-all">Product Code: {{ accessory.device_ref|upper|default:"N/A" }}</span> {% endcomment %}
       </div>
+
+      <p class="text-xl sm:text-xl lg:text-xl  text-gray-900 mt-6 mb-4 tracking-tight leading-tight"> Model : 
+        {% with models=accessory.model|default:"No model available"|split:"," %}
+          {% for model in models %}
+            <span class="inline-block bg-gray-100 rounded-full px-3 py-1 text-sm font-semibold text-gray-700 mr-2 mb-2">{{ model|trim }}</span>
+          {% endfor %}
+        {% endwith %}
+      </p>
 
       <!-- Color Selection -->
       <div class="mt-6">
