@@ -4,7 +4,7 @@ from Accessories.views import AccessoryDetailView
 from Cart.views import AddToCartView, ApplyCouponView, CartView, ClearCartView, RemoveFromCartView, UpdateCartView
 from Order.views import CheckoutView, CustomerOrdersView, OrderView
 from products.views import ProductDetailView
-from .views import  HomeView, OfferingView, SearchProductsView, AllProductsView
+from .views import  HomeView, OfferingView, SearchProductsView, AllProductsView, AdminLogsView
 
 urlpatterns = [
     # Add other URL patterns as needed
@@ -33,4 +33,8 @@ urlpatterns = [
     path('order-confirmation/<str:order_ref>/', TemplateView.as_view(template_name='order/confirmation.html'), name='order_confirmation'),
     path('orders/', CustomerOrdersView.as_view(), name='customer_orders'),
     path('order/<str:order_ref>/', OrderView.as_view(), name='order_detail'),
+    
+    
+     # Admin URLs
+    path('system/logs/', AdminLogsView.as_view(), name='admin_logs'),
 ]

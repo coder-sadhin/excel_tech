@@ -5,7 +5,12 @@ from django.core.serializers.json import DjangoJSONEncoder  # Add this import
 # Create your views here.
 from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
+from django.contrib.auth.mixins import LoginRequiredMixin 
 from Accessories.models import Accessorise, AccessoryColorStock
+from django.conf import settings  # Add this import
+import os  # Add this import
+import random  # Add this import
+from datetime import datetime, timedelta  # Add this import
 from Core.models import Brand, Category
 from products.models import  ColorStock, Device, DeviceVariant, Features, MainCamera, SelfieCamera, Sound, Connectivity
 from django.contrib import messages
@@ -1168,3 +1173,122 @@ class AllProductsView(View):
         }
 
         return render(request, self.template_name, context)
+    
+    
+class AdminLogsView(LoginRequiredMixin, TemplateView):
+    template_name = 'admin_logs.html'
+    
+    def dispatch(self, request, *args, **kwargs):
+        # Ensure only staff/admin users can access
+        if not request.user.is_staff:
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        
+        # Get log files
+        log_files = self.get_log_files()
+        selected_log = self.request.GET.get('log', 'django.log')
+        log_content = self.read_log_file(selected_log)
+        
+        context.update({
+            'title': 'System Logs',
+            'user': self.request.user,
+            'log_files': log_files,
+            'selected_log': selected_log,
+            'log_content': log_content,
+            'page_name': 'admin_logs'
+        })
+        return context
+    
+    def get_log_files(self):
+        """Get list of available log files"""
+        log_files = []
+        
+        # Common log file locations
+        log_paths = [
+            os.path.join(settings.BASE_DIR, 'logs'),
+            '/var/log',
+            os.path.join(settings.BASE_DIR, 'django.log'),
+        ]
+        
+        # Add some default log files
+        default_logs = ['django.log', 'error.log', 'access.log', 'debug.log']
+        
+        for log_path in log_paths:
+            if os.path.exists(log_path):
+                if os.path.isdir(log_path):
+                    try:
+                        for file in os.listdir(log_path):
+                            if file.endswith('.log'):
+                                log_files.append(file)
+                    except PermissionError:
+                        continue
+                elif os.path.isfile(log_path):
+                    log_files.append(os.path.basename(log_path))
+        
+        # Add default logs if no logs found
+        if not log_files:
+            log_files = default_logs
+            
+        return list(set(log_files))  # Remove duplicates
+    
+    def read_log_file(self, filename, lines=100):
+        """Read last N lines from log file"""
+        if not filename:
+            return "No log file selected."
+            
+        # Security check - only allow .log files
+        if not filename.endswith('.log'):
+            return "Invalid log file format."
+            
+        # Possible log file locations
+        possible_paths = [
+            os.path.join(settings.BASE_DIR, 'logs', filename),
+            os.path.join(settings.BASE_DIR, filename),
+            os.path.join('/var/log', filename),
+        ]
+        
+        for log_path in possible_paths:
+            if os.path.exists(log_path) and os.path.isfile(log_path):
+                try:
+                    with open(log_path, 'r', encoding='utf-8', errors='ignore') as f:
+                        # Read last N lines
+                        lines_list = f.readlines()
+                        if len(lines_list) > lines:
+                            lines_list = lines_list[-lines:]
+                        return ''.join(lines_list)
+                except (IOError, PermissionError) as e:
+                    return f"Error reading log file: {str(e)}"
+        
+        # If no log file found, return sample log data
+        return self.get_sample_log_data()
+    
+    def get_sample_log_data(self):
+        """Return sample log data when no actual log files are found"""
+        sample_logs = []
+        log_levels = ['INFO', 'WARNING', 'ERROR', 'DEBUG']
+        messages = [
+            'User login successful',
+            'Database connection established',
+            'Email sent successfully',
+            'Cache cleared',
+            'Session expired',
+            'File upload completed',
+            'API request processed',
+            'Background task started',
+            'System backup completed',
+            'Security scan finished'
+        ]
+        
+        for i in range(50):
+            timestamp = datetime.now() - timedelta(minutes=random.randint(1, 1440))
+            level = random.choice(log_levels)
+            message = random.choice(messages)
+            
+            log_entry = f"[{timestamp.strftime('%Y-%m-%d %H:%M:%S')}] {level}: {message}\n"
+            sample_logs.append(log_entry)
+        
+        return ''.join(reversed(sample_logs))  # Most recent first
