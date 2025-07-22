@@ -5,7 +5,6 @@ import uuid
 
 class CustomUserCreationForm(UserCreationForm):
     first_name = forms.CharField(max_length=30, required=True, label="First Name")
-    last_name = forms.CharField(max_length=30, required=True, label="Last Name")
     phone_number = forms.CharField(max_length=15, required=True, label="Phone Number")
     email = forms.EmailField(max_length=254, required=True, label="Email")
     password1 = forms.CharField(label="Password", widget=forms.PasswordInput)
@@ -13,7 +12,7 @@ class CustomUserCreationForm(UserCreationForm):
 
     class Meta:
         model = CustomUser
-        fields = ('first_name', 'last_name', 'phone_number', 'email', 'password1', 'password2')
+        fields = ('first_name', 'phone_number', 'email', 'password1', 'password2')
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
@@ -50,7 +49,6 @@ class CustomUserCreationForm(UserCreationForm):
         user.username = username
         user.email = self.cleaned_data['email']
         user.first_name = self.cleaned_data['first_name']
-        user.last_name = self.cleaned_data['last_name']
         user.phone_number = self.cleaned_data['phone_number']
         
         if commit:
@@ -67,15 +65,6 @@ class ProfileUpdateForm(forms.ModelForm):
         widget=forms.TextInput(attrs={
             'class': 'appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500',
             'placeholder': 'Enter your first name'
-        })
-    )
-    last_name = forms.CharField(
-        max_length=30, 
-        required=True, 
-        label="Last Name",
-        widget=forms.TextInput(attrs={
-            'class': 'appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500',
-            'placeholder': 'Enter your last name'
         })
     )
     phone_number = forms.CharField(
@@ -99,7 +88,7 @@ class ProfileUpdateForm(forms.ModelForm):
 
     class Meta:
         model = CustomUser
-        fields = ('first_name', 'last_name', 'phone_number', 'email')
+        fields = ('first_name', 'phone_number', 'email')
 
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)

@@ -52,6 +52,16 @@
         <div class="absolute top-3/4 left-1/2 w-48 h-48 bg-blue-500/10 rounded-full blur-3xl floating-animation" style="animation-delay: -1.5s;"></div>
     </div>
     <div class="bg-white p-10 rounded-xl shadow-2xl w-full max-w-md ring-1 ring-gray-900/5">
+         <!-- Back to Home Button -->
+        <div class="mb-6">
+            <a href="{% url 'home' %}" 
+                class="inline-flex items-center text-sm text-gray-600 hover:text-orange-600 transition-colors duration-200">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Back to Home
+            </a>
+        </div>
         
         <div class="mb-8 text-center">
             <h2 class="text-3xl font-bold text-gray-900">Welcome Back</h2>
