@@ -6,7 +6,7 @@ from django.views.generic.detail import DetailView
 from django.views.generic import TemplateView, View
 from Accessories.models import Accessorise
 from Core.models import Brand, Category
-from .models import  Device, Features, MainCamera, SelfieCamera, Sound, Connectivity
+from .models import Device, Features, MainCamera, SelfieCamera, Sound, Connectivity
 from django.contrib import messages
 from itertools import chain
 from operator import attrgetter
@@ -17,6 +17,18 @@ from django.db.models import Prefetch
 from django.contrib.contenttypes.models import ContentType
 from typing import Optional
 
+# Additional imports for logging system
+import logging
+import time
+from django.core.exceptions import ObjectDoesNotExist
+from django.http import Http404
+
+# Initialize loggers
+logger = logging.getLogger('products')
+performance_logger = logging.getLogger('performance')
+security_logger = logging.getLogger('security')
+
+
 # this is the view for the product detail page
 class ProductDetailView(DetailView):
     model = Device
@@ -26,72 +38,202 @@ class ProductDetailView(DetailView):
     slug_url_kwarg = 'device_ref'
 
     def get_queryset(self):
-        return Device.objects.select_related(
-            'device_type', 'platform_info', 'display_info', 'body_info'
-        ).prefetch_related(
-            'variants', 'main_camera_info', 'selfie_camera_info',
-            'sound_info', 'connectivity_info', 'features_info', 'batteries',
-            'variants__color_stocks'
-        )
+        """Override get_queryset with proper error handling and logging"""
+        start_time = time.time()
+        
+        try:
+            queryset = Device.objects.select_related(
+                'device_type', 'platform_info', 'display_info', 'body_info'
+            ).prefetch_related(
+                'variants', 'main_camera_info', 'selfie_camera_info',
+                'sound_info', 'connectivity_info', 'features_info', 'batteries',
+                'variants__color_stocks'
+            )
+            
+            query_time = time.time() - start_time
+            performance_logger.info(f"Device queryset built in {query_time:.4f}s")
+            logger.debug("Device queryset prepared with optimized relations")
+            
+            return queryset
+            
+        except Exception as e:
+            logger.error(f"Error building queryset: {str(e)}", exc_info=True)
+            # Return basic queryset as fallback
+            return Device.objects.all()
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        device = self.get_object()
-
-        # Add variants to context
-        variants = device.variants.all().order_by('price')
-        context['variants'] = variants
-
-        # Set default color from the first variant's color_stocks
-        default_color: Optional[str] = 'Unknown'
-        if variants.exists():
-            first_variant = variants.first()
-            color_stock = first_variant.color_stocks.first()
-            if color_stock and color_stock.name:
-                default_color = color_stock.name
-        context['default_color'] = default_color
-
-        # One-to-one relationships
-        try:
-            context['main_cameras'] = device.main_camera_info
-        except MainCamera.DoesNotExist:
-            context['main_cameras'] = None
-
-        try:
-            context['selfie_cameras'] = device.selfie_camera_info
-        except SelfieCamera.DoesNotExist:
-            context['selfie_cameras'] = None
-
-        try:
-            context['sound_info'] = device.sound_info
-        except Sound.DoesNotExist:
-            context['sound_info'] = None
-
-        try:
-            context['connectivity_info'] = device.connectivity_info
-        except Connectivity.DoesNotExist:
-            context['connectivity_info'] = None
-
-        try:
-            context['features_info'] = device.features_info
-        except Features.DoesNotExist:
-            context['features_info'] = None
-            
-        context['batteries'] = [device.batteries] if hasattr(device, 'batteries') else []
+        start_time = time.time()
+        device_ref = self.kwargs.get('device_ref')
+        logger.info("Entering ProductDetailView for device_ref: %s", device_ref)
         
-        # Welcome message
-        if self.request.user.is_authenticated:
-            context['welcome_message'] = f"Welcome, {self.request.user.first_name} ({self.request.user.email})!"
+        try:
+            context = super().get_context_data(**kwargs)
+            device = self.get_object()
+            logger.debug("Fetched Device object: %s", device)
+
+            # Add variants to context with error handling
+            try:
+                variants = device.variants.all().order_by('price')
+                context['variants'] = variants
+                logger.debug("Device variants fetched: %d", variants.count())
+            except Exception as e:
+                logger.warning(f"Error fetching variants for device {device.device_ref}: {str(e)}")
+                context['variants'] = []
+
+            # Set default color from the first variant's color_stocks
+            default_color: Optional[str] = 'Unknown'
+            try:
+                if context['variants']:
+                    first_variant = context['variants'].first()
+                    if first_variant and hasattr(first_variant, 'color_stocks'):
+                        color_stock = first_variant.color_stocks.first()
+                        if color_stock and hasattr(color_stock, 'name') and color_stock.name:
+                            default_color = color_stock.name
+            except Exception as e:
+                logger.warning(f"Error setting default color for device {device.device_ref}: {str(e)}")
+                
+            context['default_color'] = default_color
+            logger.debug("Default color set: %s", default_color)
+
+            # One-to-one relationships with proper error handling
+            try:
+                context['main_cameras'] = device.main_camera_info
+            except (MainCamera.DoesNotExist, AttributeError):
+                context['main_cameras'] = None
+                logger.warning("MainCamera info not found for device %s", device.device_ref)
+
+            try:
+                context['selfie_cameras'] = device.selfie_camera_info
+            except (SelfieCamera.DoesNotExist, AttributeError):
+                context['selfie_cameras'] = None
+                logger.warning("SelfieCamera info not found for device %s", device.device_ref)
+
+            try:
+                context['sound_info'] = device.sound_info
+            except (Sound.DoesNotExist, AttributeError):
+                context['sound_info'] = None
+                logger.warning("Sound info not found for device %s", device.device_ref)
+
+            try:
+                context['connectivity_info'] = device.connectivity_info
+            except (Connectivity.DoesNotExist, AttributeError):
+                context['connectivity_info'] = None
+                logger.warning("Connectivity info not found for device %s", device.device_ref)
+
+            try:
+                context['features_info'] = device.features_info
+            except (Features.DoesNotExist, AttributeError):
+                context['features_info'] = None
+                logger.warning("Features info not found for device %s", device.device_ref)
+                
+            # Fix batteries handling
+            try:
+                if hasattr(device, 'batteries') and device.batteries:
+                    context['batteries'] = [device.batteries]
+                else:
+                    context['batteries'] = []
+            except Exception as e:
+                logger.warning(f"Error handling batteries for device {device.device_ref}: {str(e)}")
+                context['batteries'] = []
+            
+            # Welcome message
+            try:
+                if self.request.user.is_authenticated:
+                    first_name = getattr(self.request.user, 'first_name', '') or self.request.user.username
+                    email = getattr(self.request.user, 'email', '')
+                    context['welcome_message'] = f"Welcome, {first_name} ({email})!"
+                    security_logger.info("Authenticated user: %s (%s)", self.request.user.username, email)
+                else:
+                    context['welcome_message'] = "Welcome to our site! Please log in or register."
+                    security_logger.info("Anonymous user visited device detail page.")
+            except Exception as e:
+                logger.warning(f"Error creating welcome message: {str(e)}")
+                context['welcome_message'] = "Welcome to our site!"
+
+            # Extra context
+            context['site_title'] = "Mobile Device Shop"
+
+            # Related products with error handling
+            try:
+                context['related_devices'] = Device.objects.filter(
+                    brand=device.brand
+                ).exclude(device_ref=device.device_ref)[:4]
+                logger.debug("Related devices fetched: %d", context['related_devices'].count())
+            except Exception as e:
+                logger.warning(f"Error fetching related devices: {str(e)}")
+                context['related_devices'] = []
+            
+            # Performance log (fixed indentation)
+            duration = time.time() - start_time
+            performance_logger.info("ProductDetailView rendered in %.2f seconds", duration)
+
+            logger.info("Exiting ProductDetailView for device_ref: %s", device.device_ref)
+            
+            return context
+            
+        except Exception as e:
+            # Log the error and return minimal context
+            logger.error(f"Critical error in get_context_data for device_ref {device_ref}: {str(e)}", exc_info=True)
+            
+            # Return minimal safe context
+            try:
+                context = super().get_context_data(**kwargs)
+                context.update({
+                    'variants': [],
+                    'default_color': 'Unknown',
+                    'main_cameras': None,
+                    'selfie_cameras': None,
+                    'sound_info': None,
+                    'connectivity_info': None,
+                    'features_info': None,
+                    'batteries': [],
+                    'welcome_message': "Welcome to our site!",
+                    'site_title': "Mobile Device Shop",
+                    'related_devices': []
+                })
+                return context
+            except Exception as critical_error:
+                logger.critical(f"Critical error creating minimal context: {str(critical_error)}", exc_info=True)
+                raise
+
+    def get(self, request, *args, **kwargs):
+        """Override get method to add comprehensive logging and error handling"""
+        start_time = time.time()
+        device_ref = kwargs.get('device_ref')
+        
+        # Log request details
+        user_info = request.user.username if request.user.is_authenticated else 'Anonymous'
+        ip_address = self._get_client_ip(request)
+        user_agent = request.META.get('HTTP_USER_AGENT', 'Unknown')
+        
+        logger.info(f"Product detail page accessed - Device: {device_ref}, User: {user_info}, IP: {ip_address}")
+        
+        # Security logging
+        security_logger.info(f"Page access - Device: {device_ref}, User: {user_info}, IP: {ip_address}")
+        
+        try:
+            response = super().get(request, *args, **kwargs)
+            
+            # Log successful response
+            total_time = time.time() - start_time
+            performance_logger.info(f"Product detail page served successfully in {total_time:.4f}s - Device: {device_ref}")
+            
+            return response
+            
+        except Http404:
+            logger.warning(f"Product not found (404) - Device: {device_ref}, User: {user_info}")
+            raise
+            
+        except Exception as e:
+            total_time = time.time() - start_time
+            logger.error(f"Error serving product detail page - Device: {device_ref}, Error: {str(e)}, Time: {total_time:.4f}s", exc_info=True)
+            raise
+
+    def _get_client_ip(self, request):
+        """Get client IP address from request"""
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            ip = x_forwarded_for.split(',')[0].strip()
         else:
-            context['welcome_message'] = "Welcome to our site! Please log in or register."
-
-        # Extra context
-        context['site_title'] = "Mobile Device Shop"
-
-        # Related products
-        context['related_devices'] = Device.objects.filter(
-            brand=device.brand
-        ).exclude(device_ref=device.device_ref)[:4]
-
-        return context
-    
+            ip = request.META.get('REMOTE_ADDR', 'Unknown')
+        return ip
