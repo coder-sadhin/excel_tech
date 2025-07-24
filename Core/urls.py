@@ -1,6 +1,6 @@
 from django.urls import path
 from django.views.generic import TemplateView
-from Accessories.views import AccessoryDetailView
+from Accessories.views import AccessoryDetailView, AllAccessoriesView
 from Cart.views import AddToCartView, ApplyCouponView, CartView, ClearCartView, RemoveFromCartView, UpdateCartView
 from Order.views import CheckoutView, CustomerOrdersView, OrderView
 from products.views import ProductDetailView
@@ -13,6 +13,7 @@ urlpatterns = [
     path('search/', SearchProductsView.as_view(), name='search_products'),
 
     path('all-products/', AllProductsView.as_view(), name='all_products'),
+    path('all-accessories/', AllAccessoriesView.as_view(), name='all_accessories'),
 
     # this is the all urls form products app
     path('device/<str:device_ref>/', ProductDetailView.as_view(), name='product_detail'),

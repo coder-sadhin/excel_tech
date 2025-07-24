@@ -197,6 +197,41 @@
                 right: 24px;
             }
         }
+        /* Category Navigation Styles */
+        .category-nav {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .category-item {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .category-item:hover {
+            background-color: #f97316;
+            color: white;
+            transform: translateY(-2px);
+        }
+        .category-item.active {
+            background-color: #f97316;
+            color: white;
+        }
+        .track-order-btn {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+        }
+        .track-order-btn:hover {
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+            transform: translateY(-2px);
+        }
+        /* Mobile category navigation */
+        .category-nav-mobile {
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .category-nav-mobile::-webkit-scrollbar {
+            display: none;
+        }
     </style>
 </head>
 <body class="font-sans bg-gray-50">
@@ -423,8 +458,8 @@
                              x-transition:enter-start="opacity-0 transform scale-95"
                              x-transition:enter-end="opacity-100 transform scale-100"
                              x-transition:leave="transition ease-in duration-150"
-                             x-transition:leave-start="opacity-100 transform scale-100"
-                             x-transition:leave-end="opacity-0 transform scale-95"
+                             x-transition:leave-start="transform opacity-100 scale-100"
+                             x-transition:leave-end="transform opacity-0 transform scale-95"
                              class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-64 overflow-y-auto search-results">
                             
                             <template x-for="(result, index) in searchResults" :key="result.id">
@@ -516,8 +551,56 @@
         </div>
     </nav>
 
-    <!-- Main Content with proper top padding for fixed navbar -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pt-20 min-h-[calc(100vh-200px)]">
+    <!-- Category Navigation Bar -->
+    <div class="category-nav fixed top-16 left-0 right-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Desktop Category Navigation -->
+            <div class="hidden md:flex items-center justify-between py-3">
+                <div class="flex items-center space-x-1">
+                    <a href="{% url 'all_products' %}?category=official_phone" 
+                       class="category-item px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-white transition-all duration-300">
+                        <i class="fas fa-mobile-alt mr-2"></i>Official Phone
+                    </a>
+                    <a href="{% url 'all_products' %}?category=Unofficial Phone" 
+                       class="category-item px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-white transition-all duration-300">
+                        <i class="fas fa-phone mr-2"></i>Unofficial Phone
+                    </a>
+                    <a href="{% url 'all_products' %}?category=smart_watches" 
+                       class="category-item px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-white transition-all duration-300">
+                        <i class="fas fa-clock mr-2"></i>Smart Watches
+                    </a>
+                    <a href="{% url 'all_accessories' %}?category=Earbuds" 
+                       class="category-item px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-white transition-all duration-300">
+                        <i class="fas fa-headphones mr-2"></i>EarBuds
+                    </a>
+                    <a href="{% url 'all_accessories' %}?category=headphones" 
+                       class="category-item px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-white transition-all duration-300">
+                        <i class="fas fa-headphones-alt mr-2"></i>Headphones
+                    </a>
+                    <a href="{% url 'all_accessories' %}?category=Mobile Cover" 
+                       class="category-item px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-white transition-all duration-300">
+                        <i class="fas fa-shield-alt mr-2"></i>Cover & Case
+                    </a>
+                    <a href="{% url 'all_products' %}?category=Unofficial Phone" 
+                       class="category-item px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-white transition-all duration-300">
+                        <i class="fas fa-recycle mr-2"></i>Used Phone
+                    </a>
+                </div>
+                <a href="{% url 'customer_orders' %}" 
+                   class="track-order-btn px-6 py-2 rounded-lg text-white font-semibold text-sm transition-all duration-300 flex items-center">
+                    <i class="fas fa-truck mr-2"></i>Track Order
+                </a>
+            </div>
+
+            <!-- Mobile Category Navigation -->
+            <div class="md:hidden py-3">
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content with proper top padding for fixed navbar and category nav -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pt-32 min-h-[calc(100vh-200px)]">
         {% block content %}
         
         {% endblock %}
