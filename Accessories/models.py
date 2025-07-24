@@ -27,7 +27,7 @@ class Accessorise(BaseModel):
     delivery_in_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     delivery_out_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     discount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0, validators=[MinValueValidator(0)])
-    description = models.TextField(max_length=500, blank=True, null=True)
+    description = models.TextField(max_length=2000, blank=True, null=True)
 
     class Meta:
         indexes = [

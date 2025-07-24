@@ -11,6 +11,7 @@ from django.conf import settings  # Add this import
 import os  # Add this import
 import random  # Add this import
 from datetime import datetime, timedelta  # Add this import
+from Outlets.models import OutletModalImage  # Add this import
 from Core.models import Brand, Category
 from products.models import  ColorStock, Device, DeviceVariant, Features, MainCamera, SelfieCamera, Sound, Connectivity
 from django.contrib import messages
@@ -96,6 +97,9 @@ class HomeView(TemplateView):
         context['brands'] = Brand.objects.all()
         context['devices'] = combined_items
         context['discount_message'] = "Up to 30% off on select devices!"
+        
+        # Add outlet modal context
+        context['outlet_modal'] = OutletModalImage.get_active_modal()
 
         # Add banner data if context processor is not used
         try:
