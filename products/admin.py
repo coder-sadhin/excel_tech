@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.db.models import Sum
+from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from .models import (
     ColorStock,
     Device,
@@ -22,6 +24,18 @@ class ColorStockInline(admin.TabularInline):
     extra = 1
     min_num = 0
     can_delete = True
+    fields = ('name', 'stock', 'image_url', 'image_preview')
+    readonly_fields = ('image_preview',)
+    
+    def image_preview(self, obj):
+        """Display a small preview of the color stock image."""
+        if obj.image_url:
+            return format_html(
+                '<img src="{}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />',
+                obj.image_url.url
+            )
+        return "No Image"
+    image_preview.short_description = "Image Preview"
 
 class DeviceVariantInline(admin.StackedInline):
     model = DeviceVariant
@@ -70,7 +84,7 @@ class BatteryInline(admin.StackedInline):
 
 @admin.register(DeviceVariant)
 class DeviceVariantAdmin(admin.ModelAdmin):
-    list_display = ('get_device_ref', 'device', 'ram', 'storage', 'price', 'total_stock')
+    list_display = ('get_device_ref', 'device', 'ram', 'storage', 'price', 'total_stock', 'main_image_preview')
     list_filter = ('device__device_ref',)
     search_fields = ('device__device_ref', 'device__model_name', 'ram', 'storage')
     inlines = [ColorStockInline]
@@ -85,10 +99,21 @@ class DeviceVariantAdmin(admin.ModelAdmin):
         """Display the total stock across all color stocks for this variant."""
         return obj.color_stocks.aggregate(total=Sum('stock'))['total'] or 0
     total_stock.short_description = 'Total Stock'
+    
+    def main_image_preview(self, obj):
+        """Display the main image from the first color stock."""
+        first_color_stock = obj.color_stocks.first()
+        if first_color_stock and first_color_stock.image_url:
+            return format_html(
+                '<img src="{}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;" />',
+                first_color_stock.image_url.url
+            )
+        return "No Image"
+    main_image_preview.short_description = "Main Image"
 
 @admin.register(Device)
 class DeviceAdmin(admin.ModelAdmin):
-    list_display = ('device_ref', 'brand', 'model_name', 'available', 'is_featured')
+    list_display = ('device_ref', 'brand', 'model_name', 'available', 'is_featured', 'main_image_preview')
     list_filter = ('available', 'is_featured', 'device_type')
     search_fields = ('brand', 'model_name')
     inlines = [
@@ -104,9 +129,34 @@ class DeviceAdmin(admin.ModelAdmin):
         BatteryInline,
     ]
     readonly_fields = ('device_ref',)
+    
+    def main_image_preview(self, obj):
+        """Display the main image from the first variant's first color stock."""
+        first_variant = obj.variants.first()
+        if first_variant:
+            first_color_stock = first_variant.color_stocks.first()
+            if first_color_stock and first_color_stock.image_url:
+                return format_html(
+                    '<img src="{}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />',
+                    first_color_stock.image_url.url
+                )
+        return "No Image"
+    main_image_preview.short_description = "Main Image"
 
 @admin.register(ColorStock)
 class ColorStockAdmin(admin.ModelAdmin):
-    list_display = ('variant', 'stock')  # Fixed: Removed 'name' field
-    list_filter = ('variant__device__device_ref',)  # Fixed: Removed 'name' field
-    search_fields = ('variant__device__model_name',)  # Fixed: Removed 'name' field
+    list_display = ('variant', 'name', 'stock', 'image_preview')
+    list_filter = ('variant__device__device_ref', 'name')
+    search_fields = ('variant__device__model_name', 'name')
+    fields = ('variant', 'name', 'stock', 'image_url', 'image_preview')
+    readonly_fields = ('image_preview',)
+    
+    def image_preview(self, obj):
+        """Display a preview of the color stock image."""
+        if obj.image_url:
+            return format_html(
+                '<img src="{}" style="max-width: 200px; max-height: 200px; object-fit: contain; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" />',
+                obj.image_url.url
+            )
+        return "No Image Available"
+    image_preview.short_description = "Image Preview"
