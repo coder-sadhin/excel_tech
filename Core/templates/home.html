@@ -16,11 +16,11 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
                 {% for category in categories %}
                     <a href="{% url 'all_products' %}?category={{ category.id }}" class="group">
-                        <div class="bg-white rounded-xl p-4 shadow-md border border-gray-100 h-full flex flex-col items-center">
+                        <div class="bg-white rounded-xl p-4 shadow-md border border-gray-100 h-full flex flex-col items-center transition-colors duration-300 hover:border-orange-500 hover:shadow-orange-100">
                             <!-- Image or Icon Container -->
                             <div class="relative mb-3">
                                 {% if category.image %}
-                                    <div class="w-14 h-14 rounded-lg overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 p-2">
+                                    <div class="w-14 h-14 rounded-lg overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 p-2 transition-colors duration-300 group-hover:from-orange-50 group-hover:to-orange-100">
                                         <img 
                                             src="{{ category.image.url }}" 
                                             alt="{{ category.name }}" 
@@ -29,18 +29,18 @@
                                         >
                                     </div>
                                 {% elif category.icon_class %}
-                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center transition-colors duration-300 group-hover:from-orange-400 group-hover:to-orange-500">
                                         <i class="{{ category.icon_class }} text-xl text-white"></i>
                                     </div>
                                 {% else %}
-                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-gray-400 to-gray-500 flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-gray-400 to-gray-500 flex items-center justify-center transition-colors duration-300 group-hover:from-orange-400 group-hover:to-orange-500">
                                         <i class="fas fa-cube text-xl text-white"></i>
                                     </div>
                                 {% endif %}
                             </div>
                             
                             <!-- Category Name -->
-                            <h3 class="text-sm font-medium text-gray-700 text-center line-clamp-2">
+                            <h3 class="text-sm font-medium text-gray-700 text-center line-clamp-2 transition-colors duration-300 group-hover:text-orange-500">
                                 {{ category.name }}
                             </h3>
                         </div>
