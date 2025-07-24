@@ -121,7 +121,7 @@
                             <!-- Action Button -->
                             <div class="mt-auto">
                                 {% if item.device_ref %}
-                                    {% if item.device_type.name == "Mobile" or item.device_type.name == "Laptop" %}
+                                    {% if item.device_type.name == "Mobile" or item.device_type.name == "Laptop" or item.device_type.name == "Unofficial Phone" %}
                                         <a href="{% url 'product_detail' item.device_ref %}" 
                                            class="w-full inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-medium rounded-lg hover:from-orange-600 hover:to-orange-700 transform hover:scale-[1.02] transition-all duration-300 shadow hover:shadow-lg text-xs sm:text-sm md:text-base">
                                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
