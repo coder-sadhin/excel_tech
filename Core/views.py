@@ -29,6 +29,8 @@ from django.db.models import Q  # Import Q for complex queries
 from django.db.models.functions import Coalesce
 from decimal import Decimal, Decimal
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+# Add Banner model imports
+from Banner.models import BannerCarousel, BannerImage, BannerFeature, BannerStatistic
 
 class HomeView(TemplateView):
     template_name = 'home.html'
@@ -90,6 +92,53 @@ class HomeView(TemplateView):
             'variants__memory'
         )[:8]  # Increased to 8 to match template slice
 
+        # Add Banner data with optimized queries
+        try:
+            # Get active banner carousels with all related data
+            banner_carousels = BannerCarousel.objects.filter(
+                is_active=True
+            ).prefetch_related(
+                Prefetch('images', queryset=BannerImage.objects.order_by('order')),
+                Prefetch('features', queryset=BannerFeature.objects.filter(is_active=True).order_by('order')),
+                Prefetch('statistics', queryset=BannerStatistic.objects.filter(is_active=True).order_by('order'))
+            ).order_by('-created_at')
+
+            # Get primary banner (first active banner)
+            primary_banner = banner_carousels.first()
+            
+            # Get banner images for carousel
+            banner_images = []
+            if primary_banner:
+                banner_images = primary_banner.images.all()
+            
+            # Get banner features for secondary display
+            banner_features = []
+            if primary_banner:
+                banner_features = primary_banner.features.all()[:2]  # Limit to 2 for secondary images
+            
+            # Get banner statistics if needed
+            banner_statistics = []
+            if primary_banner:
+                banner_statistics = primary_banner.statistics.all()
+
+            context.update({
+                'banner_carousels': banner_carousels,
+                'primary_banner': primary_banner,
+                'banner_images': banner_images,
+                'banner_features': banner_features,
+                'banner_statistics': banner_statistics,
+            })
+            
+        except Exception as e:
+            # Fallback to empty data if Banner models have issues
+            context.update({
+                'banner_carousels': [],
+                'primary_banner': None,
+                'banner_images': [],
+                'banner_features': [],
+                'banner_statistics': [],
+            })
+
         # Add context variables
         context['site_title'] = "Mobile Device Shop"
         context['featured_devices'] = featured_devices  # Changed from 'featured_products' to 'featured_devices'
@@ -101,7 +150,7 @@ class HomeView(TemplateView):
         # Add outlet modal context
         context['outlet_modal'] = OutletModalImage.get_active_modal()
 
-        # Add banner data if context processor is not used
+        # Add legacy banner data if context processor is not used
         try:
             from .models import BannerSlide, SideProduct, SpecialOffer, BannerSettings
             context['banner_slides'] = BannerSlide.objects.filter(is_active=True).order_by('order')

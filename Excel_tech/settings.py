@@ -54,7 +54,8 @@ INSTALLED_APPS = [
     'Wallet',
     'UserDashBoard',
     'Revenue',
-    'Outlets'
+    'Outlets',
+    'Banner',
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'

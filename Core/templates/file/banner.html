@@ -1,284 +1,489 @@
-<section
-  class="bg-gradient-to-br from-slate-50 to-blue-50 py-12"
-  x-data="{
-    currentSlide: 0,
+<div class="mt-4 w-full" x-data="bannerCarousel()">
+  <!-- Desktop Layout (lg and above) -->
+  <div class="hidden lg:block">
+    <div class="grid grid-cols-5 grid-rows-4 gap-4 w-full h-[70vh] min-h-[500px] max-h-[800px]">
+      <div class="col-span-3 row-span-4">
+        <!-- Desktop Carousel -->
+        <div class="relative w-full h-full overflow-hidden rounded-xl shadow-2xl">
+          <!-- Slides -->
+          <div class="relative h-full">
+            <template x-for="(image, index) in images" :key="index">
+              <div
+                x-show="currentIndex === index"
+                x-transition:enter="transition ease-out duration-700"
+                x-transition:enter-start="opacity-0 transform translate-x-full"
+                x-transition:enter-end="opacity-100 transform translate-x-0"
+                x-transition:leave="transition ease-in duration-700"
+                x-transition:leave-start="opacity-100 transform translate-x-0"
+                x-transition:leave-end="opacity-0 transform -translate-x-full"
+                class="absolute inset-0 w-full h-full"
+              >
+                <img :src="image.src" :alt="image.alt" class="w-full h-full object-cover rounded-xl">
+                <!-- Product overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent rounded-xl opacity-0 hover:opacity-100 transition-opacity duration-300">
+                  <div class="absolute bottom-8 left-8 text-white max-w-md">
+                    <h3 class="text-3xl font-bold mb-3" x-text="image.title"></h3>
+                    <p class="text-lg opacity-90 mb-4" x-text="image.description"></p>
+                    <a :href="image.link_url || '#'" class="inline-block bg-blue-600 hover:bg-blue-700 px-8 py-3 rounded-lg transition-colors duration-300 font-semibold">
+                      <span x-text="image.button_text || 'Shop Now'"></span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="absolute inset-0 flex items-center justify-between px-6 pointer-events-none">
+            <button 
+              @click="prev()" 
+              class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white rounded-full p-4 transition-all duration-300 pointer-events-auto z-20 shadow-lg"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+              </svg>
+            </button>
+            <button 
+              @click="next()" 
+              class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white rounded-full p-4 transition-all duration-300 pointer-events-auto z-20 shadow-lg"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Dots -->
+          <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-3 z-20">
+            <template x-for="(image, index) in images" :key="index">
+              <button
+                @click="goToSlide(index)"
+                :class="currentIndex === index ? 'bg-white w-10' : 'bg-white/50 w-4'"
+                class="h-4 rounded-full cursor-pointer transition-all duration-300 hover:bg-white/75"
+              ></button>
+            </template>
+          </div>
+
+          <!-- Auto-play control -->
+          <button 
+            @click="toggleAutoplay()"
+            class="absolute top-6 right-6 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white p-3 rounded-full transition-all duration-300 z-20 shadow-lg"
+          >
+            <svg x-show="isPlaying" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6"></path>
+            </svg>
+            <svg x-show="!isPlaying" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Secondary Banner Features -->
+      {% if banner_features %}
+        {% for feature in banner_features %}
+          <div class="col-span-2 row-span-2 {% if forloop.first %}col-start-4 row-start-1{% else %}col-start-4 row-start-3{% endif %} ">
+            {% if feature.link_url %}
+              <a href="{{ feature.link_url }}" class="block w-full h-full">
+            {% endif %}
+            <img src="{{ feature.image.url }}" alt="{{ feature.title }}" class="w-full h-full object-cover rounded-xl hover:scale-105 transition-transform duration-300 shadow-lg">
+            {% if feature.link_url %}
+              </a>
+            {% endif %}
+
+            {% comment %} ststic {% endcomment %}
+
+              {% for statistic in banner_statistics %}
+              <a href="{{ statistic.link_url }}"  class="block w-full h-full pt-4">
+              <img src="{{ statistic.image.url }}" alt="{{ statistic.title }}" class="w-full h-full object-cover rounded-xl hover:scale-105 transition-transform duration-300 shadow-lg">
+              {% if statistic.link_url %}
+                </a>
+              {% endif %}
+              {% endfor %}
+
+
+            {% comment %} ststic {% endcomment %}
+
+
+            
+          </div>
+        {% endfor %}
+      {% else %}
+
+      
+
+
+
+      
+        <!-- Fallback images if no banner features -->
+        <div class="col-span-2 row-span-2 col-start-4 row-start-1">
+          <img src="https://i.ibb.co/PZqDQ0vn/1751106579.webp" alt="Banner image 2" class="w-full h-full object-cover rounded-xl hover:scale-105 transition-transform duration-300 shadow-lg">
+        </div>
+        <div class="col-span-2 row-span-2 col-start-4 row-start-3">
+          <img src="https://i.ibb.co/PZqDQ0vn/1751106579.webp" alt="Banner image 3" class="w-full h-full object-cover rounded-xl hover:scale-105 transition-transform duration-300 shadow-lg">
+        </div>
+      {% endif %}
+
+
+      
+
+      
+      
+    </div>
+
+    
+  </div>
+
+  <!-- Tablet Layout (md to lg) -->
+  <div class="hidden md:block lg:hidden">
+    <div class="space-y-4">
+      <!-- Main Carousel -->
+      <div class="relative overflow-hidden rounded-xl shadow-xl">
+        <div class="h-[50vh] min-h-[400px] max-h-[500px] relative">
+          <template x-for="(image, index) in images" :key="index">
+            <div
+              x-show="currentIndex === index"
+              x-transition:enter="transition ease-out duration-600"
+              x-transition:enter-start="opacity-0 transform translate-x-full"
+              x-transition:enter-end="opacity-100 transform translate-x-0"
+              x-transition:leave="transition ease-in duration-600"
+              x-transition:leave-start="opacity-100 transform translate-x-0"
+              x-transition:leave-end="opacity-0 transform -translate-x-full"
+              class="absolute inset-0 w-full h-full"
+            >
+              <img :src="image.src" :alt="image.alt" class="w-full h-full object-cover rounded-xl">
+              <!-- Tablet overlay -->
+              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent rounded-xl">
+                <div class="absolute bottom-6 left-6 text-white max-w-sm">
+                  <h3 class="text-2xl font-bold mb-2" x-text="image.title"></h3>
+                  <p class="text-base opacity-90 mb-3" x-text="image.description"></p>
+                  <a :href="image.link_url || '#'" class="inline-block bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg transition-colors duration-300 font-semibold">
+                    <span x-text="image.button_text || 'Shop Now'"></span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Tablet Navigation -->
+        <div class="absolute inset-0 flex items-center justify-between px-4 pointer-events-none">
+          <button 
+            @click="prev()"
+            class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white rounded-full p-3 transition-all duration-300 pointer-events-auto z-20 shadow-lg"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+          <button 
+            @click="next()"
+            class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white rounded-full p-3 transition-all duration-300 pointer-events-auto z-20 shadow-lg"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tablet Dots -->
+        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2 z-20">
+          <template x-for="(image, index) in images" :key="index">
+            <button
+              @click="goToSlide(index)"
+              :class="currentIndex === index ? 'bg-white w-8' : 'bg-white/50 w-3'"
+              class="h-3 rounded-full cursor-pointer transition-all duration-300 hover:bg-white/75"
+            ></button>
+          </template>
+        </div>
+      </div>
+
+      <!-- Secondary images -->
+      <div class="grid grid-cols-2 gap-4">
+        {% if banner_features %}
+          {% for feature in banner_features %}
+            <div class="h-48">
+              {% if feature.link_url %}
+                <a href="{{ feature.link_url }}" class="block w-full h-full">
+              {% endif %}
+              <img src="{{ feature.image.url }}" alt="{{ feature.title }}" class="w-full h-full object-cover rounded-xl hover:scale-105 transition-transform duration-300 shadow-lg">
+              {% if feature.link_url %}
+                </a>
+              {% endif %}
+
+              
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="h-48">
+            <img src="https://i.ibb.co/PZqDQ0vn/1751106579.webp" alt="Banner image 2" class="w-full h-full object-cover rounded-xl hover:scale-105 transition-transform duration-300 shadow-lg">
+          </div>
+          <div class="h-48">
+            <img src="https://i.ibb.co/PZqDQ0vn/1751106579.webp" alt="Banner image 3" class="w-full h-full object-cover rounded-xl hover:scale-105 transition-transform duration-300 shadow-lg">
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Layout (sm and below) -->
+  <div class="block md:hidden">
+    <div class="space-y-4">
+      <!-- Mobile Carousel -->
+      <div class="relative overflow-hidden rounded-lg shadow-lg">
+        <div class="h-64 xs:h-72 sm:h-80 relative">
+          <template x-for="(image, index) in images" :key="index">
+            <div
+              x-show="currentIndex === index"
+              x-transition:enter="transition ease-out duration-500"
+              x-transition:enter-start="opacity-0 transform translate-x-full"
+              x-transition:enter-end="opacity-100 transform translate-x-0"
+              x-transition:leave="transition ease-in duration-500"
+              x-transition:leave-start="opacity-100 transform translate-x-0"
+              x-transition:leave-end="opacity-0 transform -translate-x-full"
+              class="absolute inset-0 w-full h-full"
+              @touchstart="handleTouchStart($event)"
+              @touchend="handleTouchEnd($event)"
+            >
+              <img :src="image.src" :alt="image.alt" class="w-full h-full object-cover rounded-lg">
+              <!-- Mobile overlay -->
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent rounded-lg">
+                <div class="absolute bottom-4 left-4 right-4 text-white">
+                  <h3 class="text-lg xs:text-xl font-bold mb-1" x-text="image.title"></h3>
+                  <p class="text-sm xs:text-base opacity-90" x-text="image.description"></p>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Mobile Navigation Arrows (overlay) -->
+        <div class="absolute inset-0 flex items-center justify-between px-2 pointer-events-none">
+          <button 
+            @click="prev()"
+            class="bg-black/30 backdrop-blur-sm text-white rounded-full p-2 transition-all duration-300 pointer-events-auto z-20 shadow-lg active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+          <button 
+            @click="next()"
+            class="bg-black/30 backdrop-blur-sm text-white rounded-full p-2 transition-all duration-300 pointer-events-auto z-20 shadow-lg active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mobile Dots -->
+        <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-2 z-20">
+          <template x-for="(image, index) in images" :key="index">
+            <button
+              @click="goToSlide(index)"
+              :class="currentIndex === index ? 'bg-white w-6' : 'bg-white/60 w-2'"
+              class="h-2 rounded-full transition-all duration-300 active:scale-110"
+            ></button>
+          </template>
+        </div>
+      </div>
+
+      <!-- Secondary images in a row -->
+      <div class="grid grid-cols-2 gap-3">
+        {% if banner_features %}
+          {% for feature in banner_features %}
+            <div class="h-32 xs:h-36 sm:h-40">
+              {% if feature.link_url %}
+                <a href="{{ feature.link_url }}" class="block w-full h-full">
+              {% endif %}
+              <img src="{{ feature.image.url }}" alt="{{ feature.title }}" class="w-full h-full object-cover rounded-lg hover:scale-105 transition-transform duration-300 shadow-md">
+              {% if feature.link_url %}
+                </a>
+              {% endif %}
+              
+            </div>
+          {% endfor %}
+          {% comment %} ststic {% endcomment %}
+
+
+              {% for statistic in banner_statistics %}
+            <div class="h-32 xs:h-36 sm:h-40">
+              {% if statistic.link_url %}
+                <a href="{{ statistic.link_url }}" class="block w-full h-full">
+              {% endif %}
+              <img src="{{ statistic.image.url }}" alt="{{ statistic.title }}" class="w-full h-full object-cover rounded-lg hover:scale-105 transition-transform duration-300 shadow-md">
+              {% if statistic.link_url %}
+                </a>
+              {% endif %}
+              
+            </div>
+          {% endfor %}
+
+
+            {% comment %} ststic {% endcomment %}
+        {% else %}
+          <div class="h-32 xs:h-36 sm:h-40">
+            <img src="https://i.ibb.co/PZqDQ0vn/1751106579.webp" alt="Banner image 2" class="w-full h-full object-cover rounded-lg hover:scale-105 transition-transform duration-300 shadow-md">
+          </div>
+          <div class="h-32 xs:h-36 sm:h-40">
+            <img src="https://i.ibb.co/PZqDQ0vn/1751106579.webp" alt="Banner image 3" class="w-full h-full object-cover rounded-lg hover:scale-105 transition-transform duration-300 shadow-md">
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function bannerCarousel() {
+  return {
+    currentIndex: 0,
     autoplayInterval: null,
     isPlaying: true,
-    slides: [
-      { image: 'https://e7.pngegg.com/pngimages/784/361/png-clipart-samsung-galaxy-s9-samsung-galaxy-s8-2018-mobile-world-congress-huawei-p20-samsung-purple-electronics-thumbnail.png', title: 'Galaxy S25 Ultra', subtitle: 'Experience the Future' },
-      { image: 'https://e7.pngegg.com/pngimages/152/134/png-clipart-samsung-galaxy-s6-edge-samsung-galaxy-s7-edge-smartphone-samsung-gadget-mobile-phone-thumbnail.png', title: 'Advanced Camera', subtitle: 'Pro-Grade Camera System' },
-      { image: 'https://e7.pngegg.com/pngimages/460/994/png-clipart-samsung-galaxy-note-7-apple-iphone-7-plus-samsung-galaxy-note-fe-samsung-galaxy-s7-samsung-galaxy-note-gadget-electronics-thumbnail.png', title: 'Galaxy AI', subtitle: 'Next-Gen Intelligence' }
+    touchStartX: 0,
+    touchEndX: 0,
+    images: [
+      {% if banner_images %}
+        {% for image in banner_images %}
+        {
+          src: "{{ image.image.url }}",
+          alt: "{{ image.alt_text|default:image.banner.title }}",
+          title: "{{ image.banner.title }}",
+          description: "{{ image.banner.title }} - Premium Quality",
+          link_url: "{{ image.link_url|default:'#' }}",
+          button_text: "{{ image.banner.button_text|default:'Shop Now' }}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      {% else %}
+        // Fallback data if no banner images
+        {
+          src: "https://i.ibb.co/PZqDQ0vn/1751106579.webp",
+          alt: "Samsung Galaxy S25 Ultra",
+          title: "Galaxy S25 Ultra",
+          description: "Revolutionary AI-powered smartphone",
+          link_url: "#",
+          button_text: "Shop Now"
+        },
+        {
+          src: "https://i.ibb.co/PZqDQ0vn/1751106579.webp",
+          alt: "AirPods Pro 2",
+          title: "AirPods Pro 2",
+          description: "Immersive audio experience",
+          link_url: "#",
+          button_text: "Shop Now"
+        },
+        {
+          src: "https://i.ibb.co/PZqDQ0vn/1751106579.webp",
+          alt: "Smart Watches",
+          title: "Smart Watches",
+          description: "Your health companion",
+          link_url: "#",
+          button_text: "Shop Now"
+        },
+        {
+          src: "https://i.ibb.co/PZqDQ0vn/1751106579.webp",
+          alt: "Gaming Accessories",
+          title: "Gaming Gear",
+          description: "Level up your gaming",
+          link_url: "#",
+          button_text: "Shop Now"
+        }
+      {% endif %}
     ],
-    imagesLoaded: {},
-    
-    preloadImages() {
-      this.slides.forEach((slide, index) => {
-        const img = new Image();
-        img.onload = () => {
-          this.imagesLoaded[index] = true;
-        };
-        img.src = slide.image;
+
+    init() {
+      this.startAutoplay();
+      this.preloadImages();
+      
+      // Add resize listener for responsive adjustments
+      window.addEventListener('resize', () => {
+        this.resetAutoplay();
       });
     },
-    
-    startAutoplay() {
-      this.clearAutoplay();
-      this.autoplayInterval = setInterval(() => {
-        if (!document.hidden && this.isPlaying) {
-          this.nextSlide();
-        }
-      }, 4000);
+
+    next() {
+      this.currentIndex = (this.currentIndex + 1) % this.images.length;
+      this.resetAutoplay();
     },
-    
-    clearAutoplay() {
+
+    prev() {
+      this.currentIndex = this.currentIndex === 0 ? this.images.length - 1 : this.currentIndex - 1;
+      this.resetAutoplay();
+    },
+
+    goToSlide(index) {
+      this.currentIndex = index;
+      this.resetAutoplay();
+    },
+
+    // Touch handlers for mobile swipe
+    handleTouchStart(event) {
+      this.touchStartX = event.touches[0].clientX;
+    },
+
+    handleTouchEnd(event) {
+      this.touchEndX = event.changedTouches[0].clientX;
+      this.handleSwipe();
+    },
+
+    handleSwipe() {
+      const swipeThreshold = 50;
+      const diff = this.touchStartX - this.touchEndX;
+      
+      if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+          this.next(); // Swipe left - next slide
+        } else {
+          this.prev(); // Swipe right - previous slide
+        }
+      }
+    },
+
+    startAutoplay() {
+      if (this.isPlaying) {
+        // Adjust autoplay speed based on screen size
+        const isMobile = window.innerWidth < 768;
+        const interval = isMobile ? 5000 : 4000;
+        
+        this.autoplayInterval = setInterval(() => {
+          this.next();
+        }, interval);
+      }
+    },
+
+    stopAutoplay() {
       if (this.autoplayInterval) {
         clearInterval(this.autoplayInterval);
         this.autoplayInterval = null;
       }
     },
-    
-    pauseAutoplay() {
-      this.isPlaying = false;
+
+    resetAutoplay() {
+      this.stopAutoplay();
+      this.startAutoplay();
     },
-    
-    resumeAutoplay() {
-      this.isPlaying = true;
-    },
-    
-    nextSlide() {
-      this.currentSlide = (this.currentSlide + 1) % this.slides.length;
-    },
-    
-    prevSlide() {
-      this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length;
-    },
-    
-    goToSlide(index) {
-      this.currentSlide = index;
-    },
-    
-    handleVisibilityChange() {
-      if (document.hidden) {
-        this.pauseAutoplay();
-      } else {
-        this.resumeAutoplay();
+
+    toggleAutoplay() {
+      this.isPlaying = !this.isPlaying;
+      if (this.isPlaying) {
         this.startAutoplay();
+      } else {
+        this.stopAutoplay();
       }
     },
-    
-    init() {
-      this.preloadImages();
-      this.startAutoplay();
-      
-      // Handle visibility changes
-      document.addEventListener('visibilitychange', () => this.handleVisibilityChange());
-      
-      // Cleanup on component destroy
-      this.$watch('$el', (el) => {
-        if (!el) this.clearAutoplay();
+
+    preloadImages() {
+      this.images.forEach(image => {
+        const img = new Image();
+        img.src = image.src;
       });
+    },
+
+    destroy() {
+      this.stopAutoplay();
+      window.removeEventListener('resize', this.resetAutoplay);
     }
-  }"
-  x-init="init()"
-  @mouseenter="pauseAutoplay()"
-  @mouseleave="resumeAutoplay()"
->
-  <div class="container mx-auto px-4">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-8">
-      <!-- Main Hero Section -->
-      <div class="lg:col-span-2">
-        <div class="bg-white rounded-2xl shadow-lg p-8 h-full relative overflow-hidden">
-          <!-- Background decoration -->
-          <div class="absolute top-0 right-0 w-32 h-32 bg-blue-100 rounded-full -translate-y-16 translate-x-16 opacity-20 hidden md:block"></div>
-
-          <div class="relative z-10">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center h-full">
-              <!-- Text Content -->
-              <div>
-                <div class="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium mb-4">
-                  <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-                  NEW ARRIVAL
-                </div>
-
-                <h1 
-                  class="text-4xl md:text-5xl font-bold text-gray-900 mb-4 leading-tight"
-                  x-text="slides[currentSlide].title"
-                ></h1>
-
-                <p 
-                  class="text-xl text-gray-600 mb-6"
-                  x-text="slides[currentSlide].subtitle"
-                ></p>
-
-                <div class="flex items-center gap-2 mb-8">
-                  <span class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Galaxy AI</span>
-                  <span class="text-2xl">✨</span>
-                </div>
-
-                <!-- CTA Buttons -->
-                <div class="flex flex-col sm:flex-row gap-4">
-                  <button class="bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-blue-700 transform hover:scale-105 transition-all duration-200 shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
-                    Explore Now
-                  </button>
-
-                  <button class="border-2 border-gray-300 text-gray-700 px-8 py-3 rounded-xl font-semibold hover:border-blue-300 hover:text-blue-600 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                    Watch Video
-                  </button>
-                </div>
-              </div>
-
-              <!-- Image Carousel -->
-              <div class="relative">
-                <div class="relative w-full max-w-sm mx-auto">
-                  <!-- Image Container with improved transitions -->
-                  <div class="relative aspect-[3/4] rounded-xl overflow-hidden">
-                    <template x-for="(slide, index) in slides" :key="index">
-                      <div 
-                        x-show="currentSlide === index"
-                        x-transition:enter="transition ease-out duration-700"
-                        x-transition:enter-start="opacity-0 transform scale-95 rotate-1"
-                        x-transition:enter-end="opacity-100 transform scale-100 rotate-0"
-                        x-transition:leave="transition ease-in duration-300"
-                        x-transition:leave-start="opacity-100 transform scale-100"
-                        x-transition:leave-end="opacity-0 transform scale-95"
-                        class="absolute inset-0"
-                      >
-                        <img
-                          :src="slide.image"
-                          :alt="slide.title"
-                          class="w-full h-full object-contain rounded-xl shadow-xl"
-                          :class="{ 'opacity-0': !imagesLoaded[index] }"
-                          loading="eager"
-                          @load="imagesLoaded[index] = true"
-                        />
-                        <!-- Loading placeholder -->
-                        <div 
-                          x-show="!imagesLoaded[index]"
-                          class="absolute inset-0 bg-gray-100 rounded-xl flex items-center justify-center"
-                        >
-                          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                        </div>
-                      </div>
-                    </template>
-                  </div>
-
-                  <!-- Navigation Dots -->
-                  <div class="flex justify-center space-x-2 mt-6">
-                    <template x-for="(_, index) in slides" :key="index">
-                      <button
-                        @click="goToSlide(index)"
-                        class="w-3 h-3 rounded-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                        :class="currentSlide === index ? 'bg-blue-600 scale-125' : 'bg-gray-300 hover:bg-gray-400'"
-                      ></button>
-                    </template>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Navigation Arrows -->
-          <button
-            @click="prevSlide()"
-            class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-blue-600 hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 z-10"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-
-          <button
-            @click="nextSlide()"
-            class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center text-gray-600 hover:text-blue-600 hover:shadow-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 z-10"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          <!-- Autoplay indicator -->
-          <div class="absolute bottom-4 left-4 flex items-center gap-2 text-xs text-gray-500">
-            <div class="w-2 h-2 rounded-full" :class="isPlaying ? 'bg-green-500 animate-pulse' : 'bg-gray-400'"></div>
-            <span x-text="isPlaying ? 'Auto-playing' : 'Paused'"></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Side Products -->
-      <div class="space-y-6">
-        <!-- Huawei Band 10 -->
-        <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 group">
-          <div class="flex items-center justify-between">
-            <div class="flex-1">
-              <div class="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 mb-2">
-                <span class="w-2 h-2 bg-orange-500 rounded-full"></span>
-                TRENDING
-              </div>
-              <h3 class="text-xl font-bold text-gray-900 mb-2 group-hover:text-orange-600 transition-colors">
-                Huawei Band 10
-              </h3>
-              <p class="text-gray-600 mb-3">Pro-level Sleep Analysis</p>
-              <div class="flex items-center gap-2">
-                <span class="text-2xl font-bold text-orange-600">$99</span>
-                <span class="text-sm text-gray-500 line-through">$129</span>
-              </div>
-              <div class="mt-3">
-                <span class="inline-block bg-red-100 text-red-600 px-2 py-1 rounded-full text-xs font-semibold">23% OFF</span>
-              </div>
-            </div>
-            <div class="ml-4">
-              <img
-                src="https://via.placeholder.com/100x100?text=Huawei+Band+10"
-                alt="Huawei Band 10"
-                class="w-20 h-20 object-cover rounded-xl group-hover:scale-105 transition-transform duration-300"
-                loading="lazy"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- Galaxy Buds 3 Pro -->
-        <div class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300 group">
-          <div class="flex items-center justify-between">
-            <div class="flex-1">
-              <div class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 mb-2">
-                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
-                PREMIUM
-              </div>
-              <h3 class="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">
-                Galaxy Buds 3 Pro
-              </h3>
-              <p class="text-gray-600 mb-3">360° Audio Experience</p>
-              <div class="flex items-center gap-2">
-                <span class="text-2xl font-bold text-blue-600">$199</span>
-              </div>
-              <div class="mt-3">
-                <span class="inline-block bg-green-100 text-green-600 px-2 py-1 rounded-full text-xs font-semibold">FREE SHIPPING</span>
-              </div>
-            </div>
-            <div class="ml-4">
-              <img
-                src="https://via.placeholder.com/100x100?text=Galaxy+Buds+3"
-                alt="Galaxy Buds 3 Pro"
-                class="w-20 h-20 object-cover rounded-xl group-hover:scale-105 transition-transform duration-300"
-                loading="lazy"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- Special Offer -->
-        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-6 text-white relative overflow-hidden">
-          <div class="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -translate-y-10 translate-x-10"></div>
-          <div class="relative z-10">
-            <h4 class="text-lg font-bold mb-2">🎉 Special Offer</h4>
-            <p class="text-emerald-100 mb-4">Get up to 30% off on accessories</p>
-            <button class="bg-white text-emerald-600 px-6 py-2 rounded-lg font-semibold hover:bg-emerald-50 transition-colors focus:outline-none focus:ring-2 focus:ring-white/70">
-              Shop Now
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+  }
+}
+</script>
