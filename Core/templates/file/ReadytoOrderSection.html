@@ -23,7 +23,7 @@
                                             {% if first_color_stock and first_color_stock.image_url %}
                                                 <img src="{{ first_color_stock.image_url.url }}" 
                                                      alt="{{ item.brand }} {{ item.model_name }}" 
-                                                     class="w-auto h-auto max-w-[110%] max-h-[110%] object-cover group-hover:scale-105 transition-transform duration-300"
+                                                     class="w-full h-32 sm:h-40 lg:h-48 object-cover group-hover:scale-105 transition-transform duration-500"
                                                      loading="lazy"
                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                                 <!-- Fallback placeholder (hidden by default) -->
@@ -56,7 +56,7 @@
                                     {% if first_color_stock and first_color_stock.image_url %}
                                         <img src="{{ first_color_stock.image_url.url }}" 
                                              alt="{{ item.name }}" 
-                                             class="w-auto h-auto max-w-[110%] max-h-[110%] object-fill group-hover:scale-105 transition-transform duration-300"
+                                             class="w-full h-32 sm:h-40 lg:h-48 object-cover group-hover:scale-105 transition-transform duration-500"
                                              loading="lazy"
                                              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                         <!-- Fallback placeholder (hidden by default) -->
@@ -84,9 +84,9 @@
                         <div class="p-4">
                             <!-- Product Name -->
                             {% if item.model_name %}
-                                <h3 class="text-base sm:text-lg font-bold text-gray-800 mb-2 line-clamp-2 min-h-[2.5rem] group-hover:text-orange-600 transition-colors duration-300">{{ item.model_name }}</h3>
+                                <h3 class="text-sm sm:text-base font-semibold mb-2 text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2">{{ item.model_name }}</h3>
                             {% elif item.name %}
-                                <h3 class="text-base sm:text-lg font-bold text-gray-800 mb-2 line-clamp-2 min-h-[2.5rem] group-hover:text-orange-600 transition-colors duration-300">{{ item.name }}</h3>
+                                <h3 class="text-sm sm:text-base font-semibold mb-2 text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2">{{ item.name }}</h3>
                             {% else %}
                                 <h3 class="text-base sm:text-lg font-bold text-red-500 mb-2 min-h-[2.5rem]">No name available</h3>
                             {% endif %}
@@ -98,8 +98,8 @@
                                     {% with item.variants.all|dictsort:"final_price_bdt"|first as cheapest_variant %}
                                         {% if cheapest_variant %}
                                             <div class="flex items-center justify-between flex-wrap gap-2">
-                                                <span class="text-xl sm:text-2xl font-bold text-orange-600">৳{{ cheapest_variant.final_price_bdt|floatformat:"0g" }}</span>
-                                                <span class="text-xs sm:text-sm text-gray-500 bg-orange-50 px-2 py-1 rounded-full">Best Price</span>
+                                                <span class="text-xl sm:text-xl  text-orange-600">৳{{ cheapest_variant.final_price_bdt|floatformat:"0g" }}</span>
+                                                {% comment %} <span class="text-xs sm:text-sm text-gray-500 bg-orange-50 px-2 py-1 rounded-full">Best Price</span> {% endcomment %}
                                             </div>
                                         {% else %}
                                             <p class="text-gray-400 text-center py-1">Price not available</p>
@@ -109,8 +109,8 @@
                                     {% comment %} Accessory pricing {% endcomment %}
                                     {% if item.final_price_bdt %}
                                         <div class="flex items-center justify-between flex-wrap gap-2">
-                                            <span class="text-xl sm:text-2xl font-bold text-green-600">৳{{ item.final_price_bdt|floatformat:"0g" }}</span>
-                                            <span class="text-xs sm:text-sm text-gray-500 bg-green-50 px-2 py-1 rounded-full">Accessory</span>
+                                            <span class="text-xl sm:text-xl  text-green-600">৳{{ item.final_price_bdt|floatformat:"0g" }}</span>
+                                            {% comment %} <span class="text-xs sm:text-sm text-gray-500 bg-green-50 px-2 py-1 rounded-full">Accessory</span> {% endcomment %}
                                         </div>
                                     {% else %}
                                         <p class="text-gray-400 text-center py-1">Price not available</p>

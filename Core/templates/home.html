@@ -82,7 +82,7 @@
               <img 
                 src="{{ device.variants.first.color_stocks.first.image_url.url }}" 
                 alt="{{ device.brand }} {{ device.model_name }}" 
-                class="w-full h-48 sm:h-56 lg:h-64 object-cover p-4"
+                class="w-full h-32 sm:h-40 lg:h-48 object-cover group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               >
             {% else %}
@@ -97,12 +97,12 @@
             <!-- Brand & Model -->
             <div class="mb-2 sm:mb-3">
               <span class="text-xs sm:text-sm font-medium text-orange-500 uppercase tracking-wide">{{ device.brand }}</span>
-              <h3 class="text-base sm:text-lg font-bold text-gray-800 line-clamp-2">
+              <h3 class="text-sm sm:text-base font-semibold mb-2 text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2">
                 {{ device.model_name }}
               </h3>
-              {% if device.made_by %}
+              {% comment %} {% if device.made_by %}
                 <span class="text-xs text-gray-500">({{ device.made_by }})</span>
-              {% endif %}
+              {% endif %} {% endcomment %}
             </div>
             
             <!-- Price Section -->
