@@ -13,14 +13,14 @@
                 <p class="text-lg text-gray-600 max-w-2xl mx-auto">Discover our wide range of premium tech products across different categories</p>
             </div>
             
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+            <div class="grid grid-cols-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
                 {% for category in categories %}
                     <a href="{% url 'all_products' %}?category={{ category.id }}" class="group">
-                        <div class="bg-white rounded-xl p-4 shadow-md border border-gray-100 h-full flex flex-col items-center transition-colors duration-300 hover:border-orange-500 hover:shadow-orange-100">
+                        <div class="bg-white rounded-xl p-1 shadow-md border border-gray-100 h-full flex flex-col items-center transition-colors duration-300 hover:border-orange-500 hover:shadow-orange-100">
                             <!-- Image or Icon Container -->
-                            <div class="relative mb-3">
+                            <div class="relative ">
                                 {% if category.image %}
-                                    <div class="w-14 h-14 rounded-lg overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 p-2 transition-colors duration-300 group-hover:from-orange-50 group-hover:to-orange-100">
+                                    <div class="w-14 h-14 rounded-lg overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 p-1 transition-colors duration-300 group-hover:from-orange-50 group-hover:to-orange-100">
                                         <img 
                                             src="{{ category.image.url }}" 
                                             alt="{{ category.name }}" 
@@ -40,7 +40,8 @@
                             </div>
                             
                             <!-- Category Name -->
-                            <h3 class="text-sm font-medium text-gray-700 text-center line-clamp-2 transition-colors duration-300 group-hover:text-orange-500">
+                                                        <!-- Category Name -->
+                            <h3 class="text-xs xs:text-sm sm:text-base md:text-sm lg:text-base xl:text-lg font-medium text-gray-700 text-center line-clamp-2 transition-colors duration-300 group-hover:text-orange-500 px-1 sm:px-2  sm:mt-3 leading-tight">
                                 {{ category.name }}
                             </h3>
                         </div>
