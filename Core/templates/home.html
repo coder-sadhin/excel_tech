@@ -165,29 +165,60 @@
 
   
 
-    <!-- Top Brands Section -->
-    <section class="py-16 bg-gradient-to-br from-gray-50 to-blue-50">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-12">
-                <h2 class="text-4xl font-bold text-gray-800 mb-4">Our Trusted Brands</h2>
-                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Partnering with industry leaders to bring you the best in tech</p>
+       <!-- Top Brands Section -->
+    <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8 sm:mb-12 lg:mb-16">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Our Trusted Brands</h2>
+                <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Partnering with industry leaders to bring you the best in tech</p>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-8">
+            <div class="grid grid-cols-4 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-4 sm:gap-6 lg:gap-8">
                 {% for brand in brands %}
-                    <div class="bg-white rounded-xl p-6 shadow-md group">
-                        <img 
-                            src="{{brand.image.url}}" 
-                            alt="{{brand.brand}}" 
-                            class="h-12 w-full object-cover filter grayscale"
-                            loading="lazy"
-                        >
+                    <div class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-2 lg:p-2 shadow-md hover:shadow-xl group transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 hover:border-orange-200">
+                        <!-- Brand Logo Container -->
+                        <div class="flex items-center justify-center mb-2 sm:mb-3 lg:mb-4">
+                            <div class="relative w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 flex items-center justify-center">
+                                <img 
+                                    src="{{ brand.image.url }}" 
+                                    alt="{{ brand.brand }} logo" 
+                                    class="max-w-full max-h-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300 group-hover:scale-110"
+                                    loading="lazy"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                >
+                                <!-- Fallback for missing images -->
+                                <div class="hidden w-full h-full bg-gray-100 rounded-lg items-center justify-center">
+                                    <i class="fas fa-image text-gray-400 text-lg sm:text-xl lg:text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Brand Name -->
+                        <div class="text-center">
+                            <h3 class="text-xs sm:text-sm lg:text-base font-medium text-gray-700 group-hover:text-orange-600 transition-colors duration-300 line-clamp-1">
+                                {{ brand.brand }}
+                            </h3>
+                        </div>
+                        
+                        <!-- Hover Effect Overlay -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl sm:rounded-2xl pointer-events-none"></div>
                     </div>
                 {% empty %}
-                    <div class="col-span-full text-center text-gray-500">
-                        No brands available
+                    <div class="col-span-full text-center text-gray-500 py-8 sm:py-12">
+                        <i class="fas fa-store text-4xl sm:text-5xl lg:text-6xl text-gray-300 mb-3 sm:mb-4"></i>
+                        <p class="text-base sm:text-lg lg:text-xl">No brands available</p>
                     </div>
                 {% endfor %}
             </div>
+            
+            <!-- Optional: View All Brands Button -->
+            {% if brands|length > 8 %}
+                <div class="text-center mt-8 sm:mt-12">
+                    <button class="inline-flex items-center bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 lg:py-3 rounded-lg font-medium shadow-lg text-sm sm:text-base transition-all duration-300 transform hover:scale-105">
+                        View All Brands
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            {% endif %}
         </div>
     </section>
 
