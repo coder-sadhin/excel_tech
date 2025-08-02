@@ -38,8 +38,11 @@ class Accessorise(BaseModel):
     
     @property
     def final_price_bdt(self):
+        """Final price after applying discount"""
+        original_price = self.price
+        discount_amount = Decimal(self.discount)
         profit_margin = Decimal(self.profit_margin)
-        return self.price + profit_margin
+        return max(Decimal('0'), original_price - discount_amount + profit_margin)
     
     def save(self, *args, **kwargs):
         if not self.device_ref:
