@@ -62,10 +62,13 @@ class DeviceVariant(BaseModel):
     ram = models.CharField(max_length=50, null=True, blank=True)  # e.g., 8GB
     storage = models.CharField(max_length=50, null=True, blank=True)  # e.g., 256GB, 1TB
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    profit_margin_variant = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0.0, help_text="Profit margin for this variant"
+    )
 
     @property
     def final_price_bdt(self):
-        profit_margin = self.device.profit_margin
+        profit_margin = self.profit_margin_variant
         return self.price + profit_margin
 
     def __str__(self):
