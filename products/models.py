@@ -37,7 +37,6 @@ class Device(BaseModel):
     device_type = models.ForeignKey(
         Category, on_delete=models.CASCADE, related_name="devices"
     )
-    profit_margin = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     delivery_in_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     delivery_out_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     description = models.TextField(max_length=2000, blank=True, null=True, help_text="e.g., 'This is a great device with amazing features.'")
