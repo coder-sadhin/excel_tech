@@ -1149,13 +1149,17 @@ class AllProductsView(View):
             })
 
         for acc in accessories:
+            stocks = device.color_stocks.all()
+            if not stocks:
+                continue
+            min_final_price = min(v.final_p_bdt for v in stocks)
             colors = set(cs.name for cs in acc.color_stocks.all() if cs.stock > 0)
             first_image = next((cs.image_url for cs in acc.color_stocks.all() if cs.image_url), None)
             product_list.append({
                 'type': 'accessory',
                 'brand': acc.brand,
                 'name': acc.name,
-                'min_price': acc.final_price_bdt,
+                'min_price': min_final_price,
                 'colors': colors,
                 'description': acc.description,
                 'is_featured': acc.is_featured,
@@ -1194,10 +1198,10 @@ class AllProductsView(View):
 
         # Overall min/max for price slider
         device_min = DeviceVariant.objects.annotate(
-            final=F('price') + F('device__profit_margin')
+            final=F('price') + F('profit_margin_variant')
         ).aggregate(min_p=Min('final'))['min_p'] or Decimal('0')
         device_max = DeviceVariant.objects.annotate(
-            final=F('price') + F('device__profit_margin')
+            final=F('price') + F('profit_margin_variant')
         ).aggregate(max_p=Max('final'))['max_p'] or Decimal('0')
         acc_min = Accessorise.objects.annotate(
             final=F('price') + F('profit_margin')

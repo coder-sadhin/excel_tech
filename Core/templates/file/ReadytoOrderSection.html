@@ -107,14 +107,17 @@
                                     {% endwith %}
                                 {% else %}
                                     {% comment %} Accessory pricing {% endcomment %}
-                                    {% if item.final_price_bdt %}
-                                        <div class="flex items-center justify-between flex-wrap gap-2">
-                                            <span class="text-xl sm:text-xl  text-green-600">৳{{ item.final_price_bdt|floatformat:"0g" }}</span>
-                                            {% comment %} <span class="text-xs sm:text-sm text-gray-500 bg-green-50 px-2 py-1 rounded-full">Accessory</span> {% endcomment %}
-                                        </div>
-                                    {% else %}
-                                        <p class="text-gray-400 text-center py-1">Price not available</p>
-                                    {% endif %}
+                                    {% with item.color_stocks.all|dictsort:"final_p_bdt"|first as color_variant %}
+                                        {% if color_variant %}
+                                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                                <span class="text-xl sm:text-xl  text-orange-600">৳{{ color_variant.final_p_bdt }}</span>
+                                            </div>
+                                        {% else %}
+                                            <p class="text-gray-400 text-center py-1">Price not available</p>
+                                        {% endif %}
+                                    {% endwith %}
+
+                                    
                                 {% endif %}
                             </div>
                             {% comment %} or item.device_type.name == "Unofficial Phone" {% endcomment %}

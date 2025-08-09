@@ -30,7 +30,6 @@ class AddToCartView(View):
         quantity_str = request.POST.get('quantity', '1')
         buy_now = request.POST.get('buy_now') == 'true'
         pre_order = request.POST.get('pre_order') == 'true'
-        print("line Number", a_model)
 
         if not device_ref or not color:
             messages.error(request, "Device reference or color missing.")
@@ -104,8 +103,10 @@ class AddToCartView(View):
                 return redirect(request.META.get('HTTP_REFERER', 'home'))
             is_preorder = color_stock.stock <= 0
             stock = color_stock.stock
-            unit_price = Decimal(product.final_price_bdt)
-            original_price = Decimal(product.price)
+            unit_price = Decimal(color_stock.final_p_bdt)
+            original_price = Decimal(color_stock.price)
+            # unit_price = Decimal(product.final_price_bdt)
+            # original_price = Decimal(product.price)
             name = product.name
             variant = variant
             ram = None

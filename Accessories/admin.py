@@ -7,7 +7,7 @@ from .models import Accessorise, AccessoryColorStock, AFeatures
 class AccessoryColorStockInline(admin.TabularInline):
     model = AccessoryColorStock
     extra = 1
-    fields = ('name', 'image_url', 'image_preview', 'stock')
+    fields = ('name', 'price', 'profit_margin', 'image_url', 'image_preview', 'stock')
     readonly_fields = ('image_preview', 'created_at', 'updated_at')
     
     def image_preview(self, obj):

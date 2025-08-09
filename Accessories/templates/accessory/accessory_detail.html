@@ -40,7 +40,11 @@
         },
         colorStocks: [
             {% for color_stock in accessory.color_stocks.all %}
-                { color: '{{ color_stock.name}}', stock: {{ color_stock.stock|default:0 }} }{% if not forloop.last %},{% endif %}
+                { 
+                  color: '{{ color_stock.name}}', 
+                  stock: {{ color_stock.stock|default:0 }} ,
+                  price: {{ color_stock.final_p_bdt|default:0.0 }},
+                }{% if not forloop.last %},{% endif %}
             {% endfor %}
         ],
         init() {
@@ -64,6 +68,10 @@
             const found = this.colorStocks.find(cs => cs.color === color);
             console.log('Looking for color:', color, 'Found:', found);
             return found ? found.stock : 0;
+        },
+        getVariantPrice() {
+          const found = this.colorStocks.find(cs => cs.color === this.selectedColor);
+          return found ? Number(found.price) : 'N/A';
         }
     }"
   >
@@ -89,7 +97,7 @@
       </h1>
       <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-3 mt-3 space-y-2 sm:space-y-0">
         <p class="text-orange-600 font-bold text-xl sm:text-2xl">
-          ৳{{ accessory.final_price_bdt|default:"0.00" }}
+          ৳<span x-text="getVariantPrice()"></span>
         </p>
         {% comment %} {% if accessory.discount > 0 %}
         <span class="text-gray-500 text-sm line-through">৳{{ accessory.price|default:"0.00" }}</span>

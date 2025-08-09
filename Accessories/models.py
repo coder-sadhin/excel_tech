@@ -63,8 +63,18 @@ class Accessorise(BaseModel):
 class AccessoryColorStock(BaseModel):
     accessory = models.ForeignKey(Accessorise, on_delete=models.CASCADE, related_name="color_stocks")
     name = models.CharField(max_length=50, blank=True, null=True, default='Unknown')
+    price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    profit_margin = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     image_url = models.ImageField(upload_to="accessorise/")
     stock = models.PositiveIntegerField(default=0)
+
+    @property
+    def final_p_bdt(self):
+        """Final price after applying discount"""
+        original_price = self.price
+        discount_amount = Decimal(self.accessory.discount)
+        profit_margin = Decimal(self.profit_margin)
+        return max(Decimal('0'), original_price - discount_amount + profit_margin)
 
 
     def __str__(self):
@@ -92,3 +102,4 @@ class AFeatures(BaseModel):
     sensors = models.CharField(max_length=100, blank=True, null=True)
     warranty = models.CharField(max_length=100, blank=True, null=True)
     other_info = models.TextField(max_length=500, blank=True, null=True)
+
