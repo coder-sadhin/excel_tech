@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.db.models import Sum
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from django import forms
 from .models import (
     ColorStock,
     Device,
@@ -111,11 +112,24 @@ class DeviceVariantAdmin(admin.ModelAdmin):
         return "No Image"
     main_image_preview.short_description = "Main Image"
 
+class DeviceAdminForm(forms.ModelForm):
+    class Meta:
+        model = Device
+        fields = '__all__'
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Change the label of made_by to "Version"
+        self.fields['made_by'].label = 'Version'
+
 @admin.register(Device)
 class DeviceAdmin(admin.ModelAdmin):
-    list_display = ('device_ref', 'brand', 'model_name', 'available', 'is_featured', 'main_image_preview')
+    form = DeviceAdminForm
+
+    list_display = ('device_ref', 'brand', 'model_name', 'available', 'is_featured', 'main_image_preview', 'version')
     list_filter = ('available', 'is_featured', 'device_type')
     search_fields = ('brand', 'model_name')
+    
     inlines = [
         DeviceVariantInline,
         BodyInfoInline,
@@ -129,6 +143,11 @@ class DeviceAdmin(admin.ModelAdmin):
         BatteryInline,
     ]
     readonly_fields = ('device_ref',)
+
+    def version(self, obj):
+        return obj.made_by
+
+    version.short_description = 'Version'
     
     def main_image_preview(self, obj):
         """Display the main image from the first variant's first color stock."""
