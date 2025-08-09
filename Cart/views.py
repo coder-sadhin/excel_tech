@@ -26,9 +26,11 @@ class AddToCartView(View):
         device_ref = request.POST.get('device_ref')
         variant_id = request.POST.get('variant_id')
         color = request.POST.get('color')
+        a_model = request.POST.get('a_model')
         quantity_str = request.POST.get('quantity', '1')
         buy_now = request.POST.get('buy_now') == 'true'
         pre_order = request.POST.get('pre_order') == 'true'
+        print("line Number", a_model)
 
         if not device_ref or not color:
             messages.error(request, "Device reference or color missing.")
@@ -108,7 +110,7 @@ class AddToCartView(View):
             variant = variant
             ram = None
             storage = None
-            model = product.model if product.model else "N/A"
+            model = a_model if a_model else "N/A"
 
         if not is_preorder and stock < quantity:
             messages.error(request, f"Only {stock} items available for {color}.")
@@ -278,6 +280,7 @@ class CartView(View):
                         'quantity': item.quantity,
                         'unit_price': item.unit_price,
                         'item_total': item_total,
+                        'item_model': item.model,
                         'is_preorder': item.is_preorder,
                         'stock': stock,
                         'stock_image': stock_image,

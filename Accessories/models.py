@@ -16,7 +16,7 @@ class BaseModel(models.Model):
 # this is the model for device
 class Accessorise(BaseModel):
     name = models.CharField(max_length=100)
-    model = models.CharField(max_length=100, blank=True, null=True)
+    model = models.CharField(max_length=255, blank=True, null=True)
     brand = models.CharField(max_length=20,blank=True, null=True, help_text="Write Product Brand Name")
     device_ref = models.CharField(max_length=20, unique=True, primary_key=True, blank=True, editable=False)
     is_featured = models.BooleanField(default=False)

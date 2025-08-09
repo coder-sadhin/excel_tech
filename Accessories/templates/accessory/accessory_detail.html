@@ -31,6 +31,7 @@
         activeImage: '',
         switching: false,
         selectedColor: '{{ default_color|default:'unknown' }}',
+        selectedModel: '', 
         quantity: 1,
         colorImages: {
             {% for color_stock in accessory.color_stocks.all %}
@@ -51,6 +52,13 @@
                 this.activeImage = this.colorImages[newColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
                 console.log('Color changed to:', newColor, 'New Image:', this.activeImage);
             });
+
+            // ✅ Optional: Set default selected model (first one, etc.)
+            const firstModel = document.querySelector('.model-btn')?.dataset?.model;
+            if (firstModel) {
+                this.selectedModel = firstModel;
+                console.log('Default Selected Model:', this.selectedModel);
+            }
         },
         getColorStock(color) {
             const found = this.colorStocks.find(cs => cs.color === color);
@@ -99,13 +107,36 @@
         {% comment %} <span class="text-gray-500 text-xs sm:text-sm break-all">Product Code: {{ accessory.device_ref|upper|default:"N/A" }}</span> {% endcomment %}
       </div>
 
-      <p class="text-xl sm:text-xl lg:text-xl  text-gray-900 mt-6 mb-4 tracking-tight leading-tight"> Model : 
+      {% comment %} <p class="text-xl sm:text-xl lg:text-xl  text-gray-900 mt-6 mb-4 tracking-tight leading-tight"> Model : 
         {% with models=accessory.model|default:"No model available"|split:"," %}
           {% for model in models %}
             <span class="inline-block bg-gray-100 rounded-full px-3 py-1 text-sm font-semibold text-gray-700 mr-2 mb-2">{{ model|trim }}</span>
           {% endfor %}
         {% endwith %}
+      </p> {% endcomment %}
+      <p class="text-gray-800 font-semibold text-sm sm:text-base mt-6 mb-4 tracking-tight leading-tight">
+        Model:
+        {% with models=accessory.model|default:""|split:"," %}
+          {% if models.0 != "" %}
+            <div id="model-buttons" class="flex flex-wrap">
+              {% for model in models %}
+                <button
+                  type="button"
+                  class="model-btn inline-block rounded-full px-3 py-1 text-sm font-semibold mr-2 mb-2"
+                  :class="selectedModel === '{{ model|trim }}' ? 'bg-orange-600 text-white' : 'bg-gray-100 text-gray-700'"
+                  @click="selectedModel = '{{ model|trim }}'"
+                  data-model="{{ model|trim }}"
+                >
+                  {{ model|trim }}
+                </button>
+              {% endfor %}
+            </div>
+          {% else %}
+            <span class="inline-block text-gray-500">No model available</span>
+          {% endif %}
+        {% endwith %}
       </p>
+
 
       <!-- Color Selection -->
       <div class="mt-6">
@@ -178,6 +209,7 @@
             <input type="hidden" name="color" :value="selectedColor" />
             <input type="hidden" name="quantity" :value="quantity" />
             <input type="hidden" name="buy_now" :value="true" />
+            <input type="hidden" name="a_model" :value="selectedModel">
             <button
               type="submit"
               class="w-full sm:w-auto bg-orange-600 hover:bg-orange-700 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium transition-colors shadow-md text-sm sm:text-base"
@@ -197,8 +229,14 @@
             <input type="hidden" name="accessory" value="true" />
             <input type="hidden" name="color" :value="selectedColor">
             <input type="hidden" name="quantity" :value="quantity">
+            <input type="hidden" name="a_model" :value="selectedModel">
             <input type="hidden" name="pre_order" value="true">
-            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow transition text-sm">Pre Order</button>
+            <button 
+              type="submit"
+              class="w-full sm:w-auto bg-blue-500 hover:bg-blue-700 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium transition-colors shadow-md text-sm sm:text-base"
+            >
+              Pre Order
+            </button>
           </form>
 
           <!-- Add to Cart Form -->
@@ -211,6 +249,7 @@
             />
             <input type="hidden" name="accessory" value="true" />
             <input type="hidden" name="color" :value="selectedColor" />
+            <input type="hidden" name="a_model" :value="selectedModel">
             <input type="hidden" name="quantity" :value="quantity" />
 
             <button
@@ -228,7 +267,7 @@
     </div>
   </div>
 
-        <!-- Description -->
+    <!-- Description -->
     <div class="mt-6">
       <p class="text-gray-800 font-semibold text-sm sm:text-base mb-4">Description:</p>
       
@@ -522,5 +561,7 @@
     </div>
   </div>
   {% endif %}
+  
+
 </div>
 {% endblock %}
