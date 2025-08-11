@@ -35,7 +35,7 @@ class AFeaturesInline(admin.StackedInline):
 class AccessoriseAdmin(admin.ModelAdmin):
     list_display = (
         'device_ref', 'name', 'brand', 'model', 'device_type',
-        'final_price_bdt', 'available', 'is_featured', 'main_image_preview', 'created_at'
+        'available', 'is_featured', 'main_image_preview', 'created_at'
     )
     list_filter = ('available', 'is_featured', 'device_type', 'brand')
     search_fields = ('name', 'device_ref', 'brand', 'model')
@@ -46,7 +46,7 @@ class AccessoriseAdmin(admin.ModelAdmin):
             'fields': ('name', 'brand', 'model', 'device_type', 'device_ref')
         }),
         ('Pricing', {
-            'fields': ('price', 'profit_margin', 'discount', 'delivery_in_dhaka', 'delivery_out_dhaka')
+            'fields': ('discount', 'delivery_in_dhaka', 'delivery_out_dhaka')
         }),
         ('Status', {
             'fields': ('available', 'is_featured')

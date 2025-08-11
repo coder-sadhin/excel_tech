@@ -22,8 +22,7 @@ class Accessorise(BaseModel):
     is_featured = models.BooleanField(default=False)
     available = models.BooleanField(default=True)
     device_type = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="+")
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
-    profit_margin = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    
     delivery_in_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     delivery_out_dhaka = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
     discount = models.DecimalField(max_digits=10, decimal_places=2, default=0.0, validators=[MinValueValidator(0)])
@@ -36,13 +35,7 @@ class Accessorise(BaseModel):
             models.Index(fields=["available"]),
         ]
     
-    @property
-    def final_price_bdt(self):
-        """Final price after applying discount"""
-        original_price = self.price
-        discount_amount = Decimal(self.discount)
-        profit_margin = Decimal(self.profit_margin)
-        return max(Decimal('0'), original_price - discount_amount + profit_margin)
+    
     
     def save(self, *args, **kwargs):
         if not self.device_ref:
