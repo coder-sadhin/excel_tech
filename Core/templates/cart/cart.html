@@ -420,7 +420,13 @@
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <div class="font-medium text-sm sm:text-base">Inside Dhaka</div>
-                                        <div class="text-xs sm:text-sm text-gray-600">1-2 days</div>
+                                        <div class="text-xs sm:text-sm text-gray-600">
+                                            {% if any_preorder %}
+                                                12-15 days
+                                            {% else %}
+                                                1-2 days
+                                            {% endif %}
+                                        </div>
                                     </div>
                                     <div :class="deliveryOption === 'inside_dhaka' ? 'text-orange-500' : 'text-gray-400'" class="w-4 h-4 sm:w-5 sm:h-5">
                                         <svg fill="currentColor" viewBox="0 0 20 20">
@@ -436,7 +442,13 @@
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <div class="font-medium text-sm sm:text-base">Outside Dhaka</div>
-                                        <div class="text-xs sm:text-sm text-gray-600">3-5 days</div>
+                                        <div class="text-xs sm:text-sm text-gray-600">
+                                            {% if any_preorder %}
+                                                15-18 days
+                                            {% else %}
+                                                3-5 days
+                                            {% endif %}
+                                        </div>
                                     </div>
                                     <div :class="deliveryOption === 'outside_dhaka' ? 'text-orange-500' : 'text-gray-400'" class="w-4 h-4 sm:w-5 sm:h-5">
                                         <svg fill="currentColor" viewBox="0 0 20 20">

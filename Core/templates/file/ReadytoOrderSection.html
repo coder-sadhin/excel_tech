@@ -84,7 +84,7 @@
                         <div class="p-4">
                             <!-- Product Name -->
                             {% if item.model_name %}
-                                <h3 class="text-sm sm:text-base font-semibold mb-2 text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2">{{ item.model_name }}</h3>
+                                <h3 class="text-sm sm:text-base font-semibold mb-2 text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2">{{ item.brand }} {{ item.model_name }}</h3>
                             {% elif item.name %}
                                 <h3 class="text-sm sm:text-base font-semibold mb-2 text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2">{{ item.name }}</h3>
                             {% else %}

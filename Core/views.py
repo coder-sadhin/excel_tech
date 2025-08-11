@@ -1104,26 +1104,22 @@ class AllProductsView(View):
                 min_price = Decimal('0')
                 max_price = Decimal('999999999')
 
-            # For devices: final price is variant.price + device.profit_margin
+            # For devices: final price is variant.price + + variant.profit_margin_variant
             device_subquery = DeviceVariant.objects.filter(
                 device=OuterRef('pk'),  # Make sure DeviceVariant has a ForeignKey named 'device'
-                price__gte=min_price - OuterRef('profit_margin'),
-                price__lte=max_price - OuterRef('profit_margin')
+                price__gte=min_price - F('profit_margin_variant'),
+                price__lte=max_price - F('profit_margin_variant')
             )
 
             devices = devices.filter(Exists(device_subquery))
 
             # For accessories: final price is price + profit_margin
-            accessories = accessories.annotate(
-                final_price=Coalesce(
-                    F('price') + F('profit_margin'),
-                    Decimal('0'),
-                    output_field=DecimalField()
-                )
-            ).filter(
-                final_price__gte=min_price,
-                final_price__lte=max_price
+            accessory_subquery = AccessoryColorStock.objects.filter(
+                accessory=OuterRef('pk'), 
+                price__gte=min_price + F('profit_margin'),
+                price__lte=max_price + F('profit_margin')
             )
+            accessories = accessories.filter(Exists(accessory_subquery))
 
         # Build unified product list
         product_list = []
@@ -1149,7 +1145,7 @@ class AllProductsView(View):
             })
 
         for acc in accessories:
-            stocks = device.color_stocks.all()
+            stocks = acc.color_stocks.all()
             if not stocks:
                 continue
             min_final_price = min(v.final_p_bdt for v in stocks)
