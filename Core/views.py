@@ -1199,10 +1199,10 @@ class AllProductsView(View):
         device_max = DeviceVariant.objects.annotate(
             final=F('price') + F('profit_margin_variant')
         ).aggregate(max_p=Max('final'))['max_p'] or Decimal('0')
-        acc_min = Accessorise.objects.annotate(
+        acc_min = AccessoryColorStock.objects.annotate(
             final=F('price') + F('profit_margin')
         ).aggregate(min_p=Min('final'))['min_p'] or Decimal('0')
-        acc_max = Accessorise.objects.annotate(
+        acc_max = AccessoryColorStock.objects.annotate(
             final=F('price') + F('profit_margin')
         ).aggregate(max_p=Max('final'))['max_p'] or Decimal('0')
         overall_min_price = min(device_min, acc_min)
