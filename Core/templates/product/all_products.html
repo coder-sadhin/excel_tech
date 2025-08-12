@@ -199,13 +199,15 @@
             class="mb-6 sm:mb-8"
         >
             {% for product in products %}
-                <div 
+                <a 
+                    href="{{ product.detail_url }}"
                     x-show="true"
                     x-transition:enter="transition ease-out duration-300"
                     x-transition:enter-start="opacity-0 transform scale-95"
                     x-transition:enter-end="opacity-100 transform scale-100"
                     :class="viewMode === 'grid' ? 'product-card-grid' : 'product-card-list'"
                     class="bg-white rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 group"
+                    aria-label="View details for {{ product.name }}"
                 >
                     <template x-if="viewMode === 'grid'">
                         <div>
@@ -242,6 +244,8 @@
                                 </div>
                                 <a 
                                     href="{{ product.detail_url }}" 
+                                    aria-label="View details for {{ product.name }}"
+
                                     class="block w-full text-center bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-2 rounded-lg hover:from-orange-600 hover:to-red-600 transition-all duration-300 font-semibold text-xs sm:text-sm shadow-lg hover:shadow-xl transform hover:-translate-y-1 min-h-[40px] flex items-center justify-center"
                                 >
                                     View Details
@@ -293,6 +297,7 @@
                                     <div class="flex justify-end">
                                         <a 
                                             href="{{ product.detail_url }}" 
+                                            aria-label="View details for {{ product.name }}"
                                             class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:from-orange-600 hover:to-red-600 transition-all duration-300 font-semibold text-xs sm:text-sm shadow-lg hover:shadow-xl transform hover:-translate-y-1 min-h-[40px] flex items-center justify-center"
                                         >
                                             View Details
@@ -302,7 +307,7 @@
                             </div>
                         </div>
                     </template>
-                </div>
+                </a>
             {% empty %}
                 <div class="col-span-full text-center py-8 sm:py-12">
                     <div class="max-w-md mx-auto px-4">
