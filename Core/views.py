@@ -175,6 +175,7 @@ class SearchProductsView(View):
     """
     Class-based view for handling product search functionality.
     Returns JSON response with search results for both devices and accessories.
+    Enhanced with better model name search and product display.
     """
     
     def get(self, request, *args, **kwargs):
@@ -205,7 +206,14 @@ class SearchProductsView(View):
             results.extend(self._process_device_results(devices))
             results.extend(self._process_accessory_results(accessories))
             
-            return JsonResponse({'results': results})
+            # Sort results by relevance (exact matches first, then partial matches)
+            results = self._sort_results_by_relevance(results, query)
+            
+            return JsonResponse({
+                'results': results,
+                'total_count': len(results),
+                'query': query
+            })
             
         except Exception as e:
             # Log the error and return empty results
@@ -216,7 +224,7 @@ class SearchProductsView(View):
     
     def _search_devices(self, query):
         """
-        Search for devices based on query.
+        Search for devices based on query with enhanced model name matching.
         
         Args:
             query (str): Search query string
@@ -229,14 +237,17 @@ class SearchProductsView(View):
         ).filter(
             models.Q(brand__icontains=query) |
             models.Q(model_name__icontains=query) |
-            models.Q(device_type__name__icontains=query)
+            models.Q(device_type__name__icontains=query) |
+            # Enhanced search: search in combined brand + model name
+            models.Q(brand__icontains=query.split()[0] if query.split() else query) &
+            models.Q(model_name__icontains=' '.join(query.split()[1:]) if len(query.split()) > 1 else query)
         ).select_related('device_type').prefetch_related(
             'variants__color_stocks'
-        )[:10]
+        ).distinct()[:15]  # Increased limit for better results
     
     def _search_accessories(self, query):
         """
-        Search for accessories based on query.
+        Search for accessories based on query with enhanced matching.
         
         Args:
             query (str): Search query string
@@ -249,14 +260,16 @@ class SearchProductsView(View):
         ).filter(
             models.Q(name__icontains=query) |
             models.Q(brand__icontains=query) |
-            models.Q(device_type__name__icontains=query)
+            models.Q(device_type__name__icontains=query) |
+            # Enhanced search for accessories
+            models.Q(model__icontains=query) if hasattr(Accessorise, 'model') else models.Q(name__icontains=query)
         ).select_related('device_type').prefetch_related(
             'color_stocks'
-        )[:10]
+        ).distinct()[:15]
     
     def _process_device_results(self, devices):
         """
-        Process device queryset into JSON-serializable format.
+        Process device queryset into JSON-serializable format with enhanced data.
         
         Args:
             devices (QuerySet): Device queryset
@@ -272,7 +285,11 @@ class SearchProductsView(View):
                 image_url = self._get_device_image(device)
                 
                 # Get price from first variant
+                #price = self._get_device_price(device)
                 price = self._get_device_price(device)
+                
+                # Get stock status
+                stock_status = self._get_device_stock_status(device)
                 
                 # Generate URL safely
                 try:
@@ -280,24 +297,45 @@ class SearchProductsView(View):
                 except:
                     detail_url = f"/products/device/{device.device_ref}/"
                 
+                # Handle price formatting more robustly
+                price_str = 'N/A'
+                price_formatted = 'Price on request'
+                
+                if price is not None:
+                    try:
+                        # Convert to float for formatting
+                        price_float = float(price)
+                        if price_float > 0:
+                            price_str = str(price_float)
+                            price_formatted = f"৳{price_float:,.0f}"
+                    except (ValueError, TypeError):
+                        pass
+                
                 results.append({
                     'id': device.device_ref,
                     'name': f"{device.brand} {device.model_name}",
+                    'brand': device.brand,
+                    'model': device.model_name,
                     'type': 'device',
                     'category': getattr(device.device_type, 'name', 'Unknown'),
                     'image': image_url,
-                    'price': str(price) if price else 'N/A',
-                    'url': detail_url
+                    'price_formatted': price_formatted,
+                    'stock_status': stock_status,
+                    'url': detail_url,
+                    'description': getattr(device, 'description', '')[:100] + '...' if getattr(device, 'description', '') else ''
                 })
             except Exception as e:
-                # Skip this device if there's an error
+                # Log the error for debugging
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.error(f"Error processing device {getattr(device, 'device_ref', 'unknown')}: {str(e)}")
                 continue
         
         return results
     
     def _process_accessory_results(self, accessories):
         """
-        Process accessory queryset into JSON-serializable format.
+        Process accessory queryset into JSON-serializable format with enhanced data.
         
         Args:
             accessories (QuerySet): Accessory queryset
@@ -312,23 +350,51 @@ class SearchProductsView(View):
                 # Get first available image
                 image_url = self._get_accessory_image(accessory)
                 
+                # Get price with improved handling
+                price = getattr(accessory, 'final_price_bdt', None) or getattr(accessory, 'price', None)
+                
+                # Get stock status
+                stock_status = self._get_accessory_stock_status(accessory)
+                
                 # Generate URL safely
                 try:
                     detail_url = reverse('accessory_detail', kwargs={'device_ref': accessory.device_ref})
                 except:
                     detail_url = f"/accessories/{accessory.device_ref}/"
                 
+                # Handle price formatting more robustly
+                price_str = 'N/A'
+                price_formatted = 'Price on request'
+                
+                if price is not None:
+                    try:
+                        # Convert to float for formatting
+                        price_float = float(price)
+                        if price_float > 0:
+                            price_str = str(price_float)
+                            price_formatted = f"৳{price_float:,.0f}"
+                    except (ValueError, TypeError):
+                        pass
+                
                 results.append({
                     'id': accessory.device_ref,
                     'name': accessory.name,
+                    'brand': getattr(accessory, 'brand', 'Unknown'),
+                    'model': getattr(accessory, 'model', ''),
                     'type': 'accessory',
                     'category': getattr(accessory.device_type, 'name', 'Unknown'),
                     'image': image_url,
-                    'price': str(accessory.final_price_bdt) if hasattr(accessory, 'final_price_bdt') else str(accessory.price),
-                    'url': detail_url
+                    'price': price_str,
+                    'price_formatted': price_formatted,
+                    'stock_status': stock_status,
+                    'url': detail_url,
+                    'description': getattr(accessory, 'description', '')[:100] + '...' if getattr(accessory, 'description', '') else ''
                 })
             except Exception as e:
-                # Skip this accessory if there's an error
+                # Log the error for debugging
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.error(f"Error processing accessory {getattr(accessory, 'device_ref', 'unknown')}: {str(e)}")
                 continue
         
         return results
@@ -352,7 +418,7 @@ class SearchProductsView(View):
                             return color_stock.image_url.url if hasattr(color_stock.image_url, 'url') else str(color_stock.image_url)
         except Exception:
             pass
-        return None
+        return '/static/images/no-image.png'  # Default placeholder image
     
     def _get_accessory_image(self, accessory):
         """
@@ -371,11 +437,10 @@ class SearchProductsView(View):
                     return color_stock.image_url.url if hasattr(color_stock.image_url, 'url') else str(color_stock.image_url)
         except Exception:
             pass
-        return None
-    
+        return '/static/images/no-image.png'  # Default placeholder image
     def _get_device_price(self, device):
         """
-        Get the price from the first variant of a device.
+        Get the price from the first variant of a device with improved error handling.
         
         Args:
             device (Device): Device instance
@@ -384,15 +449,181 @@ class SearchProductsView(View):
             Decimal or None: Price or None if no variant found
         """
         try:
+            # First, try to get variants using prefetch_related data
+            variants = None
+            if hasattr(device, 'variants'):
+                if hasattr(device.variants, 'all'):
+                    variants = device.variants.all()
+                else:
+                    # If variants is already a queryset/list
+                    variants = device.variants
+            
+            # If no variants found through prefetch, try direct query
+            if not variants or (hasattr(variants, 'exists') and not variants.exists()):
+                from products.models import DeviceVariant
+                variants = DeviceVariant.objects.filter(device=device)
+            
+            # Get the first variant
+            variant = None
+            if hasattr(variants, 'first'):
+                variant = variants.first()
+            elif variants and len(variants) > 0:
+                variant = variants[0]
+            
+            if variant:
+                # Try multiple price sources in order of preference
+                price_sources = [
+                    ('final_price_bdt', 'Final price with margin'),
+                    ('price', 'Base price')
+                ]
+                
+                for price_attr, description in price_sources:
+                    try:
+                        if hasattr(variant, price_attr):
+                            price_value = getattr(variant, price_attr)
+                            
+                            # Handle both property and direct attribute access
+                            if callable(price_value):
+                                price_value = price_value()
+                            
+                            # Validate price value
+                            if price_value is not None:
+                                # Convert to Decimal for consistent handling
+                                from decimal import Decimal, InvalidOperation
+                                try:
+                                    price_decimal = Decimal(str(price_value))
+                                    if price_decimal > 0:
+                                        return price_decimal
+                                except (InvalidOperation, ValueError, TypeError):
+                                    continue
+                                    
+                    except (AttributeError, TypeError, ValueError) as e:
+                        import logging
+                        logger = logging.getLogger(__name__)
+                        logger.warning(f"Error accessing {price_attr} for variant {getattr(variant, 'id', 'unknown')}: {str(e)}")
+                        continue
+                
+                # If we reach here, no valid price was found
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.warning(f"No valid price found for any source in variant {getattr(variant, 'id', 'unknown')} of device {getattr(device, 'device_ref', 'unknown')}")
+            else:
+                # No variants found
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.warning(f"No variants found for device {getattr(device, 'device_ref', 'unknown')}")
+                
+        except Exception as e:
+            # Log any unexpected errors
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Unexpected error getting device price for {getattr(device, 'device_ref', 'unknown')}: {str(e)}")
+        
+        return None
+    
+    def _get_device_stock_status(self, device):
+        """
+        Get stock status for a device.
+        
+        Args:
+            device (Device): Device instance
+            
+        Returns:
+            str: Stock status
+        """
+        try:
             if hasattr(device, 'variants') and device.variants.exists():
-                variant = device.variants.first()
-                if hasattr(variant, 'final_price_bdt'):
-                    return variant.final_price_bdt
-                elif hasattr(variant, 'price'):
-                    return variant.price
+                total_stock = 0
+                for variant in device.variants.all():
+                    if hasattr(variant, 'color_stocks'):
+                        for color_stock in variant.color_stocks.all():
+                            total_stock += getattr(color_stock, 'stock_quantity', 0)
+                
+                if total_stock > 10:
+                    return 'in_stock'
+                elif total_stock > 0:
+                    return 'low_stock'
+                else:
+                    return 'out_of_stock'
         except Exception:
             pass
-        return None
+        return 'unknown'
+    
+    def _get_accessory_stock_status(self, accessory):
+        """
+        Get stock status for an accessory.
+        
+        Args:
+            accessory (Accessorise): Accessory instance
+            
+        Returns:
+            str: Stock status
+        """
+        try:
+            if hasattr(accessory, 'color_stocks') and accessory.color_stocks.exists():
+                total_stock = sum(
+                    getattr(color_stock, 'stock_quantity', 0) 
+                    for color_stock in accessory.color_stocks.all()
+                )
+                
+                if total_stock > 10:
+                    return 'in_stock'
+                elif total_stock > 0:
+                    return 'low_stock'
+                else:
+                    return 'out_of_stock'
+        except Exception:
+            pass
+        return 'unknown'
+    
+    def _sort_results_by_relevance(self, results, query):
+        """
+        Sort search results by relevance to the query.
+        
+        Args:
+            results (list): List of search results
+            query (str): Search query
+            
+        Returns:
+            list: Sorted results
+        """
+        query_lower = query.lower()
+        
+        def relevance_score(item):
+            score = 0
+            name_lower = item['name'].lower()
+            brand_lower = item.get('brand', '').lower()
+            model_lower = item.get('model', '').lower()
+            
+            # Exact match gets highest score
+            if query_lower == name_lower:
+                score += 100
+            elif query_lower == brand_lower or query_lower == model_lower:
+                score += 90
+            
+            # Starts with query gets high score
+            if name_lower.startswith(query_lower):
+                score += 80
+            elif brand_lower.startswith(query_lower) or model_lower.startswith(query_lower):
+                score += 70
+            
+            # Contains query gets medium score
+            if query_lower in name_lower:
+                score += 50
+            elif query_lower in brand_lower or query_lower in model_lower:
+                score += 40
+            
+            # Prefer devices over accessories
+            if item['type'] == 'device':
+                score += 10
+            
+            # Prefer in-stock items
+            if item.get('stock_status') == 'in_stock':
+                score += 5
+            
+            return score
+        
+        return sorted(results, key=relevance_score, reverse=True)
 
 
 class ProductDataRetrievalView(View):
