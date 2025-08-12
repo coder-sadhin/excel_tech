@@ -82,7 +82,7 @@ class OrderAdmin(admin.ModelAdmin):
             )
 
         # Processing (has consignment_id)
-        elif obj.consignment_id:
+        elif obj.consignment_id != 'N/A' and obj.consignment_id:
             return format_html(
                 '<span style="color: white; background-color: gray; padding: 5px 10px; border-radius: 5px;">Processing</span>'
             )
@@ -117,7 +117,7 @@ class OrderAdmin(admin.ModelAdmin):
         """
         order = self.get_queryset(request).get(pk=order_id)
 
-        if order.consignment_id:
+        if order.consignment_id != 'N/A' and order.consignment_id:
             self.message_user(request, "This order is already processed to delivery.", level=messages.WARNING)
             return self.response_post_save_change(request, order)
 
@@ -149,9 +149,10 @@ class OrderAdmin(admin.ModelAdmin):
             if response.status_code == 200:
                 res_data = response.json()
                 if res_data.get("status") == 200:
-                    order.consignment_id = res_data.get("consignment_id")
-                    order.tracking_code = res_data.get("tracking_code")
-                    order.order_status = "Processing"
+                    consignment = res_data.get("consignment", {})
+                    order.consignment_id = consignment.get("consignment_id")
+                    order.tracking_code = consignment.get("tracking_code")
+                    order.order_status = consignment.get("status")
                     order.save()
                     self.message_user(request, "Order successfully sent to Steadfast.", level=messages.SUCCESS)
                 else:
