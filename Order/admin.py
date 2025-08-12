@@ -5,6 +5,7 @@ from django.contrib.contenttypes.admin import GenericTabularInline
 from .models import Order, OrderItem, SequentialNumber, OrderStatusHistory
 from django.utils.html import format_html
 from django.conf import settings
+from django import forms
 
 # Inline for OrderItem
 class OrderItemInline(admin.TabularInline):
@@ -87,9 +88,47 @@ class OrderStatusHistoryInline(admin.TabularInline):
     can_delete = False
     ordering = ('-changed_at',)
 
+# Define allowed editable statuses
+ALLOWED_EDIT_STATUSES = [
+    "pending",
+    "confirmed",
+    "processing",
+    "waiting_for_shipment",
+    "shipped",
+    "out_for_delivery",
+    "cancelled",
+]
+
+NON_PREORDER_STATUSES = [
+    "pending",
+    "confirmed",
+    "processing",
+    "cancelled",
+]
+
+class OrderAdminForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance and self.instance.pk:
+            if self.instance.delivery_type == 'preorder':
+                allowed = ALLOWED_EDIT_STATUSES
+            else:
+                allowed = NON_PREORDER_STATUSES
+
+            # Filter choices to only allowed statuses
+            allowed_choices = [choice for choice in self.fields['order_status'].choices if choice[0] in allowed]
+            self.fields['order_status'].choices = allowed_choices
+
 # Admin for Order
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
+    form = OrderAdminForm
+
     list_display = ('order_ref', 'full_name', 'order_status', 'delivery_type', 'payment_status', 'total_price', 'final_price', 'created_at', 'process_delivery_button')
     list_filter = ('order_status', 'delivery_type', 'payment_status', 'payment_method', 'created_at')
     search_fields = ('order_ref', 'user__username', 'full_name', 'email', 'phone', 'full_address')
@@ -114,18 +153,13 @@ class OrderAdmin(admin.ModelAdmin):
     date_hierarchy = 'created_at'
 
     def process_delivery_button(self, obj):
-        """
-        Returns an HTML button or status badge for delivery action.
-        """
-        # If payment is pending, disable button
+        # Disable button if payment is pending or rejected
         if str(obj.payment_status).lower() == 'pending':
             return format_html(
                 '<span title="Payment not verified yet" '
                 'style="color: white; background-color: orange; padding: 5px 10px; border-radius: 5px;">'
                 'N/A </span>'
             )
-        
-        # If payment is pending, disable button
         if str(obj.payment_status).lower() == 'rejected':
             return format_html(
                 '<span title="Payment Rejected" '
@@ -133,33 +167,47 @@ class OrderAdmin(admin.ModelAdmin):
                 'N/A </span>'
             )
 
-        # Delivered
+        # Delivered status badge - not editable
         if obj.order_status.lower() == 'delivered':
             return format_html(
                 '<span style="color: white; background-color: green; padding: 5px 10px; border-radius: 5px;">Delivered</span>'
             )
-
-        # Cancelled
+        # Cancelled status badge
         elif obj.order_status.lower() == 'cancelled':
             return format_html(
                 '<span style="color: white; background-color: red; padding: 5px 10px; border-radius: 5px;">Cancelled</span>'
             )
 
+        # Special case for preorder + out_for_delivery: show button to process delivery
+        if obj.delivery_type == 'preorder' and obj.consignment_id == 'N/A':
+            if obj.order_status.lower() == 'out_for_delivery':
+                # If preorder is out for delivery, show button to process delivery
+                url = reverse('admin:process_to_delivery', args=[obj.pk])
+                return format_html(
+                    '<a class="button" title="Process Preorder Delivery" '
+                    'style="background-color: blue; color: white; padding: 5px 10px; border-radius: 5px;" '
+                    'href="{}">POD</a>',
+                    url
+                )
+            else:
+                return format_html(
+                    '<span title="waiting for shipment" style="color: white; background-color: gray; padding: 5px 10px; border-radius: 5px;">Preorder</span>'
+                )
+
         # Processing (has consignment_id)
-        elif obj.consignment_id != 'N/A' and obj.consignment_id:
+        if obj.consignment_id and obj.consignment_id != 'N/A':
             return format_html(
                 '<span style="color: white; background-color: gray; padding: 5px 10px; border-radius: 5px;">Processing</span>'
             )
 
-        # Default: Process to delivery
-        else:
-            url = reverse('admin:process_to_delivery', args=[obj.pk])
-            return format_html(
-                '<a class="button" title="Sending Delivery Request" '
-                'style="background-color: blue; color: white; padding: 5px 10px; border-radius: 5px;" '
-                'href="{}">SDR </a>',
-                url
-            )
+        # Default: show button to process delivery if not yet processed
+        url = reverse('admin:process_to_delivery', args=[obj.pk])
+        return format_html(
+            '<a class="button" title="Sending Delivery Request" '
+            'style="background-color: blue; color: white; padding: 5px 10px; border-radius: 5px;" '
+            'href="{}">SDR</a>',
+            url
+        )
 
     process_delivery_button.short_description = "Delivery Action"
     process_delivery_button.allow_tags = True

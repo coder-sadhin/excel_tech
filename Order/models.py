@@ -80,7 +80,9 @@ class Order(BaseModel):
         ("pending", "Pending"),
         ("confirmed", "Confirmed"),
         ("processing", "Processing"),
+        ("waiting_for_shipment", "Waiting for Shipment"),
         ("shipped", "Shipped"),
+        ("out_for_delivery", "Out for Delivery"),
 
         # Delivered statuses
         ("delivered", "Delivered"),
