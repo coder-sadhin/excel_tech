@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Order Confirmation - {{ order.order_ref }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.55; color: #111827; background: #f3f4f6; padding: 0; margin: 0; }
+        .container { max-width: 680px; margin: 0 auto; padding: 24px; }
+        .card { background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .header { background: #EF6C00; color: white; padding: 20px 24px; }
+        .header h1 { margin: 0; font-size: 20px; }
+        .subhead { margin: 4px 0 0; font-size: 14px; opacity: 0.95; }
+        .content { padding: 24px; }
+        .section { background: #fafafa; padding: 16px; border-radius: 8px; margin-top: 16px; }
+        .label { color: #6b7280; font-size: 13px; }
+        .value { color: #111827; font-weight: 600; }
+        .items { margin-top: 16px; }
+        .item-row { display: grid; grid-template-columns: 1fr 70px 100px 100px; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+        .item-row.header { color: #6b7280; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
+        .totals { margin-top: 16px; }
+        .total-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+        .total-row.total { font-weight: 700; color: #EF6C00; font-size: 16px; }
+        .footer { text-align: center; padding: 16px 24px; color: #6b7280; font-size: 12px; }
+        a.button { display: inline-block; background: #EF6C00; color: white !important; padding: 10px 14px; border-radius: 6px; text-decoration: none; margin-top: 12px; font-weight: 600; }
+        .muted { color: #6b7280; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <h1>{{ site_name }}</h1>
+            <p class="subhead">Order Confirmation: {{ order.order_ref }}</p>
+        </div>
+
+        <div class="content">
+            <p>Dear {{ order.full_name }},</p>
+            <p>Thank you for your order. We have received your order and it’s now being processed.</p>
+
+            <div class="section">
+                <div class="total-row">
+                    <div>
+                        <div class="label">Order Reference</div>
+                        <div class="value">{{ order.order_ref }}</div>
+                    </div>
+                    <div>
+                        <div class="label">Order Date</div>
+                        <div class="value">{{ order.created_at|date:"F d, Y g:i A" }}</div>
+                    </div>
+                </div>
+                <div class="total-row">
+                    <div>
+                        <div class="label">Delivery Type</div>
+                        <div class="value">{{ order.get_delivery_type_display }}</div>
+                    </div>
+                    <div>
+                        <div class="label">Payment Status</div>
+                        <div class="value">{{ order.get_payment_status_display }}</div>
+                    </div>
+                </div>
+                {% if order.payment_method %}
+                <div class="total-row">
+                    <div>
+                        <div class="label">Payment Method</div>
+                        <div class="value">{{ order.get_payment_method_display }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="items">
+                <div class="item-row header">
+                    <div>Product</div>
+                    <div style="text-align:right;">Qty</div>
+                    <div style="text-align:right;">Unit</div>
+                    <div style="text-align:right;">Total</div>
+                </div>
+                {% for item in order_items %}
+                <div class="item-row">
+                    <div>
+                        <div class="value">{{ item.product_name }}</div>
+                        <div class="muted">
+                            {{ item.brand }} {{ item.model_name }}
+                            {% if item.variant %} ({{ item.variant.ram }}/{{ item.variant.storage }}){% endif %}
+                            {% if item.color %}, {{ item.color|capfirst }}{% endif %}
+                        </div>
+                    </div>
+                    <div style="text-align:right;">{{ item.quantity }}</div>
+                    <div style="text-align:right;">৳{{ item.unit_price|floatformat:2 }}</div>
+                    <div style="text-align:right;">৳{{ item.total_price|floatformat:2 }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="section totals">
+                <div class="total-row">
+                    <span class="label">Sub-Total</span>
+                    <span class="value">৳{{ order.total_price|floatformat:2 }}</span>
+                </div>
+                <div class="total-row">
+                    <span class="label">Delivery Charge</span>
+                    <span class="value">৳{{ order.delivery_charge|floatformat:2 }}</span>
+                </div>
+                {% if order.discount_amount and order.discount_amount|floatformat:2 != "0.00" %}
+                <div class="total-row">
+                    <span class="label">Discount</span>
+                    <span class="value">- ৳{{ order.discount_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                <div class="total-row total">
+                    <span>Total Payable</span>
+                    <span>৳{{ order.final_price|floatformat:2 }}</span>
+                </div>
+            </div>
+
+            <p>
+                You can view your order details here:
+                <br>
+                <a class="button" href="http://{{ site_domain }}{% url 'order_detail' order_ref=order.order_ref %}">View Order</a>
+            </p>
+
+            <p>If you have any questions, please reply to this email.</p>
+            <p>Best regards,<br>{{ site_name }} Team</p>
+        </div>
+
+        <div class="footer">
+            <p>This is an automated message. Please do not reply.</p>
+            <p>© {{ now|date:"Y" }} {{ site_name }}. All rights reserved.</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

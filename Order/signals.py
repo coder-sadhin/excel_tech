@@ -9,6 +9,11 @@ from Accessories.models import Accessorise
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
 
+from django.template.loader import render_to_string
+from django.utils.html import strip_tags
+from django.core.mail import EmailMultiAlternatives
+from django.conf import settings
+
 @receiver(pre_save, sender=Order)
 def store_previous_status(sender, instance, **kwargs):
     if instance.pk:
@@ -188,3 +193,55 @@ def update_stock_on_order_confirm(sender, instance, **kwargs):
         update_deduct_stock(instance)
     elif current_status == 'cancelled' and previous_status != 'cancelled':
         update_induct_stock(instance)
+        
+        
+
+@receiver(post_save, sender=Order)
+def send_order_created_emails(sender, instance: Order, created, **kwargs):
+    """
+    Send email to user and admins after a new Order is created.
+    """
+    if not created:
+        return
+
+    try:
+        # Context for templates
+        context = {
+            "order": instance,
+            "order_items": list(instance.items.all()),
+            "site_name": getattr(settings, "SITE_NAME", "Excel Tech"),
+            "site_domain": getattr(settings, "SITE_DOMAIN", "127.0.0.1"),
+        }
+
+        # Send to customer
+        if instance.email:
+            subject_user = f"Order Confirmation - {instance.order_ref}"
+            html_user = render_to_string("emails/order_user_confirmation.html", context)
+            text_user = strip_tags(html_user)
+            msg_user = EmailMultiAlternatives(
+                subject=subject_user,
+                body=text_user,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[instance.email],
+            )
+            msg_user.attach_alternative(html_user, "text/html")
+            msg_user.send()
+
+        # Send to admins
+        admin_recipients = [email for _, email in getattr(settings, "ADMINS", [])]
+        if admin_recipients:
+            subject_admin = f"New Order Received - {instance.order_ref}"
+            html_admin = render_to_string("emails/order_admin_notification.html", context)
+            text_admin = strip_tags(html_admin)
+            msg_admin = EmailMultiAlternatives(
+                subject=subject_admin,
+                body=text_admin,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=admin_recipients,
+            )
+            msg_admin.attach_alternative(html_admin, "text/html")
+            msg_admin.send()
+
+    except Exception as e:
+        # Log or print for now; in production prefer logging
+        print(f"[Order Email] Failed to send order emails for {instance.order_ref}: {e}")

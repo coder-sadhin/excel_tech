@@ -10,9 +10,73 @@ from django.conf import settings
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    fields = ('product_name', 'model_name', 'brand', 'color', 'quantity', 'unit_price', 'total_price', 'cost_price', 'total_cost', 'shipping_cost')
-    readonly_fields = ('total_price', 'total_cost')
+    fields = ('product_image', 'product_name', 'model_name', 'brand', 'color', 'quantity', 'unit_price', 'total_price', 'cost_price', 'total_cost', 'shipping_cost')
+    readonly_fields = ('product_image', 'total_price', 'total_cost')
     can_delete = False
+
+    def product_image(self, obj):
+        """Display product image preview based on the product type and color"""
+        if not obj.product:
+            return format_html(
+                '<div style="width: 60px; height: 60px; background-color: #f3f4f6; border-radius: 4px; display: flex; align-items: center; justify-content: center;">'
+                '<span style="color: #9ca3af; font-size: 12px;">No Image</span>'
+                '</div>'
+            )
+
+        # Check if it's a Device
+        if hasattr(obj.product, 'variants') and obj.variant:
+            # Device image logic
+            color_stocks = obj.variant.color_stocks.all()
+            
+            # Try to find matching color first
+            if obj.color:
+                for stock in color_stocks:
+                    if stock.name and stock.name.lower() == obj.color.lower() and stock.image_url:
+                        return format_html(
+                            '<img src="{}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #e5e7eb;" />',
+                            stock.image_url.url
+                        )
+            
+            # Fallback to first available image
+            first_stock = color_stocks.first()
+            if first_stock and first_stock.image_url:
+                return format_html(
+                    '<img src="{}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #e5e7eb;" />',
+                    first_stock.image_url.url
+                )
+
+        # Check if it's an Accessory
+        elif hasattr(obj.product, 'color_stocks'):
+            # Accessory image logic
+            color_stocks = obj.product.color_stocks.all()
+            
+            # Try to find matching color first
+            if obj.color:
+                for stock in color_stocks:
+                    if stock.name and stock.name.lower() == obj.color.lower() and stock.image_url:
+                        return format_html(
+                            '<img src="{}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #e5e7eb;" />',
+                            stock.image_url.url
+                        )
+            
+            # Fallback to first available image
+            first_stock = color_stocks.first()
+            if first_stock and first_stock.image_url:
+                return format_html(
+                    '<img src="{}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #e5e7eb;" />',
+                    first_stock.image_url.url
+                )
+
+        # No image available
+        return format_html(
+            '<div style="width: 60px; height: 60px; background-color: #f3f4f6; border-radius: 4px; display: flex; align-items: center; justify-content: center; border: 1px solid #e5e7eb;">'
+            '<svg width="24" height="24" fill="none" stroke="#9ca3af" viewBox="0 0 24 24">'
+            '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>'
+            '</svg>'
+            '</div>'
+        )
+
+    product_image.short_description = "Image"
 
 # Inline for OrderStatusHistory
 class OrderStatusHistoryInline(admin.TabularInline):
@@ -182,11 +246,62 @@ class OrderAdmin(admin.ModelAdmin):
 # Admin for OrderItem
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
-    list_display = ('order', 'product_name', 'model_name', 'brand', 'color', 'quantity', 'unit_price', 'total_price')
+    list_display = ('order', 'product_image', 'product_name', 'model_name', 'brand', 'color', 'quantity', 'unit_price', 'total_price')
     list_filter = ('content_type', 'brand', 'color')
     search_fields = ('order__order_ref', 'product_name', 'model_name', 'brand')
-    readonly_fields = ('total_price', 'total_cost')
+    readonly_fields = ('product_image', 'total_price', 'total_cost')
     list_per_page = 20
+
+    def product_image(self, obj):
+        """Display product image preview for OrderItem list view"""
+        if not obj.product:
+            return "No Image"
+
+        # Check if it's a Device
+        if hasattr(obj.product, 'variants') and obj.variant:
+            color_stocks = obj.variant.color_stocks.all()
+            
+            # Try to find matching color first
+            if obj.color:
+                for stock in color_stocks:
+                    if stock.name and stock.name.lower() == obj.color.lower() and stock.image_url:
+                        return format_html(
+                            '<img src="{}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />',
+                            stock.image_url.url
+                        )
+            
+            # Fallback to first available image
+            first_stock = color_stocks.first()
+            if first_stock and first_stock.image_url:
+                return format_html(
+                    '<img src="{}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />',
+                    first_stock.image_url.url
+                )
+
+        # Check if it's an Accessory
+        elif hasattr(obj.product, 'color_stocks'):
+            color_stocks = obj.product.color_stocks.all()
+            
+            # Try to find matching color first
+            if obj.color:
+                for stock in color_stocks:
+                    if stock.name and stock.name.lower() == obj.color.lower() and stock.image_url:
+                        return format_html(
+                            '<img src="{}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />',
+                            stock.image_url.url
+                        )
+            
+            # Fallback to first available image
+            first_stock = color_stocks.first()
+            if first_stock and first_stock.image_url:
+                return format_html(
+                    '<img src="{}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />',
+                    first_stock.image_url.url
+                )
+
+        return "No Image"
+
+    product_image.short_description = "Image"
 
 # Admin for OrderStatusHistory
 @admin.register(OrderStatusHistory)
