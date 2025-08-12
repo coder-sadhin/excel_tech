@@ -38,7 +38,7 @@ class SequentialNumber(models.Model):
 
 class Order(BaseModel):
     Delivery_type_CHOICES = [
-        ("cod", "Cash on Delivery"),
+        ("cod", "COD"),
         ("preorder", "Pre-order"),
         ("prepaid", "Pay Now"),
         ("incash", "InStore Cash Payment"),
@@ -68,26 +68,44 @@ class Order(BaseModel):
     receipt_image = models.ImageField(upload_to="receipts/", blank=True, null=True)
 
     PAYMENT_STATUS_CHOICES = [
-        ("pending", "Pending Verification"),
-        ("verified", "Payment Verified"),
-        ("rejected", "Payment Rejected"),
+        ("pending", "Pending"),
+        ("verified", "Verified"),
+        ("rejected", "Rejected"),
     ]
     payment_later = models.BooleanField(default=False)
     payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default="pending")
 
     ORDER_STATUS_CHOICES = [
+        # Internal statuses
         ("pending", "Pending"),
         ("confirmed", "Confirmed"),
         ("processing", "Processing"),
         ("shipped", "Shipped"),
+
+        # Delivered statuses
         ("delivered", "Delivered"),
+        ("delivered_approval_pending", "Delivered - Approval Pending"),
+        ("partial_delivered", "Partially Delivered"),
+        ("partial_delivered_approval_pending", "Partially Delivered - Approval Pending"),
+
+        # Cancelled statuses
         ("cancelled", "Cancelled"),
+        ("cancelled_approval_pending", "Cancelled - Approval Pending"),
+
+        # Unknown & Hold statuses
+        ("unknown", "Unknown"),
+        ("unknown_approval_pending", "Unknown - Approval Pending"),
+        ("hold", "On Hold"),
+        ("in_review", "In Review"),
     ]
-    order_status = models.CharField(max_length=20, choices=ORDER_STATUS_CHOICES, default="pending")
+    order_status = models.CharField(max_length=100, choices=ORDER_STATUS_CHOICES, default="pending")
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE)
     order_ref = models.CharField(max_length=100, unique=True, blank=True, null=True)
+    # Fields for Steadfast API integration
+    consignment_id = models.CharField(max_length=100, blank=True, null=True, default="N/A")
+    tracking_code = models.CharField(max_length=100, blank=True, null=True, default="N/A")
     
     full_name = models.CharField(max_length=100)
     email = models.EmailField()
@@ -179,7 +197,7 @@ class OrderItem(BaseModel):
 
 class OrderStatusHistory(models.Model):
     order = models.ForeignKey(Order, related_name="status_history", on_delete=models.CASCADE)
-    status = models.CharField(max_length=20, choices=Order.ORDER_STATUS_CHOICES)
+    status = models.CharField(max_length=100, choices=Order.ORDER_STATUS_CHOICES)
     changed_at = models.DateTimeField(default=timezone.now)
 
     def __str__(self):

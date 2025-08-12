@@ -1,7 +1,10 @@
-from django.contrib import admin
+import requests
+from django.contrib import admin, messages
+from django.urls import reverse
 from django.contrib.contenttypes.admin import GenericTabularInline
 from .models import Order, OrderItem, SequentialNumber, OrderStatusHistory
 from django.utils.html import format_html
+from django.conf import settings
 
 # Inline for OrderItem
 class OrderItemInline(admin.TabularInline):
@@ -23,13 +26,14 @@ class OrderStatusHistoryInline(admin.TabularInline):
 # Admin for Order
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('order_ref', 'user', 'full_name', 'order_status', 'delivery_type', 'payment_status', 'total_price', 'delivery_charge', 'cod_charge', 'discount_amount', 'final_price', 'created_at')
+    list_display = ('order_ref', 'full_name', 'order_status', 'delivery_type', 'payment_status', 'total_price', 'final_price', 'created_at', 'process_delivery_button')
     list_filter = ('order_status', 'delivery_type', 'payment_status', 'payment_method', 'created_at')
     search_fields = ('order_ref', 'user__username', 'full_name', 'email', 'phone', 'full_address')
     inlines = [OrderItemInline, OrderStatusHistoryInline]
+
     fieldsets = (
         ('Order Information', {
-            'fields': ('order_ref', 'user', 'cart', 'order_status', 'delivery_type', 'created_at', 'updated_at')
+            'fields': ('order_ref', 'consignment_id', 'tracking_code', 'user', 'cart', 'order_status', 'delivery_type', 'created_at', 'updated_at')
         }),
         ('Customer Details', {
             'fields': ('full_name', 'email', 'phone', 'full_address', 'notes')
@@ -41,9 +45,123 @@ class OrderAdmin(admin.ModelAdmin):
             'fields': ('total_price', 'delivery_charge', 'cod_charge', 'discount_amount', 'final_price', 'amount_paid', 'pay_form_wallet', 'pay_form_mobile_bank', 'pay_form_bank_transfer', 'amount_due', 'total_cost', 'coupon', 'revenue')
         }),
     )
-    readonly_fields = ('order_ref', 'user', 'payment_method', 'revenue', 'coupon', 'delivery_charge', 'pay_form_wallet', 'pay_form_mobile_bank', 'pay_form_bank_transfer', 'discount_amount', 'created_at', 'updated_at', 'total_price', 'total_cost', 'final_price', 'amount_due', 'cart')
+    readonly_fields = ('order_ref', 'consignment_id', 'tracking_code', 'user', 'payment_method', 'revenue', 'coupon', 'delivery_charge', 'pay_form_wallet', 'pay_form_mobile_bank', 'pay_form_bank_transfer', 'discount_amount', 'created_at', 'updated_at', 'total_price', 'total_cost', 'final_price', 'amount_due', 'cart')
     list_per_page = 20
     date_hierarchy = 'created_at'
+
+    def process_delivery_button(self, obj):
+        """
+        Returns an HTML button or status badge for delivery action.
+        """
+        # If payment is pending, disable button
+        if str(obj.payment_status).lower() == 'pending':
+            return format_html(
+                '<span title="Payment not verified yet" '
+                'style="color: white; background-color: orange; padding: 5px 10px; border-radius: 5px;">'
+                'N/A </span>'
+            )
+        
+        # If payment is pending, disable button
+        if str(obj.payment_status).lower() == 'rejected':
+            return format_html(
+                '<span title="Payment Rejected" '
+                'style="color: white; background-color: red; padding: 5px 10px; border-radius: 5px;">'
+                'N/A </span>'
+            )
+
+        # Delivered
+        if obj.order_status.lower() == 'delivered':
+            return format_html(
+                '<span style="color: white; background-color: green; padding: 5px 10px; border-radius: 5px;">Delivered</span>'
+            )
+
+        # Cancelled
+        elif obj.order_status.lower() == 'cancelled':
+            return format_html(
+                '<span style="color: white; background-color: red; padding: 5px 10px; border-radius: 5px;">Cancelled</span>'
+            )
+
+        # Processing (has consignment_id)
+        elif obj.consignment_id:
+            return format_html(
+                '<span style="color: white; background-color: gray; padding: 5px 10px; border-radius: 5px;">Processing</span>'
+            )
+
+        # Default: Process to delivery
+        else:
+            url = reverse('admin:process_to_delivery', args=[obj.pk])
+            return format_html(
+                '<a class="button" title="Sending Delivery Request" '
+                'style="background-color: blue; color: white; padding: 5px 10px; border-radius: 5px;" '
+                'href="{}">SDR </a>',
+                url
+            )
+
+    process_delivery_button.short_description = "Delivery Action"
+    process_delivery_button.allow_tags = True
+
+    def get_urls(self):
+        """
+        Add a custom admin URL for processing a single order.
+        """
+        from django.urls import path
+        urls = super().get_urls()
+        custom_urls = [
+            path('process-to-delivery/<int:order_id>/', self.admin_site.admin_view(self.process_single_order), name='process_to_delivery'),
+        ]
+        return custom_urls + urls
+
+    def process_single_order(self, request, order_id):
+        """
+        Handles clicking the Process button for a single order.
+        """
+        order = self.get_queryset(request).get(pk=order_id)
+
+        if order.consignment_id:
+            self.message_user(request, "This order is already processed to delivery.", level=messages.WARNING)
+            return self.response_post_save_change(request, order)
+
+        api_base = settings.STEADFAST_API['api_url']
+        api_key = settings.STEADFAST_API['api_key']
+        secret_key = settings.STEADFAST_API['secret_key']
+        endpoint = f"{api_base}create_order"
+
+        payload = {
+            "invoice": str(order.order_ref),
+            "recipient_name": order.full_name[:100],
+            "recipient_phone": str(order.phone),
+            "recipient_email": order.email or "",
+            "recipient_address": order.full_address[:250],
+            "cod_amount": float(order.amount_due),
+            "note": order.notes or "",
+            "item_description": ", ".join([f"{item.product.name} x{item.quantity}" for item in order.items.all()]),
+            "total_lot": order.items.count(),
+        }
+
+        headers = {
+            "Api-Key": api_key,
+            "Secret-Key": secret_key,
+            "Content-Type": "application/json"
+        }
+
+        try:
+            response = requests.post(endpoint, json=payload, headers=headers)
+            if response.status_code == 200:
+                res_data = response.json()
+                if res_data.get("status") == 200:
+                    order.consignment_id = res_data.get("consignment_id")
+                    order.tracking_code = res_data.get("tracking_code")
+                    order.order_status = "Processing"
+                    order.save()
+                    self.message_user(request, "Order successfully sent to Steadfast.", level=messages.SUCCESS)
+                else:
+                    self.message_user(request, f"Failed: {res_data.get('message', 'Unknown error')}", level=messages.ERROR)
+            else:
+                self.message_user(request, "Failed to contact Steadfast API.", level=messages.ERROR)
+        except Exception as e:
+            self.message_user(request, f"Error: {str(e)}", level=messages.ERROR)
+
+        return self.response_post_save_change(request, order)
 
     def save_model(self, request, obj, form, change):
         # Check if order_status has changed
