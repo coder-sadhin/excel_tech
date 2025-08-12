@@ -212,14 +212,16 @@
                     <template x-if="viewMode === 'grid'">
                         <div>
                             <!-- Grid View -->
-                            <div class="relative bg-gradient-to-br from-gray-50 to-gray-100 p-4 h-40 sm:h-48 flex items-center justify-center overflow-hidden">
+                            <div class="relative  overflow-hidden">
+
                                 {% if product.image_url %}
-                                    <img 
+                                        <img 
                                         src="{{ product.image_url }}" 
                                         alt="{{ product.name }}" 
                                         class="w-full h-40 sm:h-48 md:h-60 lg:h-56  xl:h-64 object-cover group-hover:scale-105 transition-transform duration-500 transparent"
                                         loading="lazy"
                                     > 
+                                    
                                 {% else %}
                                     <div class="w-full h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
                                         <svg class="w-8 h-8 sm:w-12 sm:h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
