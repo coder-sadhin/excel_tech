@@ -179,14 +179,20 @@ class OrderAdmin(admin.ModelAdmin):
             )
 
         # Special case for preorder + out_for_delivery: show button to process delivery
-        if obj.delivery_type == 'preorder' and obj.order_status.lower() == 'out_for_delivery':
-            url = reverse('admin:process_to_delivery', args=[obj.pk])
-            return format_html(
-                '<a class="button" title="Process Preorder Delivery" '
-                'style="background-color: blue; color: white; padding: 5px 10px; border-radius: 5px;" '
-                'href="{}">Process Delivery</a>',
-                url
-            )
+        if obj.delivery_type == 'preorder' and obj.consignment_id == 'N/A':
+            if obj.order_status.lower() == 'out_for_delivery':
+                # If preorder is out for delivery, show button to process delivery
+                url = reverse('admin:process_to_delivery', args=[obj.pk])
+                return format_html(
+                    '<a class="button" title="Process Preorder Delivery" '
+                    'style="background-color: blue; color: white; padding: 5px 10px; border-radius: 5px;" '
+                    'href="{}">POD</a>',
+                    url
+                )
+            else:
+                return format_html(
+                    '<span title="waiting for shipment" style="color: white; background-color: gray; padding: 5px 10px; border-radius: 5px;">Preorder</span>'
+                )
 
         # Processing (has consignment_id)
         if obj.consignment_id and obj.consignment_id != 'N/A':
