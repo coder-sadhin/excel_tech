@@ -2,7 +2,7 @@ import os
 
 from .local_settings import (
     SECRET_KEY, DEBUG, ALLOWED_HOSTS, DB_CONFIG, STEADFAST_API,
-    TEMPLATES_DIR, STATICFILES_DIR, STATIC_DIR, MEDIA_DIR, LOGS_DIR, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL, 
+    TEMPLATES_DIR, STATICFILES_DIR, STATIC_DIR, MEDIA_DIR, LOGS_DIR, EMAIL_USER, EMAIL_PASSWORD, DEFAULT_EMAIL, 
 )
 from Excel_tech.logging import LOGGING
 
@@ -164,13 +164,13 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'  # Gmail's SMTP server
 EMAIL_PORT = 587  # Port for TLS
 EMAIL_USE_TLS = True  # Use TLS encryption
-EMAIL_HOST_USER = '2020tanvir1971@gmail.com'  # Your Gmail address
-EMAIL_HOST_PASSWORD = 'bnoz lenn ogfg qejy'  # Your Gmail password or App Password
-DEFAULT_FROM_EMAIL = '2020tanvir1971@gmail.com'  # Default sender email
+EMAIL_HOST_USER = EMAIL_USER  # Your Gmail address
+EMAIL_HOST_PASSWORD = EMAIL_PASSWORD  # Your Gmail password or App Password  
+DEFAULT_FROM_EMAIL = DEFAULT_EMAIL  # Default sender email
 
 # Admin emails for notifications
 ADMINS = [
-    ('Admin Name', '2020tanvir1971@gmail.com.com'),
+    ('Admin Name', 'theexceltechbd@gmail.com'),
     # Add more admin emails as needed
 ]
 
