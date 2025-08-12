@@ -9,7 +9,7 @@
         </div>
         
         <!-- Products Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6 lg:gap-8">
+        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-8">
             {% for item in devices %}
                 {% if item.device_ref %}
                     {% if item.device_type.name == "Mobile" or item.device_type.name == "Laptop" or item.device_type.name == "Unofficial Phone" %}
@@ -31,7 +31,7 @@
                                         {% if first_color_stock and first_color_stock.image_url %}
                                             <img src="{{ first_color_stock.image_url.url }}" 
                                                  alt="{{ item.brand }} {{ item.model_name }}" 
-                                                 class="w-full h-32 sm:h-40 lg:h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+                                                 class="w-full h-40 sm:h-48 md:h-60 lg:h-56  xl:h-64 object-cover group-hover:scale-105 transition-transform duration-500 transparent"
                                                  loading="lazy"
                                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                             <!-- Fallback placeholder (hidden by default) -->
