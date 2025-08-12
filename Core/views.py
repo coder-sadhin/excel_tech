@@ -1104,20 +1104,22 @@ class AllProductsView(View):
                 min_price = Decimal('0')
                 max_price = Decimal('999999999')
 
-            # For devices: final price is variant.price + + variant.profit_margin_variant
+            # For devices: final price is variant.price + variant.profit_margin_variant
             device_subquery = DeviceVariant.objects.filter(
-                device=OuterRef('pk'),  # Make sure DeviceVariant has a ForeignKey named 'device'
+                device=OuterRef('pk'),
                 price__gte=min_price - F('profit_margin_variant'),
                 price__lte=max_price - F('profit_margin_variant')
             )
-
             devices = devices.filter(Exists(device_subquery))
 
-            # For accessories: final price is price + profit_margin
-            accessory_subquery = AccessoryColorStock.objects.filter(
-                accessory=OuterRef('pk'), 
-                price__gte=min_price + F('profit_margin'),
-                price__lte=max_price + F('profit_margin')
+            # For accessories: final price calculation from AccessoryColorStock
+            # Final price = price + profit_margin - discount (from accessory)
+            accessory_subquery = AccessoryColorStock.objects.annotate(
+                final_price=F('price') - F('accessory__discount')
+            ).filter(
+                accessory=OuterRef('pk'),
+                final_price__gte=min_price,
+                final_price__lte=max_price
             )
             accessories = accessories.filter(Exists(accessory_subquery))
 
@@ -1199,12 +1201,16 @@ class AllProductsView(View):
         device_max = DeviceVariant.objects.annotate(
             final=F('price') + F('profit_margin_variant')
         ).aggregate(max_p=Max('final'))['max_p'] or Decimal('0')
-        acc_min = AccessoryColorStock.objects.annotate(
-            final=F('price') + F('profit_margin')
-        ).aggregate(min_p=Min('final'))['min_p'] or Decimal('0')
-        acc_max = AccessoryColorStock.objects.annotate(
-            final=F('price') + F('profit_margin')
-        ).aggregate(max_p=Max('final'))['max_p'] or Decimal('0')
+
+        # Correctly calculate min/max for accessories from AccessoryColorStock
+        # Note: AccessoryColorStock doesn't have profit_margin, only price
+        # The discount comes from the related Accessorise model
+        acc_stock_prices = AccessoryColorStock.objects.annotate(
+            final_price=F('price') + F('profit_margin') - F('accessory__discount')
+        )
+        acc_min = acc_stock_prices.aggregate(min_p=Min('final_price'))['min_p'] or Decimal('0')
+        acc_max = acc_stock_prices.aggregate(max_p=Max('final_price'))['max_p'] or Decimal('0')
+
         overall_min_price = min(device_min, acc_min)
         overall_max_price = max(device_max, acc_max)
 
