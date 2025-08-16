@@ -53,7 +53,7 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')
+        ).order_by('-created_at')[:4]
         # Add Mobile Cover specific query
         # Get mobile covers and print data for debugging
         mobile_covers = Accessorise.objects.filter(
@@ -65,6 +65,8 @@ class HomeView(TemplateView):
             'color_stocks',
             'features'
         ).order_by('-created_at')[:4]
+        
+        
         power_banks = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Power Bank'

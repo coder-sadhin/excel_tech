@@ -240,7 +240,7 @@
     {% endwith %}
   </div>
 </section>
-
+{% if laptops %}
 <!-- Laptops Section -->
 <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -255,7 +255,9 @@
     {% endwith %}
   </div>
 </section>
+{% endif %}
 
+{% if power_banks %}
 <!-- Power Bank Section -->
 <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -270,8 +272,9 @@
     {% endwith %}
   </div>
 </section>
+{% endif %}
 
-
+{% if fitness_wearables %}
 <!-- Fitness & Wearables Section -->
 <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -286,6 +289,9 @@
     {% endwith %}
   </div>
 </section>
+{% endif %}
+
+{% if gaming_mania %}
 <!-- Gaming Mania Section -->
 <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -299,8 +305,9 @@
       {% include 'file/gaming_mania.html' %}
     {% endwith %}
   </div>
-</section>
-<!-- Sound Surround Section -->
+</section>{% endif %}
+<!-- Sound Surround Section - Only show if data exists -->
+{% if sound_surround %}
 <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-8 sm:mb-12 lg:mb-16">
@@ -314,6 +321,7 @@
     {% endwith %}
   </div>
 </section>
+{% endif %}
 
        <!-- Top Brands Section -->
     <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
