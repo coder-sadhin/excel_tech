@@ -13,37 +13,38 @@
                 <p class="text-lg text-gray-600 max-w-2xl mx-auto">Discover our wide range of premium tech products across different categories</p>
             </div>
             
-            <div class="grid grid-cols-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+            <div class="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
                 {% for category in categories %}
                     <a href="{% url 'all_products' %}?category={{ category.id }}" class="group">
-                        <div class="bg-white rounded-xl p-1 shadow-md border border-gray-100 h-full flex flex-col items-center transition-colors duration-300 hover:border-orange-500 hover:shadow-orange-100">
+                        <div class="bg-white rounded-xl p-2 shadow-md border border-gray-100 h-full flex flex-col items-center transition-all duration-300 hover:border-orange-500 hover:shadow-orange-100 hover:-translate-y-1">
                             <!-- Image or Icon Container -->
-                            <div class="relative ">
+                            <div class="relative mb-2">
                                 {% if category.image %}
-                                    <div class="w-14 h-14 rounded-lg overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 p-1 transition-colors duration-300 group-hover:from-orange-50 group-hover:to-orange-100">
+                                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden bg-gradient-to-br from-blue-50 to-purple-50 p-2 transition-colors duration-300 group-hover:from-orange-50 group-hover:to-orange-100 flex items-center justify-center">
                                         <img 
                                             src="{{ category.image.url }}" 
                                             alt="{{ category.name }}" 
-                                            class="w-full h-full object-cover"
+                                            class="w-full h-full object-contain"
                                             loading="lazy"
                                         >
                                     </div>
                                 {% elif category.icon_class %}
-                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center transition-colors duration-300 group-hover:from-orange-400 group-hover:to-orange-500">
-                                        <i class="{{ category.icon_class }} text-xl text-white"></i>
+                                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center transition-colors duration-300 group-hover:from-orange-400 group-hover:to-orange-500">
+                                        <i class="{{ category.icon_class }} text-lg sm:text-xl text-white"></i>
                                     </div>
                                 {% else %}
-                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-gray-400 to-gray-500 flex items-center justify-center transition-colors duration-300 group-hover:from-orange-400 group-hover:to-orange-500">
-                                        <i class="fas fa-cube text-xl text-white"></i>
+                                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-gradient-to-br from-gray-400 to-gray-500 flex items-center justify-center transition-colors duration-300 group-hover:from-orange-400 group-hover:to-orange-500">
+                                        <i class="fas fa-cube text-lg sm:text-xl text-white"></i>
                                     </div>
                                 {% endif %}
                             </div>
                             
                             <!-- Category Name -->
-                                                        <!-- Category Name -->
-                            <h3 class="text-xs xs:text-sm sm:text-base md:text-sm lg:text-base xl:text-lg font-medium text-gray-700 text-center line-clamp-2 transition-colors duration-300 group-hover:text-orange-500 px-1 sm:px-2  sm:mt-3 leading-tight">
+                            {% comment %} <h3 class="text-xs xs:text-sm sm:text-base md:text-sm lg:text-base xl:text-lg font-medium text-gray-700 text-center line-clamp-2 transition-colors duration-300 group-hover:text-orange-500 px-1 sm:px-2  sm:mt-3 leading-tight">
                                 {{ category.name }}
-                            </h3>
+                            </h3> {% endcomment %}
+                            <p class="text-xs sm:text-sm font-medium text-gray-800 text-center w-full min-h-[2rem] flex items-center justify-center px-1">{{ category.name }}</p>
+                            
                         </div>
                     </a>
                 {% empty %}
@@ -53,13 +54,13 @@
                 {% endfor %}
             </div>
             
-            <!-- View All Categories Button -->
+            {% comment %} <!-- View All Categories Button -->
             <div class="text-center mt-10">
                 <a href="#" class="inline-flex items-center bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2.5 rounded-lg font-medium shadow-md">
                     View All Categories
                     <i class="fas fa-arrow-right ml-2 text-sm"></i>
                 </a>
-            </div>
+            </div> {% endcomment %}
         </div>
     </section>
 
@@ -79,13 +80,13 @@
         {% if device.device_ref %}
           <a href="{% url 'product_detail' device.device_ref %}" class="block bg-white rounded-2xl shadow-lg group overflow-hidden border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
             <!-- Product Image -->
-            <div class="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+            <div class="relative w-full h-40 xs:h-44 sm:h-52 lg:h-64 overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
               {% if device.variants.first.color_stocks.first.image_url %}
-              <figure class="relative w-full h-full flex items-center justify-center">
+              <figure class="relative w-full h-40 xs:h-44 sm:h-52 lg:h-64 flex items-center justify-center">
                 <img 
                   src="{{ device.variants.first.color_stocks.first.image_url.url }}" 
                   alt="{{ device.brand }} {{ device.model_name }}" 
-                  class="w-full h-32 sm:h-40 lg:h-48 object-cover group-hover:scale-105 transition-transform duration-500"
+                  class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                 >
               </figure>
@@ -137,13 +138,13 @@
         {% else %}
           <div class="bg-white rounded-2xl shadow-lg group overflow-hidden border border-gray-100 opacity-60 cursor-not-allowed">
             <!-- Product Image -->
-            <div class="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+            <div class="relative w-full h-40 xs:h-44 sm:h-52 lg:h-64 overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
               {% if device.variants.first.color_stocks.first.image_url %}
-              <figure class="relative w-full h-full flex items-center justify-center">
+              <figure class="relative w-full h-40 xs:h-44 sm:h-52 lg:h-64 flex items-center justify-center">
                 <img 
                   src="{{ device.variants.first.color_stocks.first.image_url.url }}" 
                   alt="{{ device.brand }} {{ device.model_name }}" 
-                  class="w-full h-40 sm:h-48 md:h-60 lg:h-56  xl:h-64 object-cover group-hover:scale-105 transition-transform duration-500 transparent"
+                  class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                 >
               </figure>
