@@ -14,10 +14,13 @@ urlpatterns = [
 
     path('all-products/', AllProductsView.as_view(), name='all_products'),
     path('all-accessories/', AllAccessoriesView.as_view(), name='all_accessories'),
+  
+
 
     # this is the all urls form products app
     path('device/<str:device_ref>/', ProductDetailView.as_view(), name='product_detail'),
     path('accessory/<slug:device_ref>/', AccessoryDetailView.as_view(), name='accessory_detail'),
+    
     
     
     
@@ -38,4 +41,7 @@ urlpatterns = [
     
      # Admin URLs
     path('system/logs/', AdminLogsView.as_view(), name='admin_logs'),
+    
+    
+    
 ]

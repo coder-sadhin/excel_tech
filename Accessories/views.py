@@ -5,7 +5,7 @@ from django.db.models import Q, F, Min, Max, DecimalField
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 from decimal import Decimal, InvalidOperation
-from .models import Accessorise, AccessoryColorStock
+from .models import Accessorise, AccessoryColorStock,  AFeatures
 from Core.models import Category
 from typing import Optional
 

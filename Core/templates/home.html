@@ -63,7 +63,7 @@
         </div>
     </section>
 
-    {% include 'file/ReadytoOrderSection.html' %}
+    {% comment %} {% include 'file/ReadytoOrderSection.html' %} {% endcomment %}
 
 
 <!-- Latest Mobile Arrivals -->
@@ -210,9 +210,110 @@
   </div>
 </section>
 
+<!-- Screen Protector Section -->
+<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12 lg:mb-16">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Screen Protectors</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Protect your device with our premium screen protectors</p>
+    </div>
+    
+    <!-- Include Screen Protector Template with filtered data -->
+    <!-- Include Screen Protector Template with filtered data -->
+    {% with devices=screen_protectors %}
+          {% include 'file/ScreenProtector.html' %}    
+    {% endwith %}
+  </div>
+</section>
+
+<!-- Mobile Cover Section -->
+<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12 lg:mb-16">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Mobile Covers</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Protect your device with our premium mobile covers</p>
+    </div>
+    
+    <!-- Include Mobile Cover Template with filtered data -->
+    {% with devices=mobile_covers %}
+      {% include 'file/mobile_covers.html' %}
+    {% endwith %}
+  </div>
+</section>
+
+<!-- Laptops Section -->
+<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12 lg:mb-16">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Laptops</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Protect your device with our premium laptops</p>
+    </div>
+    
+    <!-- Include Laptops Template with filtered data -->
+    {% with devices=laptops %}
+      {% include 'file/laptops.html' %}
+    {% endwith %}
+  </div>
+</section>
+
+<!-- Power Bank Section -->
+<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12 lg:mb-16">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Power Banks</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Protect your device with our premium power banks</p>
+    </div>
+    
+    <!-- Include Power Bank Template with filtered data -->
+    {% with devices=power_banks %}
+      {% include 'file/power_banks.html' %}
+    {% endwith %}
+  </div>
+</section>
 
 
-  
+<!-- Fitness & Wearables Section -->
+<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12 lg:mb-16">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Fitness & Wearables</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Protect your device with our premium fitness & wearables</p>
+    </div>
+    
+    <!-- Include Fitness & Wearables Template with filtered data -->
+    {% with devices=fitness_wearables %}
+      {% include 'file/fitness_wearables.html' %}
+    {% endwith %}
+  </div>
+</section>
+<!-- Gaming Mania Section -->
+<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12 lg:mb-16">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Gaming Mania</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Protect your device with our premium gaming mania</p>
+    </div>
+    
+    <!-- Include Gaming Mania Template with filtered data -->
+    {% with devices=gaming_mania %}
+      {% include 'file/gaming_mania.html' %}
+    {% endwith %}
+  </div>
+</section>
+<!-- Sound Surround Section -->
+<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12 lg:mb-16">
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Sound Surround</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Protect your device with our premium sound surround</p>
+    </div>
+    
+    <!-- Include Sound Surround Template with filtered data -->
+    {% with devices=sound_surround %}
+      {% include 'file/sound_surround.html' %}
+    {% endwith %}
+  </div>
+</section>
 
        <!-- Top Brands Section -->
     <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">

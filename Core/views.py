@@ -42,6 +42,81 @@ class HomeView(TemplateView):
         else:
             context['welcome_message'] = "Welcome to our site! Please log in or register."
         
+        
+        # Add screen protector specific query
+                # Add screen protector specific query
+        screen_protectors = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='Screen Protector'
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).order_by('-created_at')
+        # Add Mobile Cover specific query
+        # Get mobile covers and print data for debugging
+        mobile_covers = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='Mobile Cover'
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).order_by('-created_at')
+        power_banks = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='Power Bank'
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).order_by('-created_at')
+        
+        laptops = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='Laptops'
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).order_by('-created_at')
+        
+        fitness_wearables = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='Fitness & Wearables'
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).order_by('-created_at')
+        
+        gaming_mania = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='Gaming Mania'
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).order_by('-created_at')
+        
+        sound_surround = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='Sound Surround'
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).order_by('-created_at')
+        
+        
+
         # Optimized device query with ALL related data prefetched
         device = Device.objects.filter(available=True).select_related(
             'device_type',  # Optimize device_type access
@@ -145,6 +220,19 @@ class HomeView(TemplateView):
         context['categories'] = Category.objects.all()
         context['brands'] = Brand.objects.all()
         context['devices'] = combined_items
+        context['screen_protectors'] = screen_protectors 
+        context['mobile_covers'] = mobile_covers
+        context['power_banks'] = power_banks
+        context['laptops'] = laptops
+        context['fitness_wearables'] = fitness_wearables
+        context['gaming_mania'] = gaming_mania
+        context['sound_surround'] = sound_surround
+
+
+
+
+
+
         context['discount_message'] = "Up to 30% off on select devices!"
         
         # Add outlet modal context
@@ -1582,3 +1670,7 @@ class AdminLogsView(LoginRequiredMixin, TemplateView):
             sample_logs.append(log_entry)
         
         return ''.join(reversed(sample_logs))  # Most recent first
+    
+    
+
+#
