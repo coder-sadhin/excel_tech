@@ -64,7 +64,7 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')
+        ).order_by('-created_at')[:4]
         power_banks = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Power Bank'
