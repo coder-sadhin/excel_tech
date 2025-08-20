@@ -44,7 +44,7 @@ class HomeView(TemplateView):
         
         
         # Add screen protector specific query
-                # Add screen protector specific query
+              
         screen_protectors = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Cases & Screen Protector'
@@ -119,33 +119,94 @@ class HomeView(TemplateView):
         
         
 
-        # Optimized device query with ALL related data prefetched
-        device = Device.objects.filter(available=True).select_related(
-            'device_type',  # Optimize device_type access
-            'display_info',  # Prefetch display information
-            'platform_info',  # Prefetch platform information
-            'main_camera_info',  # Prefetch main camera information
-            'batteries',  # Prefetch battery information
-            'connectivity_info',  # Prefetch connectivity information
-            'features_info',  # Prefetch features information
-            'body_info'  # Prefetch body information
-        ).prefetch_related(
-            'variants',  # Prefetch variants
-            'variants__color_stocks',  # Prefetch color stocks (contains images)
-            'variants__memory',  # Prefetch memory information
-        ).order_by('-created_at')  # Order by newest first
+       # Optimized device query with ALL related data prefetched - Only in stock items
+            # Query devices with stock and related data
+        devices = Device.objects.filter(
+                available=True,
+                variants__color_stocks__stock__gt=0  # Changed from stock_quantity to stock
+            ).select_related(
+                'device_type',  # Optimize device_type access
+                'display_info',  # Prefetch display information
+                'platform_info',  # Prefetch platform information
+                'main_camera_info',  # Prefetch main camera information
+                'batteries',  # Prefetch battery information
+                'connectivity_info',  # Prefetch connectivity information
+                'features_info',  # Prefetch features information
+                'body_info'  # Prefetch body information
+            ).prefetch_related(
+                'variants',  # Prefetch variants
+                'variants__color_stocks',  # Prefetch color stocks (contains images)
+                'variants__memory',  # Prefetch memory information
+            ).distinct().order_by('-created_at')  # Order by newest first, distinct to avoid duplicates
+        def _get_device_stock_status(self, device):
+            """
+            Get stock status for a device.
+            
+            Args:
+                device (Device): Device instance
+                
+            Returns:
+                str: Stock status
+            """
+            try:
+                if hasattr(device, 'variants') and device.variants.exists():
+                    total_stock = 0
+                    for variant in device.variants.all():
+                        if hasattr(variant, 'color_stocks'):
+                            for color_stock in variant.color_stocks.all():
+                                total_stock += getattr(color_stock, 'stock', 0)  # Changed from stock_quantity to stock
+                    
+                    if total_stock > 10:
+                        return 'in_stock'
+                    elif total_stock > 0:
+                        return 'low_stock'
+                    else:
+                        return 'out_of_stock'
+            except Exception:
+                pass
+            return 'unknown'
         
-        # Optimized accessory query with proper prefetch for images
-        accessorise = Accessorise.objects.filter(available=True).select_related(
-            'device_type'  # Optimize device_type access
-        ).prefetch_related(
-            'color_stocks',  # Prefetch color stocks (contains images)
-            "features"
-        ).order_by('-created_at')  # Order by newest first
+        def _get_accessory_stock_status(self, accessory):
+            """
+            Get stock status for an accessory.
+            
+            Args:
+                accessory (Accessorise): Accessory instance
+                
+            Returns:
+                str: Stock status
+            """
+            try:
+                if hasattr(accessory, 'color_stocks') and accessory.color_stocks.exists():
+                    total_stock = sum(
+                        getattr(color_stock, 'stock', 0)  # Changed from stock_quantity to stock
+                        for color_stock in accessory.color_stocks.all()
+                    )
+                    
+                    if total_stock > 10:
+                        return 'in_stock'
+                    elif total_stock > 0:
+                        return 'low_stock'
+                    else:
+                        return 'out_of_stock'
+            except Exception:
+                pass
+            return 'unknown'
+        
 
-        # Combine and sort items (already ordered, so this is more efficient)
+        # Query accessories
+        accessories = Accessorise.objects.filter(
+            available=True
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).order_by('-created_at')
+
+        # Combine and sort items
         combined_items = sorted(
-            chain(device, accessorise),
+            chain(devices, accessories),
             key=attrgetter('created_at'),
             reverse=True
         )
@@ -1451,16 +1512,22 @@ class AllProductsView(View):
             variants = device.variants.all()
             if not variants:
                 continue
-            min_final_price = min(v.final_price_bdt for v in variants)
-            colors = set(cs.name for v in variants for cs in v.color_stocks.all() if cs.stock > 0)
+            
+            # Filter out None values before applying min() - FIX FOR TYPEERROR
+            valid_prices = [v.final_price_bdt for v in variants if v.final_price_bdt is not None]
+            if not valid_prices:
+                continue  # Skip if no valid prices
+            
+            min_final_price = min(valid_prices)
+            colors = set(cs.name for v in variants for cs in v.color_stocks.all() if cs.stock > 0 and cs.name is not None)
             first_image = next((cs.image_url for v in variants for cs in v.color_stocks.all() if cs.image_url), None)
             product_list.append({
                 'type': 'device',
-                'brand': device.brand,
-                'name': device.model_name,
+                'brand': device.brand or '',
+                'name': device.model_name or '',
                 'min_price': min_final_price,
                 'colors': colors,
-                'description': device.description,
+                'description': device.description or '',
                 'is_featured': device.is_featured,
                 'image_url': first_image.url if first_image and hasattr(first_image, 'url') else '',
                 'detail_url': reverse('product_detail', args=[device.device_ref]),
@@ -1471,24 +1538,30 @@ class AllProductsView(View):
             stocks = acc.color_stocks.all()
             if not stocks:
                 continue
-            min_final_price = min(v.final_p_bdt for v in stocks)
-            colors = set(cs.name for cs in acc.color_stocks.all() if cs.stock > 0)
+            
+            # Filter out None values before applying min() - FIX FOR TYPEERROR
+            valid_prices = [v.final_p_bdt for v in stocks if v.final_p_bdt is not None]
+            if not valid_prices:
+                continue  # Skip if no valid prices
+            
+            min_final_price = min(valid_prices)
+            colors = set(cs.name for cs in acc.color_stocks.all() if cs.stock > 0 and cs.name is not None)
             first_image = next((cs.image_url for cs in acc.color_stocks.all() if cs.image_url), None)
             product_list.append({
                 'type': 'accessory',
-                'brand': acc.brand,
-                'name': acc.name,
+                'brand': acc.brand or '',
+                'name': acc.name or '',
                 'min_price': min_final_price,
                 'colors': colors,
-                'description': acc.description,
+                'description': acc.description or '',
                 'is_featured': acc.is_featured,
                 'image_url': first_image.url if first_image and hasattr(first_image, 'url') else '',
                 'detail_url': reverse('accessory_detail', args=[acc.device_ref]),
                 'created_at': acc.created_at,
             })
 
-        # Sort by created_at descending
-        product_list.sort(key=lambda p: p['created_at'], reverse=True)
+        # Sort by created_at descending - with None handling
+        product_list.sort(key=lambda p: p['created_at'] or datetime.min, reverse=True)
 
         # Pagination (example: 20 per page)
         page = request.GET.get('page', 1)
@@ -1503,37 +1576,41 @@ class AllProductsView(View):
         # Prepare filter options
         categories = Category.objects.all()
 
-        # Brands: filter and distinct before union
+        # Brands: filter and distinct before union - with None filtering
         device_brands = Device.objects.filter(brand__isnull=False).values_list('brand', flat=True).distinct()
         accessory_brands = Accessorise.objects.filter(brand__isnull=False).values_list('brand', flat=True).distinct()
         brands_union = device_brands.union(accessory_brands)
-        brands = sorted(list(brands_union))
+        brands = sorted([brand for brand in brands_union if brand is not None])
 
-        # Colors: same approach
-        color_stock_names = ColorStock.objects.values_list('name', flat=True).distinct()
-        accessory_color_stock_names = AccessoryColorStock.objects.values_list('name', flat=True).distinct()
+        # Colors: same approach - with None filtering
+        color_stock_names = ColorStock.objects.filter(name__isnull=False).values_list('name', flat=True).distinct()
+        accessory_color_stock_names = AccessoryColorStock.objects.filter(name__isnull=False).values_list('name', flat=True).distinct()
         colors_union = color_stock_names.union(accessory_color_stock_names)
-        colors = sorted(list(colors_union))
+        colors = sorted([color for color in colors_union if color is not None])
 
-        # Overall min/max for price slider
-        device_min = DeviceVariant.objects.annotate(
-            final=F('price') + F('profit_margin_variant')
-        ).aggregate(min_p=Min('final'))['min_p'] or Decimal('0')
-        device_max = DeviceVariant.objects.annotate(
-            final=F('price') + F('profit_margin_variant')
-        ).aggregate(max_p=Max('final'))['max_p'] or Decimal('0')
+        # Overall min/max for price slider - with None handling
+        try:
+            device_min = DeviceVariant.objects.annotate(
+                final=F('price') + F('profit_margin_variant')
+            ).aggregate(min_p=Min('final'))['min_p'] or Decimal('0')
+            device_max = DeviceVariant.objects.annotate(
+                final=F('price') + F('profit_margin_variant')
+            ).aggregate(max_p=Max('final'))['max_p'] or Decimal('0')
 
-        # Correctly calculate min/max for accessories from AccessoryColorStock
-        # Note: AccessoryColorStock doesn't have profit_margin, only price
-        # The discount comes from the related Accessorise model
-        acc_stock_prices = AccessoryColorStock.objects.annotate(
-            final_price=F('price') + F('profit_margin') - F('accessory__discount')
-        )
-        acc_min = acc_stock_prices.aggregate(min_p=Min('final_price'))['min_p'] or Decimal('0')
-        acc_max = acc_stock_prices.aggregate(max_p=Max('final_price'))['max_p'] or Decimal('0')
+            # Correctly calculate min/max for accessories from AccessoryColorStock
+            # Note: AccessoryColorStock doesn't have profit_margin, only price
+            # The discount comes from the related Accessorise model
+            acc_stock_prices = AccessoryColorStock.objects.annotate(
+                final_price=F('price') + F('profit_margin') - F('accessory__discount')
+            )
+            acc_min = acc_stock_prices.aggregate(min_p=Min('final_price'))['min_p'] or Decimal('0')
+            acc_max = acc_stock_prices.aggregate(max_p=Max('final_price'))['max_p'] or Decimal('0')
 
-        overall_min_price = min(device_min, acc_min)
-        overall_max_price = max(device_max, acc_max)
+            overall_min_price = min(device_min, acc_min) if device_min and acc_min else (device_min or acc_min or Decimal('0'))
+            overall_max_price = max(device_max, acc_max) if device_max and acc_max else (device_max or acc_max or Decimal('999999'))
+        except Exception:
+            overall_min_price = Decimal('0')
+            overall_max_price = Decimal('999999')
 
         context = {
             'products': products_page,
