@@ -94,6 +94,14 @@ class ProductDetailView(DetailView):
                 
             context['default_color'] = default_color
             logger.debug("Default color set: %s", default_color)
+            
+            # Create search term: brand + model
+            search_term = f"{device.brand} {device.model_name}"
+
+            # Look for accessories where model text contains brand+model
+            accessories = Accessorise.objects.filter(model__icontains=search_term).prefetch_related("color_stocks")   # prefetch related stocks
+
+            context['related_accessories'] = accessories
 
             # One-to-one relationships with proper error handling
             try:

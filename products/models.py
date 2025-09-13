@@ -26,6 +26,7 @@ class Device(BaseModel):
     device_ref = models.CharField(max_length=20, unique=True, primary_key=True, blank=True, help_text="Auto generated device reference number")
     brand = models.CharField(max_length=20, help_text="Write Product Brand Name")
     is_featured = models.BooleanField(default=False, help_text="Is this device featured?")
+    tags = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated tags for the device, e.g., '5G Phone, Flagship Killer, Best Camera Phone'")
     
     model_name = models.CharField(max_length=150)
     made_by = models.CharField(

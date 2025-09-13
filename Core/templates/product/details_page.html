@@ -273,6 +273,41 @@
       {% endif %}
     </div>
 
+{% if related_accessories %}
+  <h3 class="text-lg font-bold mt-6 mb-3">Related Accessories</h3>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    {% for acc in related_accessories %}
+      <div class="border rounded-lg p-3 shadow hover:shadow-md transition">
+        
+        <!-- Show first stock image if available -->
+        {% with first_stock=acc.color_stocks.first %}
+          {% if first_stock and first_stock.image_url %}
+            <img src="{{ first_stock.image_url.url }}" alt="{{ acc.name }}" class="w-full h-40 object-cover rounded mb-2">
+          {% else %}
+            <div class="w-full h-40 bg-gray-200 flex items-center justify-center rounded mb-2">
+              <span class="text-gray-500">No Image</span>
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <p class="text-center font-medium">{{ acc.name }}</p>
+
+        <!-- Show color stocks -->
+        {% if acc.color_stocks.all %}
+          <ul class="mt-2 text-sm text-gray-600">
+            {% for stock in acc.color_stocks.all %}
+              <li>{{ stock.name }}: {{ stock.stock }} in stock</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-sm text-gray-400">No stock info</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No related accessories available.</p>
+{% endif %}
 
 
 
