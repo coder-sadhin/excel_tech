@@ -277,7 +277,7 @@
   <h3 class="text-lg font-bold mt-6 mb-3">Related Accessories</h3>
   <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
     {% for acc in related_accessories %}
-      <div class="border rounded-lg p-3 shadow hover:shadow-md transition">
+      <a href="{% url 'accessory_detail' acc.device_ref %}" class="border rounded-lg p-3 shadow hover:shadow-md transition">
         
         <!-- Show first stock image if available -->
         {% with first_stock=acc.color_stocks.first %}
@@ -302,7 +302,7 @@
         {% else %}
           <p class="text-sm text-gray-400">No stock info</p>
         {% endif %}
-      </div>
+      </a>
     {% endfor %}
   </div>
 {% else %}
