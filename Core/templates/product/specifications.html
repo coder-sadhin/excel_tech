@@ -90,18 +90,20 @@
 
   <!-- Specifications Section -->
   <div class="mt-8">
+    {% if device.price_info.price_type or device.price_info.price_details or device.price_info.additional_prices or device.launch_info.announced_date or device.launch_info.status or device.body_info.dimensions or device.body_info.weight or device.body_info.build or device.body_info.sim_options or device.body_info.ip_rating or device.display_info.display_type or device.display_info.size or device.display_info.resolution or device.display_info.protection or device.display_info.refresh_rate or device.display_info.pixel_density or device.display_info.aspect_ratio or device.display_info.screen_to_body_ratio or device.platform_info.os or device.platform_info.chipset_version_1 or device.platform_info.cpu_version_1 or device.platform_info.gpu or main_cameras or selfie_cameras or sound_info.loudspeaker or sound_info.headphone_jack or connectivity_info.wlan or connectivity_info.bluetooth or connectivity_info.gps or connectivity_info.nfc or connectivity_info.usb or features_info.sensors or batteries %}
     <h2
       class="text-2xl font-bold text-gray-900 pb-2 border-b-4 border-blue-500 inline-block"
     >
       Specifications
     </h2>
+    {% endif %}
 
     <!-- Prices Table -->
     {% if device.price_info.price_type or device.price_info.price_details or device.price_info.additional_prices %}
     <div class="mt-6 border rounded-lg overflow-hidden">
       <div class="flex justify-between items-center bg-gray-100 p-4 border-b">
         <h3 class="text-xl font-bold text-gray-800">Prices</h3>
-        <span class="text-2xl text-gray-500">$</span>
+        <span class="text-2xl text-gray-500">৳</span>
       </div>
       <div class="divide-y">
         {% if device.price_info.price_type or device.price_info.price_details %}
@@ -573,23 +575,7 @@
 </div>
 {% endif %}
 
-    <!-- Disclaimer -->
-    <div class="mt-6 bg-yellow-50 border-2 border-yellow-300 rounded-lg p-6 shadow-md">
-      <div class="flex items-center space-x-3 mb-2">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <h4 class="font-semibold text-yellow-800">Disclaimer</h4>
-      </div>
-      <p class="text-yellow-700 italic leading-relaxed">
-        We do not guarantee that the information of this page is 100% accurate and
-        up to date. Please verify critical information from official sources.
-      </p>
-      <div class="mt-3 text-sm text-yellow-600">
-        Last updated: {% now "F j, Y" %}
-      </div>
-    </div>
-    {% comment %} end {% endcomment %}
+    
   </div>
 
   {% if device.brand.brand %}
