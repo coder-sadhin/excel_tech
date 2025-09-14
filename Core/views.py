@@ -47,7 +47,7 @@ class HomeView(TemplateView):
               
         screen_protectors = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Cases & Screen Protector'
+            device_type__name__iexact='Screen Protector'
         ).select_related(
             'device_type'
         ).prefetch_related(
