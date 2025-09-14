@@ -75,17 +75,17 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')
+        ).order_by('-created_at')[:4]
         
         laptops = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Laptops'
+            device_type__name__iexact='Laptop'
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')
+        ).order_by('-created_at')[:4]
         
         fitness_wearables = Accessorise.objects.filter(
             available=True,
@@ -95,7 +95,7 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')
+        ).order_by('-created_at')[:4]
         
         gaming_mania = Accessorise.objects.filter(
             available=True,
@@ -105,7 +105,7 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')
+        ).order_by('-created_at')[:4]
         
         sound_surround = Accessorise.objects.filter(
             available=True,
@@ -115,7 +115,7 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')
+        ).order_by('-created_at')[:4]
         
         
 
