@@ -24,7 +24,7 @@ from django.db.models import Prefetch
 from django.contrib.contenttypes.models import ContentType
 from typing import Optional
 from django.db import models  # Add this import
-from django.db.models import Exists, OuterRef, F, DecimalField, Min, Max
+from django.db.models import Exists, OuterRef, F, DecimalField, Min, Max, Sum, Case, When, IntegerField
 from django.db.models import Q  # Import Q for complex queries
 from django.db.models.functions import Coalesce
 from decimal import Decimal, Decimal
@@ -48,13 +48,21 @@ class HomeView(TemplateView):
         screen_protectors = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Screen Protector',
-            
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).distinct().order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         # Add Mobile Cover specific query
         # Get mobile covers and print data for debugging
         mobile_covers = Accessorise.objects.filter(
@@ -66,7 +74,16 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).distinct().order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         
         power_banks = Accessorise.objects.filter(
@@ -78,7 +95,16 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).distinct().order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         laptops = Accessorise.objects.filter(
             available=True,
@@ -89,7 +115,16 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).distinct().order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         fitness_wearables = Accessorise.objects.filter(
             available=True,
@@ -100,7 +135,16 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).distinct().order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         gaming_mania = Accessorise.objects.filter(
             available=True,
@@ -111,7 +155,16 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).distinct().order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         sound_surround = Accessorise.objects.filter(
             available=True,
@@ -122,7 +175,16 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).distinct().order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         Back_Pack = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='BackPack',
@@ -132,7 +194,16 @@ class HomeView(TemplateView):
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).distinct().order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         
 
