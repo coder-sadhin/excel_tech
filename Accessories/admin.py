@@ -43,7 +43,7 @@ class AccessoriseAdmin(admin.ModelAdmin):
     inlines = [AccessoryColorStockInline, AFeaturesInline]
     fieldsets = (
         (None, {
-            'fields': ('name', 'brand', 'model', 'device_type', 'device_ref')
+            'fields': ('name', 'brand', 'model', 'device_type', 'device_ref','tags')
         }),
         ('Pricing', {
             'fields': ('discount', 'delivery_in_dhaka', 'delivery_out_dhaka')
@@ -52,7 +52,7 @@ class AccessoriseAdmin(admin.ModelAdmin):
             'fields': ('available', 'is_featured')
         }),
         ('Description', {
-            'fields': ('description',)
+            'fields': ('description')
         }),
         ('Image Preview', {
             'fields': ('main_image_preview',),
