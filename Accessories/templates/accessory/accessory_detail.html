@@ -29,6 +29,7 @@
     class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col lg:flex-row lg:space-x-8 space-y-6 lg:space-y-0"
     x-data="{
         activeImage: '',
+
         switching: false,
         selectedColor: '{{ default_color|default:'unknown' }}',
         selectedModel: '', 
@@ -72,7 +73,8 @@
         getVariantPrice() {
           const found = this.colorStocks.find(cs => cs.color === this.selectedColor);
           return found ? Number(found.price) : 'N/A';
-        }
+        },
+        discount: {{ accessory.discount|default:0 }}
     }"
   >
 
@@ -96,12 +98,24 @@
         {{ accessory.name|default:"No name available" }}
       </h1>
       <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-3 mt-3 space-y-2 sm:space-y-0">
-        <p class="text-orange-600 font-bold text-xl sm:text-2xl">
-          ৳<span x-text="getVariantPrice()"></span>
-        </p>
-        {% comment %} {% if accessory.discount > 0 %}
-        <span class="text-gray-500 text-sm line-through">৳{{ accessory.price|default:"0.00" }}</span>
-        {% endif %} {% endcomment %}
+        <div class="flex flex-row items-center space-x-2">
+          <p class="text-orange-600 font-bold text-xl sm:text-2xl">
+            ৳<span x-text="getVariantPrice()"></span>
+          </p>
+          <template x-if="discount > 0">
+            <div class="flex items-center space-x-2">
+                <!-- Original Price -->
+                <p class="text-gray-500 text-sm sm:text-base line-through">
+                    ৳<span x-text="(getVariantPrice() + discount).toFixed(0)"></span>
+                </p>
+                <!-- Discount Amount -->
+                <p class="text-red-500 text-sm sm:text-base font-medium">
+                    Discount ৳<span x-text="discount.toFixed(0)"></span>
+                </p>
+            </div>
+          </template>
+          
+        </div>
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-4 mt-3 space-y-2 sm:space-y-0">
         <span
