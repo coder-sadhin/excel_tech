@@ -479,6 +479,7 @@ class SearchProductsView(View):
             models.Q(brand__icontains=query) |
             models.Q(model_name__icontains=query) |
             models.Q(device_type__name__icontains=query) |
+            models.Q(tags__icontains=query) | 
             # Enhanced search: search in combined brand + model name
             models.Q(brand__icontains=query.split()[0] if query.split() else query) &
             models.Q(model_name__icontains=' '.join(query.split()[1:]) if len(query.split()) > 1 else query)
@@ -502,6 +503,7 @@ class SearchProductsView(View):
             models.Q(name__icontains=query) |
             models.Q(brand__icontains=query) |
             models.Q(device_type__name__icontains=query) |
+            models.Q(tags__icontains=query) | 
             # Enhanced search for accessories
             models.Q(model__icontains=query) if hasattr(Accessorise, 'model') else models.Q(name__icontains=query)
         ).select_related('device_type').prefetch_related(
