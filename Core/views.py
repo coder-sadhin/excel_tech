@@ -47,84 +47,92 @@ class HomeView(TemplateView):
               
         screen_protectors = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Screen Protector'
+            device_type__name__iexact='Screen Protector',
+            color_stocks__stock__gt=0 
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).distinct().order_by('-created_at')[:4]
         # Add Mobile Cover specific query
         # Get mobile covers and print data for debugging
         mobile_covers = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Mobile Cover'
+            device_type__name__iexact='Mobile Cover',
+            color_stocks__stock__gt=0 
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).distinct().order_by('-created_at')[:4]
         
         
         power_banks = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Power Bank'
+            device_type__name__iexact='Power Bank',
+            color_stocks__stock__gt=0 
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).distinct().order_by('-created_at')[:4]
         
         laptops = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Laptop'
+            device_type__name__iexact='Laptop',
+            color_stocks__stock__gt=0 
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).distinct().order_by('-created_at')[:4]
         
         fitness_wearables = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Fitness & Wearables'
+            device_type__name__iexact='Fitness & Wearables',
+            color_stocks__stock__gt=0 
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).distinct().order_by('-created_at')[:4]
         
         gaming_mania = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Gaming Mania'
+            device_type__name__iexact='Gaming Mania',
+            color_stocks__stock__gt=0 
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).distinct().order_by('-created_at')[:4]
         
         sound_surround = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Sound Surround'
+            device_type__name__iexact='Sound Surround',
+            color_stocks__stock__gt=0 
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).distinct().order_by('-created_at')[:4]
         Back_Pack = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='BackPack'
+            device_type__name__iexact='BackPack',
+            color_stocks__stock__gt=0 
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).distinct().order_by('-created_at')[:4]
         
         
 
