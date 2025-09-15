@@ -116,6 +116,15 @@ class HomeView(TemplateView):
             'color_stocks',
             'features'
         ).order_by('-created_at')[:4]
+        Back_Pack = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='BackPack'
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).order_by('-created_at')[:4]
         
         
 
@@ -290,6 +299,8 @@ class HomeView(TemplateView):
         context['fitness_wearables'] = fitness_wearables
         context['gaming_mania'] = gaming_mania
         context['sound_surround'] = sound_surround
+        context['Back_Pack'] = Back_Pack
+        
 
 
 
