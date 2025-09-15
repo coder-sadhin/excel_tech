@@ -48,7 +48,7 @@ class HomeView(TemplateView):
         screen_protectors = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Screen Protector',
-            color_stocks__stock__gt=0 
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
@@ -60,7 +60,7 @@ class HomeView(TemplateView):
         mobile_covers = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Mobile Cover',
-            color_stocks__stock__gt=0 
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
@@ -72,7 +72,7 @@ class HomeView(TemplateView):
         power_banks = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Power Bank',
-            color_stocks__stock__gt=0 
+             
         ).select_related(
             'device_type'
         ).prefetch_related(
@@ -83,7 +83,7 @@ class HomeView(TemplateView):
         laptops = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Laptop',
-            color_stocks__stock__gt=0 
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
@@ -94,7 +94,7 @@ class HomeView(TemplateView):
         fitness_wearables = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Fitness & Wearables',
-            color_stocks__stock__gt=0 
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
@@ -105,7 +105,7 @@ class HomeView(TemplateView):
         gaming_mania = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Gaming Mania',
-            color_stocks__stock__gt=0 
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
@@ -116,7 +116,7 @@ class HomeView(TemplateView):
         sound_surround = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='Sound Surround',
-            color_stocks__stock__gt=0 
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
@@ -126,7 +126,7 @@ class HomeView(TemplateView):
         Back_Pack = Accessorise.objects.filter(
             available=True,
             device_type__name__iexact='BackPack',
-            color_stocks__stock__gt=0 
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
