@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Warranty Policy - Excel Tech{% endblock %}
+
+{% block meta_description %}Excel Tech warranty policy - Learn about our warranty coverage, terms, and conditions for mobile phones, accessories, and tech gadgets. 7 days to 12 months warranty available.{% endblock %}
+
+{% block meta_keywords %}excel tech warranty, warranty policy, mobile phone warranty, tech accessories warranty, replacement warranty, manufacturer warranty{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header Section -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Excel Tech – Warranty Policy</h1>
+            <p class="text-gray-600 text-sm">Last updated: {{ last_updated|default:"January 2024" }}</p>
+        </div>
+
+        <!-- Introduction -->
+        <div class="bg-orange-50 border-l-4 border-orange-500 p-6 mb-8">
+            <p class="text-gray-700 text-lg leading-relaxed">
+                We value your trust in Excel Tech. To give you peace of mind, we provide warranty support on eligible products. 
+                Please read the conditions carefully before making a claim.
+            </p>
+        </div>
+
+        <!-- Warranty Coverage Section -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-3 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                Warranty Coverage
+            </h2>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <div class="space-y-4">
+                    <div class="flex items-start">
+                        <svg class="w-5 h-5 text-green-500 mt-1 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                        <p class="text-gray-700">Warranty is only applicable on products that are mentioned as <strong>"warranty covered"</strong> at the time of purchase.</p>
+                    </div>
+                    <div class="flex items-start">
+                        <svg class="w-5 h-5 text-green-500 mt-1 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                        <p class="text-gray-700">Covers manufacturing defects or functional issues under normal usage.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- What's NOT Covered -->
+            <div class="bg-red-50 border border-red-200 rounded-lg p-6">
+                <h3 class="text-lg font-semibold text-red-800 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    Warranty does NOT cover:
+                </h3>
+                <ul class="space-y-2 text-red-700">
+                    <li class="flex items-start">
+                        <span class="text-red-500 mr-2">•</span>
+                        Physical damage, scratches, cracks, or dents after delivery.
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-red-500 mr-2">•</span>
+                        Water, fire, or accidental damage.
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-red-500 mr-2">•</span>
+                        Damage due to misuse, mishandling, or unauthorized repair.
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-red-500 mr-2">•</span>
+                        Consumables such as cables, chargers, batteries, or accessories (unless otherwise specified).
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-red-500 mr-2">•</span>
+                        Software issues, OS updates, or user-installed modifications.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Warranty Period Section -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-3 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                </svg>
+                Warranty Period
+            </h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                    <h3 class="font-semibold text-blue-800 mb-3">Mobile Accessories</h3>
+                    <p class="text-blue-700 text-sm mb-2">(Charger, Cable, Earphone, Cover, etc.)</p>
+                    <p class="text-blue-800 font-medium">→ 7 Days Replacement Warranty (if defective)</p>
+                </div>
+                
+                <div class="bg-green-50 border border-green-200 rounded-lg p-6">
+                    <h3 class="font-semibold text-green-800 mb-3">Audio & Power Accessories</h3>
+                    <p class="text-green-700 text-sm mb-2">(Headphones / Earbuds / Power Banks)</p>
+                    <p class="text-green-800 font-medium">→ 7 Days Replacement + Manufacturer Warranty</p>
+                </div>
+                
+                <div class="bg-purple-50 border border-purple-200 rounded-lg p-6">
+                    <h3 class="font-semibold text-purple-800 mb-3">Smart Gadgets & Electronics</h3>
+                    <p class="text-purple-800 font-medium">→ 1–12 Months Warranty (brand specific)</p>
+                </div>
+                
+                <div class="bg-orange-50 border border-orange-200 rounded-lg p-6">
+                    <h3 class="font-semibold text-orange-800 mb-3">Major Devices</h3>
+                    <p class="text-orange-700 text-sm mb-2">(Mobile Phones, Tablets, Laptops)</p>
+                    <p class="text-orange-800 font-medium">→ Brand/Manufacturer Warranty only</p>
+                </div>
+            </div>
+            
+            <div class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p class="text-yellow-800 text-sm">
+                    <strong>Note:</strong> Warranty duration will be mentioned on your invoice.
+                </p>
+            </div>
+        </div>
+
+        <!-- How to Claim Warranty -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-3 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+                </svg>
+                How to Claim Warranty
+            </h2>
+            
+            <div class="space-y-4">
+                <div class="flex items-start bg-white rounded-lg shadow-md p-6">
+                    <div class="bg-orange-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 flex-shrink-0">1</div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Keep your invoice/receipt safe</h3>
+                        <p class="text-gray-600">It is mandatory for any warranty claim.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start bg-white rounded-lg shadow-md p-6">
+                    <div class="bg-orange-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 flex-shrink-0">2</div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Contact our Customer Support</h3>
+                        <p class="text-gray-600">Contact us within the warranty period and describe the issue.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start bg-white rounded-lg shadow-md p-6">
+                    <div class="bg-orange-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 flex-shrink-0">3</div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Send/bring the product</h3>
+                        <p class="text-gray-600">Bring the product to our shop for inspection.</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-start bg-white rounded-lg shadow-md p-6">
+                    <div class="bg-orange-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 flex-shrink-0">4</div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">If approved:</h3>
+                        <ul class="text-gray-600 space-y-1">
+                            <li>• The product will be repaired, or</li>
+                            <li>• Replaced with a new/working unit (subject to stock), or</li>
+                            <li>• If neither is possible, an alternative solution (exchange/refund) will be offered.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Important Notes -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-3 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                </svg>
+                Important Notes
+            </h2>
+            
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-6">
+                <ul class="space-y-3 text-gray-700">
+                    <li class="flex items-start">
+                        <svg class="w-5 h-5 text-orange-500 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        Warranty is void if the product is physically damaged, tampered, or repaired by an unauthorized party.
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="w-5 h-5 text-orange-500 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                        </svg>
+                        Warranty claim processing time usually takes 7–21 working days depending on product type and brand.
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="w-5 h-5 text-orange-500 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 01-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15.586 13H14a1 1 0 01-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        Excel Tech is not responsible for any personal data, software, or files lost during repair/replacement. Please back up your data before claiming warranty.
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg p-8">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                </svg>
+                Contact for Warranty Support
+            </h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-semibold text-xl mb-4">Excel Tech</h3>
+                    <div class="space-y-2">
+                        <p class="flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                            </svg>
+                            Email: exceltech@gmail.com
+                        </p>
+                        <p class="flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                            </svg>
+                            Phone: 01303039457
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <p class="flex items-start">
+                        <svg class="w-4 h-4 mr-2 mt-1 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                        </svg>
+                        Address: Shyamoli Square Shopping Mall, Dhaka
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -4,7 +4,7 @@ from Accessories.views import AccessoryDetailView, AllAccessoriesView
 from Cart.views import AddToCartView, ApplyCouponView, CartView, ClearCartView, RemoveFromCartView, UpdateCartView
 from Order.views import CheckoutView, CustomerOrdersView, OrderView
 from products.views import ProductDetailView
-from .views import  HomeView, OfferingView, SearchProductsView, AllProductsView, AdminLogsView
+from .views import  HomeView, OfferingView, SearchProductsView, AllProductsView, AdminLogsView, ContactUsView, WarrantyPolicy, Privacy_Policy,Return_policy,Terms_of_Service
 
 urlpatterns = [
     # Add other URL patterns as needed
@@ -41,6 +41,14 @@ urlpatterns = [
     
      # Admin URLs
     path('system/logs/', AdminLogsView.as_view(), name='admin_logs'),
+    
+    # Contact Us URL
+    path('contact-us/', ContactUsView.as_view(), name='contact_us'),
+    path('warranty-policy/', WarrantyPolicy.as_view(), name='warranty_policy'),
+    path('privacy-policy/', Privacy_Policy.as_view(), name='privacy_policy'),
+    path('return-policy/', Return_policy.as_view(), name='return_policy'),
+    path('terms-of-service/', Terms_of_Service.as_view(), name='terms_of_service'),
+    
     
     
     

@@ -1844,4 +1844,191 @@ class AdminLogsView(LoginRequiredMixin, TemplateView):
     
     
 
-#
+
+class ContactUsView(TemplateView):
+    """
+    Class-based view for handling Contact Us page.
+    Displays contact information and handles contact form submissions.
+    """
+    template_name = 'about/contact_us.html'
+    
+    def get_context_data(self, **kwargs):
+        """
+        Add context data for the contact us page.
+        
+        Returns:
+            dict: Context data including contact information
+        """
+        context = super().get_context_data(**kwargs)
+        
+        # Add contact information
+        context.update({
+            'page_title': 'Contact Us',
+            'company_name': 'Excel Tech',
+            'welcome_message': "We're always here to help!",
+            'description': 'For any inquiries, product details, or support, feel free to reach out to us through the following:',
+            'contact_info': {
+                'phones': [
+                    '01715-894999',
+                    '01303-039457'
+                ],
+                'email': 'theexceltechbd@gmail.com',
+                'store_name': 'Excel Tech',
+                'address': 'Shop No. 515 & 516, Level 5, Shyamoli Square, Dhaka',
+                'business_hours': 'Saturday - Thursday: 9:00 AM - 8:00 PM',
+                'friday_hours': 'Friday: 2:00 PM - 8:00 PM'
+            },
+            'social_media': {
+                'facebook': 'https://facebook.com/exceltech',
+                'instagram': 'https://instagram.com/exceltech',
+                'youtube': 'https://youtube.com/exceltech'
+            }
+        })
+        
+        return context
+    
+    def post(self, request, *args, **kwargs):
+        """
+        Handle POST request for contact form submission.
+        
+        Args:
+            request: HTTP request object
+            
+        Returns:
+            JsonResponse or HttpResponse: Response based on request type
+        """
+        try:
+            # Get form data
+            name = request.POST.get('name', '').strip()
+            email = request.POST.get('email', '').strip()
+            phone = request.POST.get('phone', '').strip()
+            subject = request.POST.get('subject', '').strip()
+            message = request.POST.get('message', '').strip()
+            
+            # Basic validation
+            errors = []
+            if not name:
+                errors.append('Name is required')
+            if not email:
+                errors.append('Email is required')
+            if not message:
+                errors.append('Message is required')
+            
+            # Email validation
+            if email and '@' not in email:
+                errors.append('Please enter a valid email address')
+            
+            if errors:
+                if request.headers.get('Content-Type') == 'application/json':
+                    return JsonResponse({
+                        'success': False,
+                        'errors': errors
+                    }, status=400)
+                else:
+                    for error in errors:
+                        messages.error(request, error)
+                    return self.get(request, *args, **kwargs)
+            
+            # Process the contact form (you can add email sending logic here)
+            contact_data = {
+                'name': name,
+                'email': email,
+                'phone': phone,
+                'subject': subject or 'General Inquiry',
+                'message': message,
+                'submitted_at': datetime.now(),
+                'ip_address': self.get_client_ip(request)
+            }
+            
+            # Here you can add logic to:
+            # 1. Save to database
+            # 2. Send email notification to theexceltechbd@gmail.com
+            # 3. Log the contact request
+            
+            # For now, we'll just log it
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.info(f"Contact form submission from {name} ({email}): {message[:100]}...")
+            
+            # Success response
+            success_message = 'Thank you for contacting Excel Tech! We will get back to you soon.'
+            
+            if request.headers.get('Content-Type') == 'application/json':
+                return JsonResponse({
+                    'success': True,
+                    'message': success_message
+                })
+            else:
+                messages.success(request, success_message)
+                return redirect('contact_us')
+                
+        except Exception as e:
+            # Log the error
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Contact form error: {str(e)}")
+            
+            error_message = 'Sorry, there was an error processing your request. Please try again later.'
+            
+            if request.headers.get('Content-Type') == 'application/json':
+                return JsonResponse({
+                    'success': False,
+                    'message': error_message
+                }, status=500)
+            else:
+                messages.error(request, error_message)
+                return self.get(request, *args, **kwargs)
+    
+    def get_client_ip(self, request):
+        """
+        Get the client's IP address from the request.
+        
+        Args:
+            request: HTTP request object
+            
+        Returns:
+            str: Client IP address
+        """
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            ip = x_forwarded_for.split(',')[0]
+        else:
+            ip = request.META.get('REMOTE_ADDR')
+        return ip
+    
+    
+
+class WarrantyPolicy(TemplateView):
+    """View for displaying warranty policy page"""
+    template_name = 'about/warranty_policy.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Warranty Policy'
+        return context
+    
+    
+class Privacy_Policy(TemplateView):
+    """View for displaying warranty policy page"""
+    template_name = 'about/Privacy_Policy.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Privacy Policy'
+        return context
+class Return_policy(TemplateView):
+    """View for displaying warranty policy page"""
+    template_name = 'about/Return_policy.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Return policy'
+        return context
+class Terms_of_Service(TemplateView):
+    """View for displaying warranty policy page"""
+    template_name = 'about/Terms_of_Service.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Terms of Service'
+        return context

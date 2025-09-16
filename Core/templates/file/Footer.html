@@ -30,19 +30,19 @@
             <div class="space-y-4">
                 <h3 class="text-xl font-bold mb-4 text-orange-400">Quick Links</h3>
                 <ul class="space-y-3">
-                    <li><a href="#" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
+                    <li><a href="{% url 'privacy_policy' %}" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
                         <span class="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>Privacy Policy
                     </a></li>
-                    <li><a href="#" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
+                    <li><a  href="{% url 'terms_of_service' %}" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
                         <span class="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>Terms of Service
                     </a></li>
-                    <li><a href="#" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
+                    <li><a href="{% url 'return_policy' %}" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
                         <span class="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>Return Policy
                     </a></li>
-                    <li><a href="#" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
+                    <li><a href="{% url 'warranty_policy' %}" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
                         <span class="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>Warranty Info
                     </a></li>
-                    <li><a href="#" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
+                    <li><a href="{% url 'contact_us' %}" class="text-gray-300 hover:text-orange-400 transition-colors text-sm flex items-center">
                         <span class="w-2 h-2 bg-orange-500 rounded-full mr-2"></span>Contact Us
                     </a></li>
                 </ul>
@@ -123,11 +123,13 @@ Shyamoli Square, Dhaka.
             </div>
         </div>
         
-        <!-- Bottom Section -->
+                <!-- Bottom Section -->
         <div class="mt-10 pt-6 border-t border-gray-700">
             <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
                 <div class="flex items-center space-x-4">
                     <p class="text-gray-400 text-sm">© {% now "Y" %} Excel Tech. All rights reserved.</p>
+                    <span class="text-gray-500 text-xs">|</span>
+                                        <p class="text-gray-400 text-xs">Developed by <a href="https://www.facebook.com/profile.php?id=61580932051328" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300 transition-colors">Bongo IT Solutions</a></p>
                 </div>
                 <div class="flex items-center space-x-6">
                     <span class="text-gray-400 text-xs">Powered by Excellence</span>
