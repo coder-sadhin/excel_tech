@@ -236,11 +236,14 @@
                                 </div>
                             </div>
                             <div class="p-3 sm:p-4">
-                                <h3 class="text-sm sm:text-base font-semibold mb-2 text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2 w-full min-h-[3rem] sm:min-h-[3.5rem]">
+                                <h3 class="product-title text-sm sm:text-base font-semibold mb-2 text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2 w-full" 
+                                    data-full-text="{% if product.type == 'device' %}{{ product.brand }} {{ product.name }}{% else %}{{ product.name }}{% endif %}"
+                                    title="{% if product.type == 'device' %}{{ product.brand }} {{ product.name }}{% else %}{{ product.name }}{% endif %}">
                                     {% if product.type == "device" %}
-                                        {{ product.brand }} {{ product.name }}
+                                        <span class="brand-name">{{ product.brand }}</span>
+                                        <span class="product-name">{{ product.name }}</span>
                                     {% else %}
-                                        {{ product.name }}
+                                        <span class="product-name">{{ product.name }}</span>
                                     {% endif %}
                                 </h3>
                                 <div class="space-y-1 mb-3">
