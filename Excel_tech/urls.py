@@ -11,6 +11,7 @@ urlpatterns = [
     path('accounts/', include('allauth.urls')),  # Add allauth URLs
     path('custom-accounts/', include('accounts.urls')),
     path('user_dashboard/', include('UserDashBoard.urls')),
+    path('blogs/', include('Blogs.urls')),
 ]
 
 urlpatterns += staticfiles_urlpatterns()
