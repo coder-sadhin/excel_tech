@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Single Post | Stories</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        .prose img {
+            border-radius: 0.5rem;
+            margin: 1.5rem 0;
+        }
+        .prose blockquote {
+            border-left: 4px solid #4f46e5;
+            padding-left: 1.5rem;
+            font-style: italic;
+            color: #4b5563;
+        }
+        .prose hr {
+            border-top: 1px solid #e5e7eb;
+            margin: 2rem 0;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold text-indigo-600">Stories</a>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-indigo-600">Home</a>
+                <div class="relative group">
+                    <button class="text-gray-700 hover:text-indigo-600 flex items-center">
+                        Categories <i data-feather="chevron-down" class="w-4 h-4 ml-1"></i>
+                    </button>
+                    <div class="absolute hidden group-hover:block bg-white shadow-lg rounded-md mt-2 py-2 w-48">
+                        <a href="category-list.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">List Layout</a>
+                        <a href="category-grid.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Grid Layout</a>
+                        <a href="category-masonry.html" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Masonry Layout</a>
+                    </div>
+                </div>
+                <a href="page-about.html" class="text-gray-700 hover:text-indigo-600">About</a>
+                <a href="page-contact.html" class="text-gray-700 hover:text-indigo-600">Contact</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button class="md:hidden text-gray-700">
+                    <i data-feather="menu"></i>
+                </button>
+                <button class="text-gray-700">
+                    <i data-feather="search"></i>
+                </button>
+                <a href="#" class="hidden md:block bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">Subscribe</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 md:py-12">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Article Content -->
+            <article class="lg:w-2/3 bg-white rounded-lg shadow-sm overflow-hidden">
+                <div class="p-6 md:p-8">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <span class="text-sm font-medium text-indigo-600">Travel Tips</span>
+                        <span class="text-gray-400">•</span>
+                        <span class="text-sm text-gray-500">15 April 2020</span>
+                    </div>
+                    
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
+                        The effect of livestock on the physiological condition of roe deer is modulated by habitat quality
+                    </h1>
+                    
+                    <div class="flex items-center justify-between mb-8">
+                        <div class="flex items-center space-x-3">
+                            <img src="http://static.photos/people/200x200/3" alt="Author" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="font-medium text-gray-900">Barbara Cartland</p>
+                                <p class="text-sm text-gray-500">8 mins read</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button class="text-gray-400 hover:text-indigo-600">
+                                <i data-feather="facebook"></i>
+                            </button>
+                            <button class="text-gray-400 hover:text-indigo-600">
+                                <i data-feather="twitter"></i>
+                            </button>
+                            <button class="text-gray-400 hover:text-indigo-600">
+                                <i data-feather="linkedin"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <img src="http://static.photos/nature/1200x630/42" alt="Featured Image" class="w-full h-auto rounded-lg mb-8">
+                    
+                    <div class="prose max-w-none">
+                        <p class="text-lg text-gray-700 mb-6">
+                            Gosh jaguar ostrich quail one excited dear hello and bound and the and bland moral misheard roadrunner flapped lynx far that and jeepers giggled far and far bald that roadrunner python inside held shrewdly the manatee.
+                        </p>
+                        
+                        <p class="text-gray-700 mb-6">
+                            Fretful human far recklessly while caterpillar well a well blubbered added one a some far whispered rampantly whispered while irksome far clung irrespective wailed more rosily and where saluted while black dear so yikes as considering recast to some crass until.
+                        </p>
+                        
+                        <hr>
+                        
+                        <p class="text-gray-700 mb-6">
+                            Thanks sniffed in hello after in foolhardy and some far purposefully much one at the much conjointly leapt skimpily that quail sheep some goodness nightingale the instead exited expedient up far ouch mellifluous altruistic and and lighted more instead much when ferret but the.
+                        </p>
+                        
+                        <div class="gallery-grid mb-8">
+                            <img src="http://static.photos/nature/640x360/1" alt="Gallery Image 1" class="w-full h-auto rounded-lg">
+                            <img src="http://static.photos/nature/640x360/2" alt="Gallery Image 2" class="w-full h-auto rounded-lg">
+                            <img src="http://static.photos/nature/640x360/3" alt="Gallery Image 3" class="w-full h-auto rounded-lg">
+                        </div>
+                        
+                        <p class="text-sm text-gray-500 mb-6">Image credit: Behance</p>
+                        
+                        <hr>
+                        
+                        <p class="text-gray-700 mb-6">
+                            Yet more some certainly yet alas abandonedly whispered intriguingly well extensive one howled talkative admonishingly below a rethought overlaid dear gosh activated less however hawk yet oh scratched ostrich some outside crud irrespective lightheartedly and much far amenably that the elephant since when.
+                        </p>
+                        
+                        <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">The Guitar Legends</h2>
+                        
+                        <p class="text-gray-700 mb-6">
+                            Furrowed this in the upset some across tiger oh loaded house gosh whispered faltering alas ouch cuckoo coward in scratched undid together bit fumblingly so besides salamander heron during the jeepers hello fitting jauntily much smoothly globefish darn blessedly far so along bluebird leopard and.
+                        </p>
+                        
+                        <blockquote class="mb-6">
+                            Integer eu faucibus dolor. Ut venenatis tincidunt diam elementum imperdiet. Etiam accumsan semper nisl eu congue. Sed aliquam magna erat, ac eleifend lacus rhoncus in.
+                        </blockquote>
+                        
+                        <p class="text-gray-700 mb-6">
+                            Fretful human far recklessly while caterpillar well a well blubbered added one a some far whispered rampantly whispered while irksome far clung irrespective wailed more rosily and where saluted while black dear so yikes as considering recast to some crass until cow much less and rakishly overdrew consistent for by responsible oh one hypocritical less bastard hey oversaw zebra browbeat a well.
+                        </p>
+                        
+                        <h3 class="text-xl font-bold text-gray-900 mt-8 mb-4">Getting Crypto Rich</h3>
+                        
+                        <hr>
+                        
+                        <img src="http://static.photos/technology/1024x576/1" alt="Content Image" class="w-full h-auto rounded-lg mb-6">
+                        
+                        <p class="text-gray-700 mb-6">
+                            And far contrary smoked some contrary among stealthy engagingly suspiciously a cockatoo far circa sank dully lewd slick cracked llama the much gecko yikes more squirrel sniffed this and the the much within uninhibited this abominable a blubbered overdid foresaw through alas the pessimistic.
+                        </p>
+                        
+                        <p class="text-gray-700 mb-6">
+                            Gosh jaguar ostrich quail one excited dear hello and bound and the and bland moral misheard roadrunner flapped lynx far that and jeepers giggled far and far bald that roadrunner python inside held shrewdly the manatee.
+                        </p>
+                        
+                        <hr>
+                        
+                        <p class="text-gray-700 mb-6">
+                            Thanks sniffed in hello after in foolhardy and some far purposefully much one at the much conjointly leapt skimpily that quail sheep some goodness nightingale the instead exited expedient up far ouch mellifluous altruistic and and lighted more instead much when ferret but the.
+                        </p>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-200">
+                        <div class="flex flex-wrap gap-2 mb-8">
+                            <a href="#" class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-indigo-100 hover:text-indigo-700">deer</a>
+                            <a href="#" class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-indigo-100 hover:text-indigo-700">nature</a>
+                            <a href="#" class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-indigo-100 hover:text-indigo-700">conserve</a>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center space-x-1 text-gray-500">
+                                    <i data-feather="message-square" class="w-4 h-4"></i>
+                                    <span class="text-sm">182 comments</span>
+                                </div>
+                                <div class="flex items-center space-x-1 text-gray-500">
+                                    <i data-feather="heart" class="w-4 h-4"></i>
+                                    <span class="text-sm">268 likes</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm text-gray-500">Rate: 9/10</span>
+                                <div class="flex">
+                                    <i data-feather="star" class="w-4 h-4 text-yellow-400"></i>
+                                    <i data-feather="star" class="w-4 h-4 text-yellow-400"></i>
+                                    <i data-feather="star" class="w-4 h-4 text-yellow-400"></i>
+                                    <i data-feather="star" class="w-4 h-4 text-yellow-400"></i>
+                                    <i data-feather="star" class="w-4 h-4 text-yellow-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Author Bio -->
+                <div class="bg-gray-50 p-6 md:p-8 border-t border-gray-200">
+                    <div class="flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
+                        <img src="http://static.photos/people/200x200/3" alt="Author" class="w-20 h-20 rounded-full">
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">Barbara Cartland</h3>
+                            <p class="text-sm text-gray-500 mb-4">About author</p>
+                            <p class="text-gray-700 mb-4">
+                                You should write because you love the shape of stories and sentences and the creation of different words on a page.
+                            </p>
+                            <a href="#" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">View all posts (125)</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Comments Section -->
+                <div class="p-6 md:p-8 border-t border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-900 mb-6">Comments (4)</h3>
+                    
+                    <div class="space-y-6">
+                        <!-- Comment 1 -->
+                        <div class="flex space-x-4">
+                            <img src="http://static.photos/people/200x200/4" alt="Commenter" class="w-10 h-10 rounded-full">
+                            <div>
+                                <div class="flex items-center space-x-2 mb-1">
+                                    <h4 class="font-medium text-gray-900">Rosie</h4>
+                                    <span class="text-xs text-gray-500">6 minutes ago</span>
+                                </div>
+                                <p class="text-gray-700 mb-2">
+                                    Vestibulum euismod, leo eget varius gravida, eros enim interdum urna, non rutrum enim ante quis metus. Duis porta ornare nulla ut bibendum
+                                </p>
+                                <a href="#" class="text-sm text-indigo-600 hover:text-indigo-800">Reply</a>
+                            </div>
+                        </div>
+                        
+                        <!-- Comment 2 -->
+                        <div class="flex space-x-4">
+                            <img src="http://static.photos/people/200x200/2" alt="Commenter" class="w-10 h-10 rounded-full">
+                            <div>
+                                <div class="flex items-center space-x-2 mb-1">
+                                    <h4 class="font-medium text-gray-900">Agatha Christie</h4>
+                                    <span class="text-xs text-gray-500">December 4, 2020 at 3:12 pm</span>
+                                </div>
+                                <p class="text-gray-700 mb-2">
+                                    Sed ac lorem felis. Ut in odio lorem. Quisque magna dui, maximus ut commodo sed, vestibulum ac nibh. Aenean a tortor in sem tempus auctor
+                                </p>
+                                <a href="#" class="text-sm text-indigo-600 hover:text-indigo-800">Reply</a>
+                            </div>
+                        </div>
+                        
+                        <!-- Comment Form -->
+                        <div class="mt-8 pt-6 border-t border-gray-200">
+                            <h3 class="text-xl font-bold text-gray-900 mb-6">Leave a Reply</h3>
+                            <form>
+                                <div class="mb-4">
+                                    <textarea class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" rows="5" placeholder="Your comment"></textarea>
+                                </div>
+                                <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+                                    <div class="flex items-center">
+                                        <input type="checkbox" id="remember" class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                                        <label for="remember" class="ml-2 block text-sm text-gray-700">Save my name, email, and website in this browser for the next time I comment.</label>
+                                    </div>
+                                    <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-md hover:bg-indigo-700">Post Comment</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            
+            <!-- Sidebar -->
+            <aside class="lg:w-1/3 space-y-8">
+                <!-- About Widget -->
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">About me</h3>
+                    <p class="text-gray-700 mb-4">
+                        Start writing, no matter what. The water does not flow until the faucet is turned on.
+                    </p>
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <i data-feather="map-pin" class="w-4 h-4 text-gray-500"></i>
+                            <span class="text-gray-700">123 Main Street, New York, NY 10001</span>
+                        </div>
+                    </div>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-indigo-600">
+                            <i data-feather="facebook"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-indigo-600">
+                            <i data-feather="twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-indigo-600">
+                            <i data-feather="instagram"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Popular Posts -->
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Popular Posts</h3>
+                    <div class="space-y-4">
+                        <div class="flex space-x-4">
+                            <img src="http://static.photos/travel/200x200/1" alt="Post" class="w-20 h-20 rounded-lg object-cover">
+                            <div>
+                                <a href="#" class="font-medium text-gray-900 hover:text-indigo-600">The Best Time to Travel to Cambodia</a>
+                                <p class="text-sm text-gray-500">27 Jan • 13k views</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-4">
+                            <img src="http://static.photos/travel/200x200/2" alt="Post" class="w-20 h-20 rounded-lg object-cover">
+                            <div>
+                                <a href="#" class="font-medium text-gray-900 hover:text-indigo-600">20 Photos to Inspire You to Visit Cambodia</a>
+                                <p class="text-sm text-gray-500">27 August • 14k views</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-4">
+                            <img src="http://static.photos/travel/200x200/3" alt="Post" class="w-20 h-20 rounded-lg object-cover">
+                            <div>
+                                <a href="#" class="font-medium text-gray-900 hover:text-indigo-600">Epic Arts Cambodia: Charity for the Disabled</a>
+                                <p class="text-sm text-gray-500">29 August • 23k views</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Categories -->
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Categories</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <a href="#" class="flex items-center space-x-2 p-2 bg-gray-50 rounded-md hover:bg-indigo-50">
+                            <img src="http://static.photos/travel/200x200/4" alt="Category" class="w-10 h-10 rounded-md">
+                            <span class="font-medium text-gray-700">Travel</span>
+                        </a>
+                        <a href="#" class="flex items-center space-x-2 p-2 bg-gray-50 rounded-md hover:bg-indigo-50">
+                            <img src="http://static.photos/food/200x200/1" alt="Category" class="w-10 h-10 rounded-md">
+                            <span class="font-medium text-gray-700">Food</span>
+                        </a>
+                        <a href="#" class="flex items-center space-x-2 p-2 bg-gray-50 rounded-md hover:bg-indigo-50">
+                            <img src="http://static.photos/technology/200x200/1" alt="Category" class="w-10 h-10 rounded-md">
+                            <span class="font-medium text-gray-700">Tech</span>
+                        </a>
+                        <a href="#" class="flex items-center space-x-2 p-2 bg-gray-50 rounded-md hover:bg-indigo-50">
+                            <img src="http://static.photos/people/200x200/5" alt="Category" class="w-10 h-10 rounded-md">
+                            <span class="font-medium text-gray-700">Lifestyle</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Newsletter -->
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4">Newsletter</h3>
+                    <p class="text-gray-700 mb-4">
+                        Subscribe to our newsletter and get our newest updates right on your inbox.
+                    </p>
+                    <form>
+                        <div class="mb-4">
+                            <input type="email" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Your email address">
+                        </div>
+                        <div class="flex items-center mb-4">
+                            <input type="checkbox" id="terms" class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                            <label for="terms" class="ml-2 block text-sm text-gray-700">
+                                I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-800">terms & conditions</a>
+                            </label>
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">Subscribe</button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Stories</h3>
+                    <p class="text-gray-400 mb-4">
+                        Start writing, no matter what. The water does not flow until the faucet is turned on.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i data-feather="facebook"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i data-feather="twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i data-feather="instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i data-feather="youtube"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">About</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Contact</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Terms of Service</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Categories</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Travel</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Food</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Technology</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Lifestyle</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center space-x-2">
+                            <i data-feather="map-pin" class="w-4 h-4 text-gray-400"></i>
+                            <span class="text-gray-400">123 Main Street, NY 10001</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i data-feather="mail" class="w-4 h-4 text-gray-400"></i>
+                            <span class="text-gray-400">hello@stories.com</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i data-feather="phone" class="w-4 h-4 text-gray-400"></i>
+                            <span class="text-gray-400">+1 234 567 890</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
+                <p>© 2025 Stories. All rights reserved. Design by AliThemes</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        AOS.init();
+        feather.replace();
+    </script>
+</body>
+</html>
