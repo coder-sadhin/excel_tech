@@ -593,8 +593,26 @@ class SearchProductsView(View):
                 # Get first available image
                 image_url = self._get_accessory_image(accessory)
                 
-                # Get price with improved handling
-                price = getattr(accessory, 'final_price_bdt', None) or getattr(accessory, 'price', None)
+                # Get price from color stocks with improved handling
+                price = None
+                if hasattr(accessory, 'color_stocks') and accessory.color_stocks.exists():
+                    # Get the first color stock to determine price
+                    first_color_stock = accessory.color_stocks.first()
+                    if first_color_stock:
+                        # Use the final_p_bdt property which calculates: price + profit_margin - discount
+                        price = getattr(first_color_stock, 'final_p_bdt', None)
+                        
+                        # Fallback to base price if final_p_bdt is not available
+                        if price is None:
+                            base_price = getattr(first_color_stock, 'price', 0)
+                            profit_margin = getattr(first_color_stock, 'profit_margin', 0)
+                            discount = getattr(accessory, 'discount', 0)
+                            try:
+                                from decimal import Decimal
+                                price = Decimal(str(base_price)) + Decimal(str(profit_margin)) - Decimal(str(discount))
+                                price = max(price, Decimal('0'))  # Ensure price is not negative
+                            except:
+                                price = base_price
                 
                 # Get stock status
                 stock_status = self._get_accessory_stock_status(accessory)
@@ -603,7 +621,7 @@ class SearchProductsView(View):
                 try:
                     detail_url = reverse('accessory_detail', kwargs={'device_ref': accessory.device_ref})
                 except:
-                    detail_url = f"/accessories/{accessory.device_ref}/"
+                    detail_url = f"/accessory/{accessory.device_ref}/"
                 
                 # Handle price formatting more robustly
                 price_str = 'N/A'
