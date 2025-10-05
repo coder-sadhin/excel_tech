@@ -823,7 +823,7 @@ class SearchProductsView(View):
         try:
             if hasattr(accessory, 'color_stocks') and accessory.color_stocks.exists():
                 total_stock = sum(
-                    getattr(color_stock, 'stock_quantity', 0) 
+                    getattr(color_stock, 'stock', 0) 
                     for color_stock in accessory.color_stocks.all()
                 )
                 
