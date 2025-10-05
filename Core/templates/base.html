@@ -810,9 +810,8 @@
             },
 
             redirectToSearchPage() {
-                // Redirect to a full search results page if you have one
-                // For now, we'll just clear the search
-                window.location.href = `/?search=${encodeURIComponent(this.searchQuery)}`;
+                // Redirect to all-products page with search parameter
+                window.location.href = `/all-products/?search=${encodeURIComponent(this.searchQuery)}`;
             },
 
             handleSearchBlur() {

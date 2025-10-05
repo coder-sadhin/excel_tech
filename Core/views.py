@@ -577,15 +577,7 @@ class SearchProductsView(View):
         return results
     
     def _process_accessory_results(self, accessories):
-        """
-        Process accessory queryset into JSON-serializable format with enhanced data.
         
-        Args:
-            accessories (QuerySet): Accessory queryset
-            
-        Returns:
-            list: List of accessory dictionaries
-        """
         results = []
         
         for accessory in accessories:
@@ -1544,12 +1536,30 @@ class AllProductsView(View):
         accessories = Accessorise.objects.filter(available=True).prefetch_related('color_stocks')
 
         # Parse filters from GET params
+        search_query = request.GET.get('search', '').strip()
         brand_filter = request.GET.get('brand', '').strip()
         model_filter = request.GET.get('model', '').strip()
         category_filter = request.GET.get('category', '').strip()
         color_filter = request.GET.get('color', '').strip()
         min_price_str = request.GET.get('min_price', '').strip()
         max_price_str = request.GET.get('max_price', '').strip()
+
+        # Apply search query filter (similar to SearchProductsView logic)
+        if search_query:
+            # Search devices
+            devices = devices.filter(
+                Q(model_name__icontains=search_query) |
+                Q(brand__icontains=search_query) |
+                Q(description__icontains=search_query)
+            )
+            
+            # Search accessories
+            accessories = accessories.filter(
+                Q(name__icontains=search_query) |
+                Q(model__icontains=search_query) |
+                Q(brand__icontains=search_query) |
+                Q(description__icontains=search_query)
+            )
 
         # Apply category filter
         selected_category = None
@@ -1730,12 +1740,14 @@ class AllProductsView(View):
             'overall_min_price': overall_min_price,
             'overall_max_price': overall_max_price,
             'selected_category': selected_category,
+            'search_query': search_query,
             'current_filters': {
                 'brand': brand_filter,
                 'model': model_filter,
                 'color': color_filter,
                 'min_price': min_price_str,
                 'max_price': max_price_str,
+                'search': search_query,
             }
         }
 
