@@ -68,7 +68,7 @@
 
 
 <!-- Latest Mobile Arrivals -->
-<section class="py-8 sm:py-12 lg:py-16 bg-white">
+<section class="py-6 sm:py-8 lg:py-10 bg-white">
   <div class="container mx-auto px-4">
     <div class="text-center mb-8 sm:mb-12">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-2 sm:mb-4">Latest Mobile Arrivals</h2>
@@ -203,7 +203,7 @@
     
     <!-- View All Button -->
     <div class="text-center mt-8 sm:mt-12">
-      <a href="{% url 'all_products' %}" class="inline-flex items-center bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-medium shadow-lg text-sm sm:text-base transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+      <a href="{% url 'all_products' %}?category=1" class="inline-flex items-center bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-medium shadow-lg text-sm sm:text-base transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
         View All Mobiles
         <i class="fas fa-arrow-right ml-2 transition-transform duration-300 group-hover:translate-x-1"></i>
       </a>
@@ -212,7 +212,7 @@
 </section>
 
 <!-- Screen Protector Section -->
-<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+<section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-8 sm:mb-12 lg:mb-16">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Screen Protectors</h2>
@@ -228,7 +228,7 @@
 </section>
 
 <!-- Mobile Cover Section -->
-<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+<section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-8 sm:mb-12 lg:mb-16">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Mobile Covers</h2>
@@ -243,7 +243,7 @@
 </section>
 {% if laptops %}
 <!-- Laptops Section -->
-<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+<section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-8 sm:mb-12 lg:mb-16">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Laptops</h2>
@@ -260,7 +260,7 @@
 
 {% if power_banks %}
 <!-- Power Bank Section -->
-<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+<section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-8 sm:mb-12 lg:mb-16">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Power Banks</h2>
@@ -277,7 +277,7 @@
 
 {% if fitness_wearables %}
 <!-- Fitness & Wearables Section -->
-<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+<section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-8 sm:mb-12 lg:mb-16">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Fitness & Wearables</h2>
@@ -294,7 +294,7 @@
 
 {% if gaming_mania %}
 <!-- Gaming Mania Section -->
-<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+<section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-8 sm:mb-12 lg:mb-16">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Gaming Mania</h2>
@@ -309,7 +309,7 @@
 </section>{% endif %}
 <!-- Sound Surround Section - Only show if data exists -->
 {% if sound_surround %}
-<section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+<section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-blue-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-8 sm:mb-12 lg:mb-16">
       <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Sound Surround</h2>
@@ -325,7 +325,7 @@
 {% endif %}
 
        <!-- Top Brands Section -->
-    <section class="py-12 sm:py-16 lg:py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+    <section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-blue-50">
         <div class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-8 sm:mb-12 lg:mb-16">
                 <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Our Trusted Brands</h2>
@@ -340,7 +340,7 @@
                                 <img 
                                     src="{{ brand.image.url|default:'' }}" 
                                     alt="{{ brand.brand }} logo" 
-                                    class="max-w-full max-h-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300 group-hover:scale-110"
+                                    class="max-w-full max-h-full object-contain group-hover:grayscale-0 transition-all duration-300 group-hover:scale-110"
                                     loading="lazy"
                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                                 >
