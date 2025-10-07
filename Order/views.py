@@ -83,9 +83,11 @@ class CheckoutView(View):
 
         # Calculate advance payment: 2000 BDT per device, 100 BDT per accessory
         advance_payment = (device_count * Decimal('2000.00')) + (accessory_count * Decimal('100.00'))
+        # print(f"86_Advance payment calculated: {advance_payment}")
 
         # Calculate COD charge: 1% of total
-        cod_charge = (cart.total_price - cart.delivery_charge) * Decimal('0.01') if not any_preorder else Decimal('0.00')
+        # cod_charge = (cart.total_price - cart.delivery_charge) * Decimal('0.01') if not any_preorder else Decimal('0.00')
+        cod_charge = (cart.total_price - cart.delivery_charge) * Decimal('0.01')
         final_amount = cart.total_price
         final_amount_with_cod = cart.total_price + cod_charge
 
@@ -216,21 +218,50 @@ class CheckoutView(View):
         device_count = sum(item.quantity for item in cart.items.all() if item.content_type.model == 'device')
         accessory_count = sum(item.quantity for item in cart.items.all() if item.content_type.model == 'accessorise')
         advance_payment = (device_count * Decimal('2000.00')) + (accessory_count * Decimal('100.00'))
-        cod_charge = (cart.total_price - cart.delivery_charge) * Decimal('0.01') if delivery_type == 'cod' else Decimal('0.00')
+        # cod_charge = (cart.total_price - cart.delivery_charge) * Decimal('0.01') if delivery_type == 'cod' else Decimal('0.00')
+        cod_charge = (
+            (cart.total_price - cart.delivery_charge) * Decimal('0.01')
+            if delivery_type in ['cod', 'preorder']
+            else Decimal('0.00')
+        )
         final_amount = cart.total_price - cart.discount
         final_amount_with_cod = cart.total_price + cod_charge
 
         # Check wallet balance for wallet or combined payment
         wallet_amount = Decimal('0.00')
-        if payment_method in ['wallet', 'combined'] and delivery_type not in ['incash', 'cod']:
+        # if payment_method in ['wallet', 'combined'] and delivery_type not in ['incash', 'cod']:
+        #     try:
+        #         wallet = Wallet.objects.get(user=self.request.user)
+        #         if payment_method == 'wallet' and wallet.balance < final_amount:
+        #             messages.error(request, "Insufficient wallet balance. Please select combined payment or add funds.")
+        #             print(f"Validation failed: Insufficient wallet balance {wallet.balance} for total {final_amount}")
+        #             return redirect('checkout')
+        #         wallet_amount = min(wallet.balance, final_amount)
+        #         wallet.withdraw(wallet_amount,request.user)
+        #     except Wallet.DoesNotExist:
+        #         messages.error(request, "Wallet not found. Please select another payment method or create a wallet.")
+        #         print("Validation failed: Wallet not found")
+        #         return redirect('checkout')
+        if payment_method in ['wallet', 'combined'] and delivery_type != 'incash':
             try:
                 wallet = Wallet.objects.get(user=self.request.user)
-                if payment_method == 'wallet' and wallet.balance < final_amount:
+                
+                # Determine the amount the wallet needs to cover
+                if delivery_type in ['cod', 'preorder']:
+                    required_amount = advance_payment  # ← key change
+                else:
+                    required_amount = final_amount
+
+                # If paying fully by wallet, ensure balance covers required amount
+                if payment_method == 'wallet' and wallet.balance < required_amount:
                     messages.error(request, "Insufficient wallet balance. Please select combined payment or add funds.")
-                    print(f"Validation failed: Insufficient wallet balance {wallet.balance} for total {final_amount}")
+                    print(f"Validation failed: Insufficient wallet balance {wallet.balance} for required amount {required_amount} (delivery: {delivery_type})")
                     return redirect('checkout')
-                wallet_amount = min(wallet.balance, final_amount)
-                wallet.withdraw(wallet_amount,request.user)
+
+                # Use as much wallet balance as needed (up to required_amount)
+                wallet_amount = min(wallet.balance, required_amount)
+                wallet.withdraw(wallet_amount, request.user)
+
             except Wallet.DoesNotExist:
                 messages.error(request, "Wallet not found. Please select another payment method or create a wallet.")
                 print("Validation failed: Wallet not found")
@@ -262,14 +293,13 @@ class CheckoutView(View):
             payment_later = False
             payment_status = 'verified' if payment_method in ['wallet', 'combined'] and wallet_amount == final_amount else 'pending'
             amount_paid = payment_amount + wallet_amount_calculation
-            amount_due=final_amount - amount_paid
+            amount_due=final_amount_with_cod - amount_paid
         else:
             payment_later = False
             payment_status = 'verified' if payment_method == 'wallet' and wallet_amount == final_amount else 'pending'
             amount_paid = payment_amount + wallet_amount_calculation
             amount_due=final_amount - amount_paid
 
-        
         # this is for safety
         order = Order.objects.create(
             user=self.request.user,
@@ -308,7 +338,8 @@ class CheckoutView(View):
             coupon=cart.coupon,
             discount_amount=cart.discount,
             cod_charge=cod_charge,
-            final_price=final_amount_with_cod if delivery_type == 'cod' else final_amount
+            # final_price=final_amount_with_cod if delivery_type == 'cod' else final_amount
+            final_price=final_amount_with_cod if delivery_type in ['cod', 'preorder'] else final_amount
         )
 
         # Create OrderItems
@@ -372,7 +403,7 @@ class OrderView(View):
             'order_items': order_items,
             'wallet_balance': wallet_balance
         }
-        print(f"OrderView: order_ref={order_ref}, user={request.user.username}")
+        # print(f"OrderView: order_ref={order_ref}, user={request.user.username}")
         return render(request, self.template_name, context)
 
 class CustomerOrdersView(View):

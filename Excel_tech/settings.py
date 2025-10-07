@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'Revenue',
     'Outlets',
     'Banner',
+    'Blogs',
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'

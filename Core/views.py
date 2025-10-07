@@ -24,7 +24,7 @@ from django.db.models import Prefetch
 from django.contrib.contenttypes.models import ContentType
 from typing import Optional
 from django.db import models  # Add this import
-from django.db.models import Exists, OuterRef, F, DecimalField, Min, Max
+from django.db.models import Exists, OuterRef, F, DecimalField, Min, Max, Sum, Case, When, IntegerField
 from django.db.models import Q  # Import Q for complex queries
 from django.db.models.functions import Coalesce
 from decimal import Decimal, Decimal
@@ -47,75 +47,163 @@ class HomeView(TemplateView):
               
         screen_protectors = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Screen Protector'
+            device_type__name__iexact='Screen Protector',
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         # Add Mobile Cover specific query
         # Get mobile covers and print data for debugging
         mobile_covers = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Mobile Cover'
+            device_type__name__iexact='Mobile Cover',
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         
         power_banks = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Power Bank'
+            device_type__name__iexact='Power Bank',
+             
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         laptops = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Laptop'
+            device_type__name__iexact='Laptop',
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         fitness_wearables = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Fitness & Wearables'
+            device_type__name__iexact='Fitness & Wearables',
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         gaming_mania = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Gaming Mania'
+            device_type__name__iexact='Gaming Mania',
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         sound_surround = Accessorise.objects.filter(
             available=True,
-            device_type__name__iexact='Sound Surround'
+            device_type__name__iexact='Sound Surround',
+            
         ).select_related(
             'device_type'
         ).prefetch_related(
             'color_stocks',
             'features'
-        ).order_by('-created_at')[:4]
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
+        Back_Pack = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='BackPack',
+            
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         
 
@@ -280,7 +368,7 @@ class HomeView(TemplateView):
         # Add context variables
         context['site_title'] = "Mobile Device Shop"
         context['featured_devices'] = featured_devices  # Changed from 'featured_products' to 'featured_devices'
-        context['categories'] = Category.objects.all()
+        context['categories'] = Category.objects.all().order_by('order', 'name')
         context['brands'] = Brand.objects.all()
         context['devices'] = combined_items
         context['screen_protectors'] = screen_protectors 
@@ -290,6 +378,8 @@ class HomeView(TemplateView):
         context['fitness_wearables'] = fitness_wearables
         context['gaming_mania'] = gaming_mania
         context['sound_surround'] = sound_surround
+        context['Back_Pack'] = Back_Pack
+        
 
 
 
@@ -389,6 +479,7 @@ class SearchProductsView(View):
             models.Q(brand__icontains=query) |
             models.Q(model_name__icontains=query) |
             models.Q(device_type__name__icontains=query) |
+            models.Q(tags__icontains=query) | 
             # Enhanced search: search in combined brand + model name
             models.Q(brand__icontains=query.split()[0] if query.split() else query) &
             models.Q(model_name__icontains=' '.join(query.split()[1:]) if len(query.split()) > 1 else query)
@@ -412,6 +503,7 @@ class SearchProductsView(View):
             models.Q(name__icontains=query) |
             models.Q(brand__icontains=query) |
             models.Q(device_type__name__icontains=query) |
+            models.Q(tags__icontains=query) | 
             # Enhanced search for accessories
             models.Q(model__icontains=query) if hasattr(Accessorise, 'model') else models.Q(name__icontains=query)
         ).select_related('device_type').prefetch_related(
@@ -485,15 +577,7 @@ class SearchProductsView(View):
         return results
     
     def _process_accessory_results(self, accessories):
-        """
-        Process accessory queryset into JSON-serializable format with enhanced data.
         
-        Args:
-            accessories (QuerySet): Accessory queryset
-            
-        Returns:
-            list: List of accessory dictionaries
-        """
         results = []
         
         for accessory in accessories:
@@ -501,8 +585,26 @@ class SearchProductsView(View):
                 # Get first available image
                 image_url = self._get_accessory_image(accessory)
                 
-                # Get price with improved handling
-                price = getattr(accessory, 'final_price_bdt', None) or getattr(accessory, 'price', None)
+                # Get price from color stocks with improved handling
+                price = None
+                if hasattr(accessory, 'color_stocks') and accessory.color_stocks.exists():
+                    # Get the first color stock to determine price
+                    first_color_stock = accessory.color_stocks.first()
+                    if first_color_stock:
+                        # Use the final_p_bdt property which calculates: price + profit_margin - discount
+                        price = getattr(first_color_stock, 'final_p_bdt', None)
+                        
+                        # Fallback to base price if final_p_bdt is not available
+                        if price is None:
+                            base_price = getattr(first_color_stock, 'price', 0)
+                            profit_margin = getattr(first_color_stock, 'profit_margin', 0)
+                            discount = getattr(accessory, 'discount', 0)
+                            try:
+                                from decimal import Decimal
+                                price = Decimal(str(base_price)) + Decimal(str(profit_margin)) - Decimal(str(discount))
+                                price = max(price, Decimal('0'))  # Ensure price is not negative
+                            except:
+                                price = base_price
                 
                 # Get stock status
                 stock_status = self._get_accessory_stock_status(accessory)
@@ -511,7 +613,7 @@ class SearchProductsView(View):
                 try:
                     detail_url = reverse('accessory_detail', kwargs={'device_ref': accessory.device_ref})
                 except:
-                    detail_url = f"/accessories/{accessory.device_ref}/"
+                    detail_url = f"/accessory/{accessory.device_ref}/"
                 
                 # Handle price formatting more robustly
                 price_str = 'N/A'
@@ -713,7 +815,7 @@ class SearchProductsView(View):
         try:
             if hasattr(accessory, 'color_stocks') and accessory.color_stocks.exists():
                 total_stock = sum(
-                    getattr(color_stock, 'stock_quantity', 0) 
+                    getattr(color_stock, 'stock', 0) 
                     for color_stock in accessory.color_stocks.all()
                 )
                 
@@ -1434,12 +1536,30 @@ class AllProductsView(View):
         accessories = Accessorise.objects.filter(available=True).prefetch_related('color_stocks')
 
         # Parse filters from GET params
+        search_query = request.GET.get('search', '').strip()
         brand_filter = request.GET.get('brand', '').strip()
         model_filter = request.GET.get('model', '').strip()
         category_filter = request.GET.get('category', '').strip()
         color_filter = request.GET.get('color', '').strip()
         min_price_str = request.GET.get('min_price', '').strip()
         max_price_str = request.GET.get('max_price', '').strip()
+
+        # Apply search query filter (similar to SearchProductsView logic)
+        if search_query:
+            # Search devices
+            devices = devices.filter(
+                Q(model_name__icontains=search_query) |
+                Q(brand__icontains=search_query) |
+                Q(description__icontains=search_query)
+            )
+            
+            # Search accessories
+            accessories = accessories.filter(
+                Q(name__icontains=search_query) |
+                Q(model__icontains=search_query) |
+                Q(brand__icontains=search_query) |
+                Q(description__icontains=search_query)
+            )
 
         # Apply category filter
         selected_category = None
@@ -1620,12 +1740,14 @@ class AllProductsView(View):
             'overall_min_price': overall_min_price,
             'overall_max_price': overall_max_price,
             'selected_category': selected_category,
+            'search_query': search_query,
             'current_filters': {
                 'brand': brand_filter,
                 'model': model_filter,
                 'color': color_filter,
                 'min_price': min_price_str,
                 'max_price': max_price_str,
+                'search': search_query,
             }
         }
 
@@ -1752,4 +1874,191 @@ class AdminLogsView(LoginRequiredMixin, TemplateView):
     
     
 
-#
+
+class ContactUsView(TemplateView):
+    """
+    Class-based view for handling Contact Us page.
+    Displays contact information and handles contact form submissions.
+    """
+    template_name = 'about/contact_us.html'
+    
+    def get_context_data(self, **kwargs):
+        """
+        Add context data for the contact us page.
+        
+        Returns:
+            dict: Context data including contact information
+        """
+        context = super().get_context_data(**kwargs)
+        
+        # Add contact information
+        context.update({
+            'page_title': 'Contact Us',
+            'company_name': 'Excel Tech',
+            'welcome_message': "We're always here to help!",
+            'description': 'For any inquiries, product details, or support, feel free to reach out to us through the following:',
+            'contact_info': {
+                'phones': [
+                    '01715-894999',
+                    '01303-039457'
+                ],
+                'email': 'theexceltechbd@gmail.com',
+                'store_name': 'Excel Tech',
+                'address': 'Shop No. 515 & 516, Level 5, Shyamoli Square, Dhaka',
+                'business_hours': 'Saturday - Thursday: 9:00 AM - 8:00 PM',
+                'friday_hours': 'Friday: 2:00 PM - 8:00 PM'
+            },
+            'social_media': {
+                'facebook': 'https://facebook.com/exceltech',
+                'instagram': 'https://instagram.com/exceltech',
+                'youtube': 'https://youtube.com/exceltech'
+            }
+        })
+        
+        return context
+    
+    def post(self, request, *args, **kwargs):
+        """
+        Handle POST request for contact form submission.
+        
+        Args:
+            request: HTTP request object
+            
+        Returns:
+            JsonResponse or HttpResponse: Response based on request type
+        """
+        try:
+            # Get form data
+            name = request.POST.get('name', '').strip()
+            email = request.POST.get('email', '').strip()
+            phone = request.POST.get('phone', '').strip()
+            subject = request.POST.get('subject', '').strip()
+            message = request.POST.get('message', '').strip()
+            
+            # Basic validation
+            errors = []
+            if not name:
+                errors.append('Name is required')
+            if not email:
+                errors.append('Email is required')
+            if not message:
+                errors.append('Message is required')
+            
+            # Email validation
+            if email and '@' not in email:
+                errors.append('Please enter a valid email address')
+            
+            if errors:
+                if request.headers.get('Content-Type') == 'application/json':
+                    return JsonResponse({
+                        'success': False,
+                        'errors': errors
+                    }, status=400)
+                else:
+                    for error in errors:
+                        messages.error(request, error)
+                    return self.get(request, *args, **kwargs)
+            
+            # Process the contact form (you can add email sending logic here)
+            contact_data = {
+                'name': name,
+                'email': email,
+                'phone': phone,
+                'subject': subject or 'General Inquiry',
+                'message': message,
+                'submitted_at': datetime.now(),
+                'ip_address': self.get_client_ip(request)
+            }
+            
+            # Here you can add logic to:
+            # 1. Save to database
+            # 2. Send email notification to theexceltechbd@gmail.com
+            # 3. Log the contact request
+            
+            # For now, we'll just log it
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.info(f"Contact form submission from {name} ({email}): {message[:100]}...")
+            
+            # Success response
+            success_message = 'Thank you for contacting Excel Tech! We will get back to you soon.'
+            
+            if request.headers.get('Content-Type') == 'application/json':
+                return JsonResponse({
+                    'success': True,
+                    'message': success_message
+                })
+            else:
+                messages.success(request, success_message)
+                return redirect('contact_us')
+                
+        except Exception as e:
+            # Log the error
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Contact form error: {str(e)}")
+            
+            error_message = 'Sorry, there was an error processing your request. Please try again later.'
+            
+            if request.headers.get('Content-Type') == 'application/json':
+                return JsonResponse({
+                    'success': False,
+                    'message': error_message
+                }, status=500)
+            else:
+                messages.error(request, error_message)
+                return self.get(request, *args, **kwargs)
+    
+    def get_client_ip(self, request):
+        """
+        Get the client's IP address from the request.
+        
+        Args:
+            request: HTTP request object
+            
+        Returns:
+            str: Client IP address
+        """
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            ip = x_forwarded_for.split(',')[0]
+        else:
+            ip = request.META.get('REMOTE_ADDR')
+        return ip
+    
+    
+
+class WarrantyPolicy(TemplateView):
+    """View for displaying warranty policy page"""
+    template_name = 'about/warranty_policy.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Warranty Policy'
+        return context
+    
+    
+class Privacy_Policy(TemplateView):
+    """View for displaying warranty policy page"""
+    template_name = 'about/Privacy_Policy.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Privacy Policy'
+        return context
+class Return_policy(TemplateView):
+    """View for displaying warranty policy page"""
+    template_name = 'about/Return_policy.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Return policy'
+        return context
+class Terms_of_Service(TemplateView):
+    """View for displaying warranty policy page"""
+    template_name = 'about/Terms_of_Service.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['title'] = 'Terms of Service'
+        return context

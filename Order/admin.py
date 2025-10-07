@@ -11,9 +11,24 @@ from django import forms
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    fields = ('product_image', 'product_name', 'model_name', 'brand', 'color', 'quantity', 'unit_price', 'total_price', 'cost_price', 'total_cost', 'shipping_cost')
-    readonly_fields = ('product_image', 'total_price', 'total_cost')
+    fields = ('product_image', 'product_name', 'model_name', 'brand','ram_rom', 'color', 'quantity', 'unit_price', 'total_price', 'cost_price', 'total_cost', 'shipping_cost')
+    readonly_fields = (
+        'product_image', 'product_name', 'model_name', 'brand', 'ram_rom', 
+        'color', 'quantity', 'unit_price', 'total_price', 'cost_price', 
+        'total_cost', 'shipping_cost'
+    )
     can_delete = False
+
+    def ram_rom(self, obj):
+        """Display RAM/ROM if available, else N/A"""
+        if hasattr(obj, 'variant') and obj.variant:
+            ram = getattr(obj.variant, 'ram', None)
+            rom = getattr(obj.variant, 'storage', None)
+            if ram and rom:
+                return f"{ram}/{rom}"
+        return "N/A"
+
+    ram_rom.short_description = "RAM/ROM"
 
     def product_image(self, obj):
         """Display product image preview based on the product type and color"""
@@ -79,6 +94,8 @@ class OrderItemInline(admin.TabularInline):
 
     product_image.short_description = "Image"
 
+    
+
 # Inline for OrderStatusHistory
 class OrderStatusHistoryInline(admin.TabularInline):
     model = OrderStatusHistory
@@ -142,13 +159,13 @@ class OrderAdmin(admin.ModelAdmin):
             'fields': ('full_name', 'email', 'phone', 'full_address', 'notes')
         }),
         ('Payment Information', {
-            'fields': ('payment_method', 'mobile_bank', 'mobile_account_number', 'reference_id', 'bank_name', 'account_holder_name', 'bank_account_number', 'receipt_image', 'payment_status', 'payment_later')
+            'fields': ('payment_method', 'mobile_bank', 'mobile_account_number', 'reference_id', 'bank_name', 'account_holder_name', 'bank_account_number', 'receipt_image_preview', 'payment_status', 'payment_later')
         }),
         ('Financial Details', {
             'fields': ('total_price', 'delivery_charge', 'cod_charge', 'discount_amount', 'final_price', 'amount_paid', 'pay_form_wallet', 'pay_form_mobile_bank', 'pay_form_bank_transfer', 'amount_due', 'total_cost', 'coupon', 'revenue')
         }),
     )
-    readonly_fields = ('order_ref', 'consignment_id', 'tracking_code', 'user', 'payment_method', 'revenue', 'coupon', 'delivery_charge', 'pay_form_wallet', 'pay_form_mobile_bank', 'pay_form_bank_transfer', 'discount_amount', 'created_at', 'updated_at', 'total_price', 'total_cost', 'final_price', 'amount_due', 'cart')
+    readonly_fields = ('order_ref', 'consignment_id', 'tracking_code', 'user', 'payment_method', 'revenue', 'coupon', 'delivery_charge', 'pay_form_wallet', 'pay_form_mobile_bank', 'pay_form_bank_transfer', 'discount_amount', 'created_at', 'updated_at', 'total_price', 'total_cost', 'final_price', 'amount_due', 'cart', 'receipt_image_preview',)
     list_per_page = 20
     date_hierarchy = 'created_at'
 
@@ -208,6 +225,19 @@ class OrderAdmin(admin.ModelAdmin):
             'href="{}">SDR</a>',
             url
         )
+    
+    def receipt_image_preview(self, obj):
+        if obj.receipt_image:
+            return format_html(
+                '<a href="{}" target="_blank">'
+                '<img src="{}" style="max-height:150px; max-width:300px; border:1px solid #ccc;"/>'
+                '</a>',
+                obj.receipt_image.url,  # link to full image
+                obj.receipt_image.url   # thumbnail in admin
+            )
+        return "No receipt uploaded"
+
+    receipt_image_preview.short_description = "Receipt Image"
 
     process_delivery_button.short_description = "Delivery Action"
     process_delivery_button.allow_tags = True

@@ -40,6 +40,10 @@ class Category(BaseModel):
         null=True,
         help_text="Upload one representative image for Category."
     )
+    order = models.PositiveSmallIntegerField(
+        default=0,
+        help_text="Lower numbers appear first. Leave as 0 to sort alphabetically."
+    )
 
     def __str__(self):
         return self.name

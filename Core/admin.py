@@ -8,7 +8,9 @@ class DeviceBrandAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'image')
+    list_display = ('name', 'order', 'image')
+    list_editable = ('order',)  # Makes 'order' editable inline in the list
+    list_display_links = ('name',)  # Keeps 'name' as the clickable link
     search_fields = ('name',)
 
 

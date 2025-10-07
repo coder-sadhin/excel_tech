@@ -4,53 +4,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Excel Tech - Top Tech Shop{% endblock %}</title>
-
+    
+    <!-- Primary Meta Tags -->
+    <title>{% block title %}Excel Tech - Premium Mobile Phones & Tech Accessories | Best Prices in Bangladesh{% endblock %}</title>
+    <meta name="title" content="{% block meta_title %}Excel Tech - Premium Mobile Phones & Tech Accessories | Best Prices in Bangladesh{% endblock %}">
+    <meta name="description" content="{% block meta_description %}Shop the latest smartphones, mobile accessories, and tech gadgets at Excel Tech Bangladesh. Authentic products, competitive prices, fast delivery. iPhone, Samsung, OnePlus & more top brands available.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}mobile phones Bangladesh, smartphones Dhaka, iPhone Bangladesh, Samsung mobile, tech accessories, phone cases, chargers, headphones, Excel Tech, mobile shop Dhaka, authentic mobiles{% endblock %}">
+    
     <!-- SEO Meta Tags -->
-    <meta name="description" content="{% block meta_description %}Excel Tech - Your premier destination for the latest mobile phones, accessories, and tech gadgets. Shop top brands with competitive prices and excellent customer service.{% endblock %}">
-    <meta name="keywords" content="{% block meta_keywords %}mobile phones, smartphones, tech accessories, electronics, gadgets, iPhone, Samsung, Android, phone cases, chargers, headphones{% endblock %}">
-    <meta name="author" content="Excel Tech">
-    <meta name="robots" content="index, follow">
-    <meta name="googlebot" content="index, follow">
-    <meta name="language" content="English">
-    <meta name="revisit-after" content="7 days">
-
-    <!-- Google Tag Manager -->
-        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-KNKP39CV');</script>
+    <meta name="author" content="Excel Tech Bangladesh">
+    <meta name="publisher" content="Excel Tech">
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+    <meta name="googlebot" content="{% block googlebot %}index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1{% endblock %}">
+    <meta name="bingbot" content="{% block bingbot %}index, follow{% endblock %}">
+    <meta name="language" content="en-US">
+    <meta name="geo.region" content="BD">
+    <meta name="geo.placename" content="Dhaka, Bangladesh">
+    <meta name="geo.position" content="23.8103;90.4125">
+    <meta name="ICBM" content="23.8103, 90.4125">
+    <meta name="revisit-after" content="3 days">
+    <meta name="rating" content="general">
+    <meta name="distribution" content="global">
+    <meta name="format-detection" content="telephone=yes">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri|slice:':-1' }}{% if request.get_full_path != '/' %}{{ request.get_full_path }}{% endif %}{% endblock %}">
+    
+    <!-- Alternate URLs for different languages/regions -->
+    <link rel="alternate" hreflang="en-BD" href="{% block alternate_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    <link rel="alternate" hreflang="x-default" href="{% block alternate_default %}{{ request.build_absolute_uri }}{% endblock %}">
 
     <!-- Open Graph Meta Tags for Social Media -->
-    <meta property="og:title" content="{% block og_title %}Excel Tech - Top Tech Shop{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}Excel Tech - Your premier destination for the latest mobile phones, accessories, and tech gadgets. Shop top brands with competitive prices and excellent customer service.{% endblock %}">
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:site_name" content="Excel Tech Bangladesh">
+    <meta property="og:title" content="{% block og_title %}Excel Tech - Premium Mobile Phones & Tech Accessories | Best Prices in Bangladesh{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Shop the latest smartphones, mobile accessories, and tech gadgets at Excel Tech Bangladesh. Authentic products, competitive prices, fast delivery. iPhone, Samsung, OnePlus & more top brands available.{% endblock %}">
     <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
-    <meta property="og:image" content="{% block og_image %}{% static 'images/logo.png' %}{% endblock %}">
-    <meta property="og:site_name" content="Excel Tech">
+    <meta property="og:image" content="{% block og_image %}{{ request.build_absolute_uri }}{% static 'images/logo.png' %}{% endblock %}">
+    <meta property="og:image:alt" content="{% block og_image_alt %}Excel Tech - Premium Mobile Phone Store in Bangladesh{% endblock %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="en_BD">
+    <meta property="article:publisher" content="https://www.facebook.com/ExcelTechBD">
+    <meta property="business:contact_data:street_address" content="Shyamoli Square Shopping Mall">
+    <meta property="business:contact_data:locality" content="Dhaka">
+    <meta property="business:contact_data:region" content="Dhaka Division">
+    <meta property="business:contact_data:postal_code" content="1207">
+    <meta property="business:contact_data:country_name" content="Bangladesh">
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}Excel Tech - Top Tech Shop{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}Excel Tech - Your premier destination for the latest mobile phones, accessories, and tech gadgets. Shop top brands with competitive prices and excellent customer service.{% endblock %}">
-    <meta name="twitter:image" content="{% block twitter_image %}{% static 'images/logo.png' %}{% endblock %}">
+    <meta name="twitter:site" content="@ExcelTechBD">
+    <meta name="twitter:creator" content="@ExcelTechBD">
+    <meta name="twitter:title" content="{% block twitter_title %}Excel Tech - Premium Mobile Phones & Tech Accessories | Best Prices in Bangladesh{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Shop the latest smartphones, mobile accessories, and tech gadgets at Excel Tech Bangladesh. Authentic products, competitive prices, fast delivery.{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}{{ request.build_absolute_uri }}{% static 'images/logo.png' %}{% endblock %}">
+    <meta name="twitter:image:alt" content="{% block twitter_image_alt %}Excel Tech - Premium Mobile Phone Store in Bangladesh{% endblock %}">
+    <meta name="twitter:domain" content="{{ request.get_host }}">
 
     <!-- Mobile and App Meta Tags -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Excel Tech">
+    <meta name="application-name" content="Excel Tech">
+    <meta name="msapplication-TileColor" content="#f97316">
+    <meta name="msapplication-config" content="{% static 'favicon/browserconfig.xml' %}">
     <meta name="theme-color" content="#f97316">
-    
-    <!-- Canonical URL -->
-    <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    <meta name="color-scheme" content="light">
 
-    <link rel="shortcut icon" href="{% static 'favicon/favicon.ico' %}" type="image/x-icon">
+    <!-- Preconnect for Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    
+    <!-- DNS Prefetch -->
+    <link rel="dns-prefetch" href="//www.google-analytics.com">
+    <link rel="dns-prefetch" href="//www.googletagmanager.com">
+    <link rel="dns-prefetch" href="//fonts.googleapis.com">
+
+    <!-- Favicon and Icons -->
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon/favicon.ico' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicon/favicon-16x16.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon/favicon-32x32.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'favicon/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'favicon/android-chrome-192x192.png' %}">
+    <link rel="manifest" href="{% static 'favicon/site.webmanifest' %}">
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Store",
+        "name": "Excel Tech",
+        "description": "Premium mobile phones and tech accessories store in Bangladesh",
+        "url": "{{ request.build_absolute_uri }}",
+        "logo": "{{ request.build_absolute_uri }}{% static 'images/logo.png' %}",
+        "image": "{{ request.build_absolute_uri }}{% static 'images/logo.png' %}",
+        "telephone": "+880-XXXXXXXXX",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Shyamoli Square Shopping Mall",
+            "addressLocality": "Dhaka",
+            "addressRegion": "Dhaka Division",
+            "postalCode": "1207",
+            "addressCountry": "BD"
+        },
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": "23.8103",
+            "longitude": "90.4125"
+        },
+        "openingHours": "Mo-Su 10:00-22:00",
+        "priceRange": "$$",
+        "currenciesAccepted": "BDT",
+        "paymentAccepted": "Cash, Credit Card, Mobile Banking",
+        "sameAs": [
+            "https://www.facebook.com/ExcelTechBD"
+        ]
+    }
+    </script>
+
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-KNKP39CV');</script>
+
+    <!-- Stylesheets -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer">
+    
     {% block extra_css %}{% endblock %}
     <style>
         /* Custom styles for specific elements */
@@ -239,6 +327,7 @@
         .category-nav-mobile::-webkit-scrollbar {
             display: none;
         }
+        
     </style>
 </head>
 <body class="font-sans bg-gray-50">
@@ -335,7 +424,7 @@
                         <!-- No Results Message -->
                         <div x-show="showResults && searchResults.length === 0 && searchQuery.length >= 2" 
                              class="p-4 text-center text-gray-500">
-                            <p>No products found for \"<span x-text="searchQuery"></span>\"</p>
+                            <p>No products found for "<span x-text="searchQuery"></span>\"</p>
                         </div>
                     </div>
                 </div>
@@ -445,6 +534,14 @@
 
                 <!-- Desktop Navigation -->
                 <div class="hidden md:flex items-center space-x-4 lg:space-x-6">
+                    <a href="{% url 'blog_home' %}" class="flex items-center text-orange-500 hover:text-orange-400 transition-colors relative">
+                        <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                        </svg>
+                        <span class="text-sm">blog</span>
+                        <span x-show="cartCount > 0" x-text="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center"></span>
+                    </a>
+
                     {% if user.is_authenticated %}
                     <a href="{% url 'user_dashboard:wallet' %}" class="flex items-center text-orange-500 hover:text-orange-400 transition-colors">
                         <svg class="h-5 w-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -531,7 +628,14 @@
              x-transition:leave-end="transform opacity-0 scale-95">
             <div class="px-4 pt-2 pb-3 space-y-1 bg-black border-t border-gray-800">
                
-                
+                <a href="{% url 'blog_home' %}" class="flex items-center px-3 py-2 text-orange-500 hover:text-orange-400 hover:bg-gray-900 rounded-md transition-colors">
+                    <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                    </svg>
+                    Blog
+                    <span x-show="cartCount > 0" x-text="'(' + cartCount + ')'" class="ml-1 text-sm"></span>
+                </a>
+
                 {% if user.is_authenticated %}
                     <a href="{% url 'user_dashboard:wallet' %}" class="flex items-center px-3 py-2 text-orange-500 hover:text-orange-400 hover:bg-gray-900 rounded-md transition-colors">
                         <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -652,7 +756,7 @@
                        class="category-item px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-white transition-all duration-300">
                         <i class="fas fa-shield-alt mr-2"></i>Cover & Case
                     </a>
-                    <a href="{% url 'all_products' %}?category=1" 
+                    <a href="{% url 'all_products' %}?category=20" 
                        class="category-item px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-white transition-all duration-300">
                         <i class="fas fa-recycle mr-2"></i>Used Phone
                     </a>
@@ -794,9 +898,8 @@
             },
 
             redirectToSearchPage() {
-                // Redirect to a full search results page if you have one
-                // For now, we'll just clear the search
-                window.location.href = `/?search=${encodeURIComponent(this.searchQuery)}`;
+                // Redirect to all-products page with search parameter
+                window.location.href = `/all-products/?search=${encodeURIComponent(this.searchQuery)}`;
             },
 
             handleSearchBlur() {
