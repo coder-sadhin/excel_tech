@@ -15,6 +15,7 @@
     advancePayment: {{ advance_payment|floatformat:2 }},
     allPreorder: {{ all_preorder|yesno:"true,false" }},
     isMobile: window.innerWidth < 768,
+    isLoading: false,
     get effectiveTotal() {
         return (this.deliveryType === 'cod' || this.deliveryType === 'preorder') 
             ? this.advancePayment 
@@ -24,6 +25,9 @@
         this.showMobileBanking = (this.paymentMethod === 'mobile_banking' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; 
         this.showBankTransfer = (this.paymentMethod === 'bank_transfer' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; 
         this.showCodPayment = this.deliveryType === 'cod';
+    },
+    submitOrder() {
+        this.isLoading = true;
     }
 }" @resize.window="isMobile = window.innerWidth < 768">
     <!-- Mobile Header -->
@@ -243,7 +247,9 @@
             <!-- Checkout Form - Mobile: Full width, Desktop: Left main content -->
             <div class="lg:col-span-7 xl:col-span-8 order-2 lg:order-1">
                 <form method="POST" action="{% url 'checkout' %}" enctype="multipart/form-data" 
-                      class="space-y-6 lg:space-y-8" 
+                      class="space-y-6 lg:space-y-8"
+                      @change="updatePaymentFields()"
+                      @submit="submitOrder()"
                       x-data="{ updatePaymentFields() { this.showMobileBanking = (this.paymentMethod === 'mobile_banking' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; this.showBankTransfer = (this.paymentMethod === 'bank_transfer' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; this.showCodPayment = this.deliveryType === 'cod'; } }" 
                       @change="updatePaymentFields()">
                     {% csrf_token %}
@@ -672,17 +678,26 @@
 
                     <!-- Submit Button -->
                     <div class="flex flex-col sm:flex-row gap-4 pt-4">
-                        <button type="submit" 
-                                class="flex-1 sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-orange-500 to-red-500 text-white font-medium rounded-lg hover:from-orange-600 hover:to-red-600 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all transform hover:scale-105 shadow-lg hover:shadow-xl">
+                                                <button type="submit" 
+                                :disabled="isLoading"
+                                :class="isLoading ? 'opacity-75 cursor-not-allowed' : 'hover:from-orange-600 hover:to-red-600 hover:scale-105'"
+                                class="flex-1 sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-orange-500 to-red-500 text-white font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all transform shadow-lg hover:shadow-xl">
                             <span class="flex items-center justify-center">
-                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <!-- Loading Spinner -->
+                                <svg x-show="isLoading" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <!-- Success Icon (default state) -->
+                                <svg x-show="!isLoading" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                 </svg>
-                                Complete Order
+                                <span x-text="isLoading ? 'Processing Order...' : 'Complete Order'"></span>
                             </span>
                         </button>
                         <a href="/cart" 
-                           class="flex-1 sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-700 font-medium rounded-lg border-2 border-gray-200 hover:border-orange-300 hover:text-orange-600 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all text-center">
+                           :class="isLoading ? 'pointer-events-none opacity-50' : 'hover:border-orange-300 hover:text-orange-600'"
+                           class="flex-1 sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-700 font-medium rounded-lg border-2 border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all text-center">
                             <span class="flex items-center justify-center">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
@@ -690,6 +705,7 @@
                                 Back to Cart
                             </span>
                         </a>
+
                     </div>
                 </form>
             </div>
