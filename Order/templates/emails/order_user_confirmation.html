@@ -1,133 +1,494 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>Order Confirmation - {{ order.order_ref }}</title>
+    <!--[if mso]>
+    <noscript>
+        <xml>
+            <o:OfficeDocumentSettings>
+                <o:PixelsPerInch>96</o:PixelsPerInch>
+            </o:OfficeDocumentSettings>
+        </xml>
+    </noscript>
+    <![endif]-->
     <style>
-        body { font-family: Arial, sans-serif; line-height: 1.55; color: #111827; background: #f3f4f6; padding: 0; margin: 0; }
-        .container { max-width: 680px; margin: 0 auto; padding: 24px; }
-        .card { background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-        .header { background: #EF6C00; color: white; padding: 20px 24px; }
-        .header h1 { margin: 0; font-size: 20px; }
-        .subhead { margin: 4px 0 0; font-size: 14px; opacity: 0.95; }
-        .content { padding: 24px; }
-        .section { background: #fafafa; padding: 16px; border-radius: 8px; margin-top: 16px; }
-        .label { color: #6b7280; font-size: 13px; }
-        .value { color: #111827; font-weight: 600; }
-        .items { margin-top: 16px; }
-        .item-row { display: grid; grid-template-columns: 1fr 70px 100px 100px; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
-        .item-row.header { color: #6b7280; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
-        .totals { margin-top: 16px; }
-        .total-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
-        .total-row.total { font-weight: 700; color: #EF6C00; font-size: 16px; }
-        .footer { text-align: center; padding: 16px 24px; color: #6b7280; font-size: 12px; }
-        a.button { display: inline-block; background: #EF6C00; color: white !important; padding: 10px 14px; border-radius: 6px; text-decoration: none; margin-top: 12px; font-weight: 600; }
-        .muted { color: #6b7280; font-size: 13px; }
+        /* Reset and Base Styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
+            line-height: 1.6; 
+            color: #2d3748; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 0; 
+            margin: 0; 
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+        
+        /* Container and Layout */
+        .email-wrapper { 
+            max-width: 680px; 
+            margin: 0 auto; 
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        /* Header Styles */
+        .header { 
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white; 
+            padding: 40px 32px 32px;
+            text-align: center;
+            position: relative;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+        .header h1 { 
+            margin: 0 0 8px; 
+            font-size: 28px; 
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 1;
+        }
+        .header .subhead { 
+            margin: 0; 
+            font-size: 16px; 
+            opacity: 0.95; 
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+        .header .order-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Content Styles */
+        .content { 
+            padding: 40px 32px; 
+        }
+        .greeting {
+            font-size: 18px;
+            color: #2d3748;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        .intro-text {
+            color: #4a5568;
+            margin-bottom: 32px;
+            font-size: 16px;
+        }
+        
+        /* Section Styles */
+        .info-section { 
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 24px; 
+            border-radius: 12px; 
+            margin: 24px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .info-item {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .label { 
+            color: #718096; 
+            font-size: 12px; 
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .value { 
+            color: #2d3748; 
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        /* Items Table */
+        .items-section {
+            margin: 32px 0;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ff6b35;
+            display: inline-block;
+        }
+        .items-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .item-header { 
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            color: white;
+            padding: 16px 20px;
+            display: grid; 
+            grid-template-columns: 2fr 80px 100px 100px; 
+            gap: 16px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .item-row { 
+            display: grid; 
+            grid-template-columns: 2fr 80px 100px 100px; 
+            gap: 16px; 
+            padding: 20px; 
+            border-bottom: 1px solid #e2e8f0;
+            transition: background-color 0.2s ease;
+        }
+        .item-row:hover {
+            background-color: #f7fafc;
+        }
+        .item-row:last-child {
+            border-bottom: none;
+        }
+        .item-details .item-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 4px;
+            font-size: 15px;
+        }
+        .item-details .item-specs {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .item-qty, .item-price, .item-total {
+            text-align: right;
+            font-weight: 600;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        
+        /* Totals Section */
+        .totals-section { 
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 24px; 
+            border-radius: 12px;
+            margin: 32px 0;
+            border: 1px solid #e2e8f0;
+        }
+        .total-row { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            padding: 12px 0; 
+            font-size: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .total-row:last-child {
+            border-bottom: none;
+        }
+        .total-row.final-total { 
+            font-weight: 700; 
+            color: #ff6b35; 
+            font-size: 20px;
+            background: white;
+            margin: 16px -24px -24px;
+            padding: 20px 24px;
+            border-radius: 0 0 12px 12px;
+        }
+        .total-label {
+            color: #4a5568;
+        }
+        .total-value {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .final-total .total-label,
+        .final-total .total-value {
+            color: #ff6b35;
+        }
+        
+        /* Call to Action */
+        .cta-section {
+            text-align: center;
+            margin: 40px 0;
+            padding: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+        }
+        .cta-text {
+            font-size: 16px;
+            margin-bottom: 20px;
+            opacity: 0.95;
+        }
+        .cta-button { 
+            display: inline-block; 
+            background: white;
+            color: #667eea !important; 
+            padding: 16px 32px; 
+            border-radius: 50px; 
+            text-decoration: none; 
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        /* Footer */
+        .footer { 
+            text-align: center; 
+            padding: 32px; 
+            background: #2d3748;
+            color: #a0aec0;
+            font-size: 13px;
+        }
+        .footer p {
+            margin: 8px 0;
+        }
+        .footer .copyright {
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-pending {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        .status-confirmed {
+            background: #c6f6d5;
+            color: #2f855a;
+        }
+        .status-processing {
+            background: #feebc8;
+            color: #c05621;
+        }
+        
+        /* Responsive Design */
+        @media only screen and (max-width: 600px) {
+            .email-wrapper {
+                margin: 0 10px;
+                border-radius: 12px;
+            }
+            .header, .content, .footer {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+            .header {
+                padding-top: 30px;
+                padding-bottom: 24px;
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+            .content {
+                padding: 30px 20px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .item-header, .item-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                text-align: left;
+            }
+            .item-header {
+                display: none;
+            }
+            .item-row {
+                padding: 16px;
+                border-radius: 8px;
+                margin-bottom: 12px;
+                background: white;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            }
+            .item-qty, .item-price, .item-total {
+                justify-content: flex-start;
+            }
+            .item-qty::before { content: "Qty: "; color: #718096; }
+            .item-price::before { content: "Unit: "; color: #718096; }
+            .item-total::before { content: "Total: "; color: #718096; }
+            .cta-section {
+                padding: 24px 20px;
+            }
+            .cta-button {
+                padding: 14px 28px;
+                font-size: 15px;
+            }
+        }
+        
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            .info-section, .totals-section {
+                background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            }
+            .info-item {
+                background: #4a5568;
+            }
+            .items-table {
+                background: #2d3748;
+                border-color: #4a5568;
+            }
+            .item-row {
+                border-color: #4a5568;
+            }
+            .item-row:hover {
+                background-color: #4a5568;
+            }
+        }
     </style>
 </head>
 <body>
-<div class="container">
-    <div class="card">
+    <div class="email-wrapper">
         <div class="header">
             <h1>{{ site_name }}</h1>
-            <p class="subhead">Order Confirmation: {{ order.order_ref }}</p>
+            <p class="subhead">Thank you for your order!</p>
+            <div class="order-badge">Order #{{ order.order_ref }}</div>
         </div>
 
         <div class="content">
-            <p>Dear {{ order.full_name }},</p>
-            <p>Thank you for your order. We have received your order and it’s now being processed.</p>
+            <p class="greeting">Hello {{ order.full_name }},</p>
+            <p class="intro-text">We're excited to confirm that we've received your order and it's now being processed with care. You'll receive updates as your order progresses.</p>
 
-            <div class="section">
-                <div class="total-row">
-                    <div>
+            <div class="info-section">
+                <div class="info-grid">
+                    <div class="info-item">
                         <div class="label">Order Reference</div>
                         <div class="value">{{ order.order_ref }}</div>
                     </div>
-                    <div>
+                    <div class="info-item">
                         <div class="label">Order Date</div>
                         <div class="value">{{ order.created_at|date:"F d, Y g:i A" }}</div>
                     </div>
-                </div>
-                <div class="total-row">
-                    <div>
+                    <div class="info-item">
                         <div class="label">Delivery Type</div>
                         <div class="value">{{ order.get_delivery_type_display }}</div>
                     </div>
-                    <div>
+                    <div class="info-item">
                         <div class="label">Payment Status</div>
-                        <div class="value">{{ order.get_payment_status_display }}</div>
+                        <div class="value">
+                            <span class="status-badge {% if order.payment_status == 'confirmed' %}status-confirmed{% elif order.payment_status == 'processing' %}status-processing{% else %}status-pending{% endif %}">
+                                {{ order.get_payment_status_display }}
+                            </span>
+                        </div>
                     </div>
-                </div>
-                {% if order.payment_method %}
-                <div class="total-row">
-                    <div>
+                    {% if order.payment_method %}
+                    <div class="info-item">
                         <div class="label">Payment Method</div>
                         <div class="value">{{ order.get_payment_method_display }}</div>
                     </div>
+                    {% endif %}
                 </div>
-                {% endif %}
             </div>
 
-            <div class="items">
-                <div class="item-row header">
-                    <div>Product</div>
-                    <div style="text-align:right;">Qty</div>
-                    <div style="text-align:right;">Unit</div>
-                    <div style="text-align:right;">Total</div>
-                </div>
-                {% for item in order_items %}
-                <div class="item-row">
-                    <div>
-                        <div class="value">{{ item.product_name }}</div>
-                        <div class="muted">
-                            {{ item.brand }} {{ item.model_name }}
-                            {% if item.variant %} ({{ item.variant.ram }}/{{ item.variant.storage }}){% endif %}
-                            {% if item.color %}, {{ item.color|capfirst }}{% endif %}
-                        </div>
+            <div class="items-section">
+                <h2 class="section-title">Order Items</h2>
+                <div class="items-table">
+                    <div class="item-header">
+                        <div>Product Details</div>
+                        <div style="text-align:right;">Qty</div>
+                        <div style="text-align:right;">Unit Price</div>
+                        <div style="text-align:right;">Total</div>
                     </div>
-                    <div style="text-align:right;">{{ item.quantity }}</div>
-                    <div style="text-align:right;">৳{{ item.unit_price|floatformat:2 }}</div>
-                    <div style="text-align:right;">৳{{ item.total_price|floatformat:2 }}</div>
+                    {% for item in order_items %}
+                    <div class="item-row">
+                        <div class="item-details">
+                            <div class="item-name">{{ item.product_name }}</div>
+                            <div class="item-specs">
+                                {{ item.brand }} {{ item.model_name }}
+                                {% if item.variant %} • {{ item.variant.ram }}/{{ item.variant.storage }}{% endif %}
+                                {% if item.color %} • {{ item.color|capfirst }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="item-qty">{{ item.quantity }}</div>
+                        <div class="item-price">৳{{ item.unit_price|floatformat:2 }}</div>
+                        <div class="item-total">৳{{ item.total_price|floatformat:2 }}</div>
+                    </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
             </div>
 
-            <div class="section totals">
+            <div class="totals-section">
                 <div class="total-row">
-                    <span class="label">Sub-Total</span>
-                    <span class="value">৳{{ order.total_price|floatformat:2 }}</span>
+                    <span class="total-label">Subtotal</span>
+                    <span class="total-value">৳{{ order.total_price|floatformat:2 }}</span>
                 </div>
                 <div class="total-row">
-                    <span class="label">Delivery Charge</span>
-                    <span class="value">৳{{ order.delivery_charge|floatformat:2 }}</span>
+                    <span class="total-label">Delivery Charge</span>
+                    <span class="total-value">৳{{ order.delivery_charge|floatformat:2 }}</span>
                 </div>
                 {% if order.discount_amount and order.discount_amount|floatformat:2 != "0.00" %}
                 <div class="total-row">
-                    <span class="label">Discount</span>
-                    <span class="value">- ৳{{ order.discount_amount|floatformat:2 }}</span>
+                    <span class="total-label">Discount Applied</span>
+                    <span class="total-value" style="color: #38a169;">-৳{{ order.discount_amount|floatformat:2 }}</span>
                 </div>
                 {% endif %}
-                <div class="total-row total">
-                    <span>Total Payable</span>
-                    <span>৳{{ order.final_price|floatformat:2 }}</span>
+                <div class="total-row final-total">
+                    <span class="total-label">Total Amount</span>
+                    <span class="total-value">৳{{ order.final_price|floatformat:2 }}</span>
                 </div>
             </div>
 
-            <p>
-                You can view your order details here:
-                <br>
-                <a class="button" href="http://{{ site_domain }}{% url 'order_detail' order_ref=order.order_ref %}">View Order</a>
-            </p>
+            <div class="cta-section">
+                <p class="cta-text">Track your order status and view complete details</p>
+                <a class="cta-button" href="http://{{ site_domain }}{% url 'order_detail' order_ref=order.order_ref %}">View Order Details</a>
+            </div>
 
-            <p>If you have any questions, please reply to this email.</p>
-            <p>Best regards,<br>{{ site_name }} Team</p>
+            <p style="color: #4a5568; margin-bottom: 8px;">Need help? We're here for you! Simply reply to this email with any questions.</p>
+            <p style="color: #2d3748; font-weight: 600;">Best regards,<br>The {{ site_name }} Team</p>
         </div>
 
         <div class="footer">
-            <p>This is an automated message. Please do not reply.</p>
-            <p>© {{ now|date:"Y" }} {{ site_name }}. All rights reserved.</p>
+            <p>This is an automated confirmation email. Please do not reply directly to this message.</p>
+            <p class="copyright">© {{ now|date:"Y" }} {{ site_name }}. All rights reserved.</p>
         </div>
     </div>
-</div>
 </body>
 </html>

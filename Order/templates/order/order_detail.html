@@ -15,7 +15,7 @@
 
     <!-- Order Header with Enhanced Styling -->
     <h1 class="text-3xl font-bold mb-8 text-gray-800 border-b pb-4">
-        Order Details <span class="text-orange-500">#{{ order.order_ref }}</span>
+        Order Details <span class="text-orange-500"> {{ order.order_ref }}</span>
     </h1>
 
     <!-- Order Summary Card with Enhanced Design -->
@@ -99,24 +99,38 @@
                 {% for item in order_items %}
                     <div class="grid grid-cols-12 gap-4 p-4 border-b hover:bg-gray-50 transition-colors items-center">
                         <div class="col-span-1">
-                            {% if item.product.content_type.model == 'device' %}
+                            {% comment %} Product Image Display {% endcomment %}
+                            {% if item.product.content_type.model == 'device' and item.variant %}
                                 {% comment %} Device Image Logic {% endcomment %}
-                                {% with found_image=False %}
+                                {% with matching_stock=None %}
                                     {% for stock in item.variant.color_stocks.all %}
-                                        {% if stock.name|lower == item.color|lower and not found_image %}
-                                            <img src="{{ stock.image_url.url }}" 
-                                                 alt="{{ item.product_name }}" 
-                                                 class="w-16 h-16 object-contain rounded-lg border p-1">
-                                            {% with found_image=True %}
+                                        {% if stock.name|lower == item.color|lower and stock.image_url and not matching_stock %}
+                                            {% with matching_stock=stock %}
+                                                <img src="{{ stock.image_url.url }}" 
+                                                    alt="{{ item.product_name }}" 
+                                                    class="w-16 h-16 object-contain rounded-lg border p-1"
+                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center" style="display:none;">
+                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                                    </svg>
+                                                </div>
                                             {% endwith %}
                                         {% endif %}
                                     {% endfor %}
-                                    {% if not found_image %}
+                                    {% if not matching_stock %}
+                                        {% comment %} No matching color found, use first available {% endcomment %}
                                         {% with first_stock=item.variant.color_stocks.all|first %}
-                                            {% if first_stock %}
+                                            {% if first_stock and first_stock.image_url %}
                                                 <img src="{{ first_stock.image_url.url }}" 
-                                                     alt="{{ item.product_name }}" 
-                                                     class="w-16 h-16 object-contain rounded-lg border p-1">
+                                                    alt="{{ item.product_name }}" 
+                                                    class="w-16 h-16 object-contain rounded-lg border p-1"
+                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center" style="display:none;">
+                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                                    </svg>
+                                                </div>
                                             {% else %}
                                                 <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center">
                                                     <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -129,22 +143,35 @@
                                 {% endwith %}
                             {% elif item.product.content_type.model == 'accessorise' %}
                                 {% comment %} Accessory Image Logic {% endcomment %}
-                                {% with found_image=False %}
+                                {% with matching_stock=None %}
                                     {% for stock in item.product.color_stocks.all %}
-                                        {% if stock.name|lower == item.color|lower and not found_image %}
-                                            <img src="{{ stock.image_url.url }}" 
-                                                 alt="{{ item.product_name }}" 
-                                                 class="w-16 h-16 object-contain rounded-lg border p-1">
-                                            {% with found_image=True %}
+                                        {% if stock.name|lower == item.color|lower and stock.image_url and not matching_stock %}
+                                            {% with matching_stock=stock %}
+                                                <img src="{{ stock.image_url.url }}" 
+                                                    alt="{{ item.product_name }}" 
+                                                    class="w-16 h-16 object-contain rounded-lg border p-1"
+                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center" style="display:none;">
+                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2h4a1 1 0 110 2h-1v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6H3a1 1 0 110-2h4z"/>
+                                                    </svg>
+                                                </div>
                                             {% endwith %}
                                         {% endif %}
                                     {% endfor %}
-                                    {% if not found_image %}
+                                    {% if not matching_stock %}
+                                        {% comment %} No matching color found, use first available {% endcomment %}
                                         {% with first_stock=item.product.color_stocks.all|first %}
-                                            {% if first_stock %}
+                                            {% if first_stock and first_stock.image_url %}
                                                 <img src="{{ first_stock.image_url.url }}" 
-                                                     alt="{{ item.product_name }}" 
-                                                     class="w-16 h-16 object-contain rounded-lg border p-1">
+                                                    alt="{{ item.product_name }}" 
+                                                    class="w-16 h-16 object-contain rounded-lg border p-1"
+                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center" style="display:none;">
+                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2h4a1 1 0 110 2h-1v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6H3a1 1 0 110-2h4z"/>
+                                                    </svg>
+                                                </div>
                                             {% else %}
                                                 <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center">
                                                     <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,7 +183,7 @@
                                     {% endif %}
                                 {% endwith %}
                             {% else %}
-                                {% comment %} Fallback for unknown product types {% endcomment %}
+                                {% comment %} Fallback for unknown product types or missing data {% endcomment %}
                                 <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center">
                                     <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
