@@ -70,9 +70,12 @@
     <meta property="og:description" content="Buy authentic smartphones, smartwatches, and accessories at unbeatable prices. Fast delivery and trusted service across Bangladesh.">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:image" content="{% if og_image_url %}{{ og_image_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/og.jpg' %}{% endif %}">
+    {% if request.scheme == 'https' %}
+    <meta property="og:image:secure_url" content="{% if og_image_url %}{{ og_image_url }}{% else %}https://{{ request.get_host }}{% static 'images/og.jpg' %}{% endif %}">
+    {% endif %}
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Excel Tech – Premium Mobile Phone Store in Bangladesh">
+    <meta property="og:image:alt" content="{% if og_image_alt %}{{ og_image_alt }}{% else %}Excel Tech{% endif %}">
     <meta property="og:locale" content="en_US">
 
     <!-- Mobile and App Meta Tags -->
