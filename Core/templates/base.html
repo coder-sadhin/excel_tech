@@ -63,6 +63,16 @@
     <meta name="twitter:image:alt" content="{% block twitter_image_alt %}Excel Tech - Premium Mobile Phone Store in Bangladesh{% endblock %}">
     <meta name="twitter:domain" content="{{ request.get_host }}">
 
+    <!-- Open Graph (Facebook & WhatsApp) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Excel Tech">
+    <meta property="og:title" content="{% block og_title %}Excel Tech - Premium Mobile Phones & Tech Accessories | Best Prices in Bangladesh{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Shop the latest smartphones, mobile accessories, and tech gadgets at Excel Tech Bangladesh. Authentic products, competitive prices, fast delivery.{% endblock %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endblock %}">
+    <meta property="og:image:alt" content="{% block og_image_alt %}Excel Tech - Premium Mobile Phone Store in Bangladesh{% endblock %}">
+    <meta property="og:locale" content="en_US">
+
     <!-- Mobile and App Meta Tags -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
