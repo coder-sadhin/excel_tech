@@ -22,7 +22,7 @@ import logging
 import time
 from django.core.exceptions import ObjectDoesNotExist
 from django.http import Http404
-
+from django.templatetags.static import static  # added for building static fallback URLs
 # Initialize loggers
 logger = logging.getLogger('products')
 performance_logger = logging.getLogger('performance')
@@ -94,6 +94,41 @@ class ProductDetailView(DetailView):
                 
             context['default_color'] = default_color
             logger.debug("Default color set: %s", default_color)
+            
+            # Compute dynamic OG image URL (absolute) from variant color stock image, with safe fallback
+            try:
+                og_image_url: Optional[str] = None
+
+                # Prefer the first variant's first color stock that has an image
+                try:
+                    for v in context.get('variants', []):
+                        # Avoid extra queries if prefetch wasn't available
+                        for cs in v.color_stocks.all():
+                            image_field = getattr(cs, 'image_url', None)
+                            if image_field:
+                                try:
+                                    candidate_url = image_field.url
+                                    if candidate_url:
+                                        og_image_url = self.request.build_absolute_uri(candidate_url)
+                                        break
+                                except Exception:
+                                    # image field exists but invalid; continue to next
+                                    continue
+                        if og_image_url:
+                            break
+                except Exception as e:
+                    logger.debug("Variant image scanning error: %s", str(e))
+
+                # Fallback to a static banner if no product image was found
+                if not og_image_url:
+                    og_image_url = self.request.build_absolute_uri(static('images/og.jpg'))
+
+                context['og_image_url'] = og_image_url
+                # Optionally mirror for Twitter if template uses it
+                context['twitter_image_url'] = og_image_url
+                logger.debug("OG image URL set: %s", og_image_url)
+            except Exception as e:
+                logger.warning("Error building og_image_url for device %s: %s", device.device_ref, str(e))
             
             # Create search term: brand + model
             search_term = f"{device.brand} {device.model_name}"
@@ -197,7 +232,9 @@ class ProductDetailView(DetailView):
                     'batteries': [],
                     'welcome_message': "Welcome to our site!",
                     'site_title': "Mobile Device Shop",
-                    'related_devices': []
+                    'related_devices': [],
+                    'og_image_url': self.request.build_absolute_uri(static('images/og.jpg')),
+                    'twitter_image_url': self.request.build_absolute_uri(static('images/og.jpg')),
                 })
                 return context
             except Exception as critical_error:
