@@ -8,6 +8,7 @@ from decimal import Decimal, InvalidOperation
 from .models import Accessorise, AccessoryColorStock,  AFeatures
 from Core.models import Category
 from typing import Optional
+from django.templatetags.static import static
 
 class AccessoryDetailView(View):
     template_name = 'accessory/accessory_detail.html'
@@ -32,6 +33,30 @@ class AccessoryDetailView(View):
             features = accessory.features
         except Accessorise.features.RelatedObjectDoesNotExist:
             pass
+        
+        
+        # Build dynamic OG image URL (absolute) and ALT
+        first_image_field = None
+        try:
+            for cs in color_stocks:
+                image_field = getattr(cs, 'image_url', None)
+                if image_field:
+                    first_image_field = image_field
+                    break
+        except Exception:
+            first_image_field = None
+
+        candidate_url = first_image_field.url if first_image_field and hasattr(first_image_field, 'url') else None
+
+        if candidate_url:
+            # Use as-is if already absolute; otherwise make absolute
+            og_image_url = candidate_url if candidate_url.startswith('http') else request.build_absolute_uri(candidate_url)
+        else:
+            # Fallback to a public static image on your domain
+            og_image_url = request.build_absolute_uri(static('images/og.jpg'))
+
+        og_image_alt = (f"{(accessory.brand or '').strip()} {(accessory.name or '').strip()} {(default_color or '').strip()}").strip() or "Excel Tech Accessory"
+    
 
         # Prepare context for the template
         context = {
@@ -40,6 +65,8 @@ class AccessoryDetailView(View):
             'color_stocks': color_stocks,  # All color stocks for color selection
             'features': features,  # Detailed features
             'category': accessory.device_type,  # Explicitly pass category
+            'og_image_url': og_image_url,  # Dynamic OG/Twitter image
+            'og_image_alt': og_image_alt,  # Alt text for accessibility
         }
         
         return render(request, self.template_name, context)
