@@ -1,6 +1,47 @@
 {% extends "base.html" %} 
 {% load accessory_filters %}
 {% block content %}
+
+<style>
+  /* Shine sweep animation */
+  .btn-animated {
+    position: relative;
+    overflow: hidden; /* ensure shine stays within button bounds */
+    isolation: isolate; /* keep pseudo-element layering clean */
+  }
+  .btn-animated::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.35) 50%,
+      rgba(255, 255, 255, 0) 100%);
+    transform: skewX(-20deg);
+    pointer-events: none;
+  }
+  .btn-animated:hover::after {
+    animation: btn-shine 800ms ease-in-out;
+  }
+  @keyframes btn-shine {
+    0%   { left: -120%; }
+    100% { left: 140%; }
+  }
+
+  /* Arrow wiggle micro-interaction */
+  .group:hover .icon-arrow {
+    animation: arrow-wiggle 500ms ease-in-out;
+  }
+  @keyframes arrow-wiggle {
+    0%   { transform: translateX(0); }
+    50%  { transform: translateX(2px); }
+    100% { transform: translateX(0); }
+  }
+</style>
+
 <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
   <!-- Debug Output -->
   {% if debug %}
@@ -254,11 +295,15 @@
             <input type="hidden" name="a_model" :value="selectedModel">
             <input type="hidden" name="pre_order" value="true">
             <button 
-              type="submit"
-              class="w-full sm:w-auto bg-blue-500 hover:bg-blue-700 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-medium transition-colors shadow-md text-sm sm:text-base"
-            >
-              Pre Order
-            </button>
+  type="submit"
+  aria-label="Pre Order"
+  class="group btn-animated w-full sm:w-auto sm:min-w-[140px] bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-semibold shadow-md hover:shadow-lg transition-all duration-300 ease-out transform hover:-translate-y-0.5 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+>
+  <span>Pre Order</span>
+  <svg class="icon-arrow w-4 h-4 opacity-90 transition-transform duration-300 ease-out" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+  </svg>
+</button>
           </form>
 
           <!-- Add to Cart Form -->
