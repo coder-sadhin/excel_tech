@@ -69,7 +69,7 @@
     <meta property="og:title" content="Excel Tech – Premium Phones & Gadgets in Bangladesh">
     <meta property="og:description" content="Buy authentic smartphones, smartwatches, and accessories at unbeatable prices. Fast delivery and trusted service across Bangladesh.">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
-    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/og.jpg' %}">
+    <meta property="og:image" content="{% if og_image_url %}{{ og_image_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/og.jpg' %}{% endif %}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Excel Tech – Premium Mobile Phone Store in Bangladesh">

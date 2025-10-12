@@ -31,12 +31,17 @@ from decimal import Decimal, Decimal
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 # Add Banner model imports
 from Banner.models import BannerCarousel, BannerImage, BannerFeature, BannerStatistic
+from django.templatetags.static import static
 
 class HomeView(TemplateView):
     template_name = 'home.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        
+        # Default OG image
+        context['og_image_url'] = self.request.build_absolute_uri(static('images/og.jpg'))
+        
         if self.request.user.is_authenticated:
             context['welcome_message'] = f"Welcome, {self.request.user.first_name} ({self.request.user.email})!"
         else:
