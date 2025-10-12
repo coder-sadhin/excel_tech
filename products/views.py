@@ -118,14 +118,36 @@ class ProductDetailView(DetailView):
                             break
                 except Exception as e:
                     logger.debug("Variant image scanning error: %s", str(e))
+                
+                # Fallback to the device's main image if available
+                if not og_image_url:
+                    try:
+                        main_image = getattr(device, 'image', None)
+                        if main_image and hasattr(main_image, 'url'):
+                            og_image_url = self.request.build_absolute_uri(main_image.url)
+                    except Exception:
+                        og_image_url = None
 
-                # Fallback to a static banner if no product image was found
+                # Final fallback to a static banner if no product image was found
                 if not og_image_url:
                     og_image_url = self.request.build_absolute_uri(static('images/og.jpg'))
 
+                # Ensure HTTPS if the current request is secure
+                try:
+                    if og_image_url and self.request.is_secure() and og_image_url.startswith("http://"):
+                        og_image_url = "https://" + og_image_url[len("http://"):]
+                except Exception:
+                    pass
+
                 context['og_image_url'] = og_image_url
-                # Optionally mirror for Twitter if template uses it
                 context['twitter_image_url'] = og_image_url
+
+                # Provide alt text for the OG image (brand + model)
+                try:
+                    context['og_image_alt'] = f"{device.brand} {device.model_name}"
+                except Exception:
+                    context['og_image_alt'] = "Excel Tech"
+
                 logger.debug("OG image URL set: %s", og_image_url)
             except Exception as e:
                 logger.warning("Error building og_image_url for device %s: %s", device.device_ref, str(e))
@@ -235,6 +257,7 @@ class ProductDetailView(DetailView):
                     'related_devices': [],
                     'og_image_url': self.request.build_absolute_uri(static('images/og.jpg')),
                     'twitter_image_url': self.request.build_absolute_uri(static('images/og.jpg')),
+                    'og_image_alt': "Excel Tech",
                 })
                 return context
             except Exception as critical_error:
