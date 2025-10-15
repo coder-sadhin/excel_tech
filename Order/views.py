@@ -15,6 +15,11 @@ from products.models import Device, DeviceVariant
 from django.core.paginator import Paginator
 from django.db.models.signals import pre_save, post_save
 
+
+import logging
+
+logger = logging.getLogger(__name__)
+
 # Create your views here.
 def safe_float(value):
     try:
@@ -26,8 +31,10 @@ class CheckoutView(View):
     template_name = 'order/checkout.html'
 
     def get(self, request, *args, **kwargs):
+        logger.info("CheckoutView GET request initiated by user: %s", request.user.username if request.user.is_authenticated else "Anonymous")
         if not request.user.is_authenticated:
             messages.error(request, "Please log in to proceed to checkout.")
+            logger.warning("Unauthenticated user attempted to access checkout.")
             return redirect('login')
 
         try:
@@ -36,6 +43,7 @@ class CheckoutView(View):
             ).get(user=request.user)
         except Cart.DoesNotExist:
             messages.error(request, "Your cart is empty.")
+            logger.warning("Cart not found for user: %s", request.user.username)
             return redirect('cart')
 
         cart_items = []
@@ -129,14 +137,20 @@ class CheckoutView(View):
             'all_preorder': all_preorder,
             'wallet_balance': wallet_balance
         }
+        logger.info("Cart retrieved successfully for user: %s", request.user.username)
         return self.render_to_response(context)
+    
+        
+        # Remaining code unchanged
 
     def post(self, request, *args, **kwargs):
+        logger.info("CheckoutView POST request initiated by user: %s", request.user.username if request.user.is_authenticated else "Anonymous")
+        
         if not request.user.is_authenticated:
             messages.error(request, "Please log in to proceed to checkout.")
-            print("User not authenticated for checkout")
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
                 return JsonResponse({'status': 'error', 'message': 'Please log in.'}, status=401)
+            logger.warning("Unauthenticated user attempted to access checkout.")
             return redirect('login')
 
         try:
@@ -145,7 +159,7 @@ class CheckoutView(View):
             ).get(user=self.request.user)
         except Cart.DoesNotExist:
             messages.error(request, "Your cart is empty.")
-            print("Cart not found for user", self.request.user.username)
+            logger.warning("Cart not found for user: %s", self.request.user.username)
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
                 return JsonResponse({'status': 'error', 'message': 'Cart not found.'}, status=404)
             return redirect('cart')
@@ -172,7 +186,7 @@ class CheckoutView(View):
 
         if not all([full_name, email, phone, full_address, delivery_type]):
             messages.error(request, "All required fields must be filled.")
-            print("Validation failed: Missing required fields")
+            logger.warning("Validation failed: Missing required fields for user: %s", self.request.user.username)
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
                 return JsonResponse({'status': 'error', 'message': 'All required fields must be filled.'}, status=400)
             return redirect('checkout')
@@ -180,38 +194,37 @@ class CheckoutView(View):
         # Validate delivery type
         if delivery_type == 'incash' and not request.user.is_superuser:
             messages.error(request, "In-store pickup is only available for superusers.")
-            print("Validation failed: In-store pickup not allowed for non-superuser")
+            logger.warning("Validation failed: In-store pickup not allowed for non-superuser: %s", self.request.user.username)
             return redirect('checkout')
 
         # Validate payment details
         if delivery_type not in ['cod', 'incash'] and payment_method not in [method[0] for method in Order.PAYMENT_METHOD_CHOICES]:
             messages.error(request, "Invalid payment method.")
-            print("Validation failed: Invalid payment_method")
+            logger.warning("Validation failed: Invalid payment_method: %s for user: %s", payment_method, self.request.user.username)
             return redirect('checkout')
 
         if payment_method in ['mobile_banking', 'cod'] and not all([mobile_bank, mobile_account_number, reference_id]):
             messages.error(request, "Mobile banking details are required for mobile banking or COD payment.")
-            print("Validation failed: Missing mobile banking details")
+            logger.warning("Validation failed: Missing mobile banking details for payment_method: %s for user: %s", payment_method, self.request.user.username)
             return redirect('checkout')
 
         if payment_method == 'bank_transfer' and not all([bank_name, account_holder_name, bank_account_number, receipt_image]):
             messages.error(request, "Bank transfer details and receipt image are required.")
-            print("Validation failed: Missing bank transfer details or receipt image")
+            logger.warning("Validation failed: Missing bank transfer details or receipt image for payment_method: %s for user: %s", payment_method, self.request.user.username)
             return redirect('checkout')
 
         if payment_method == 'combined' and combined_payment_type not in ['mobile_banking', 'bank_transfer']:
             messages.error(request, "Combined payment type is required.")
-            print("Validation failed: Missing combined_payment_type")
+            logger.warning("Validation failed: Combined payment type not selected for payment_method: %s for user: %s", payment_method, self.request.user.username)
             return redirect('checkout')
 
         if payment_method == 'combined' and combined_payment_type == 'mobile_banking' and not all([mobile_bank, mobile_account_number, reference_id]):
             messages.error(request, "Mobile banking details are required for combined payment.")
-            print("Validation failed: Missing mobile banking details for combined payment")
             return redirect('checkout')
 
         if payment_method == 'combined' and combined_payment_type == 'bank_transfer' and not all([bank_name, account_holder_name, bank_account_number, receipt_image]):
             messages.error(request, "Bank transfer details and receipt image are required for combined payment.")
-            print("Validation failed: Missing bank transfer details or receipt image for combined payment")
+            logger.warning("Validation failed: Missing bank transfer details or receipt image for payment_method: %s for user: %s", payment_method, self.request.user.username)
             return redirect('checkout')
 
         # Calculate advance payment and COD charge
@@ -255,7 +268,7 @@ class CheckoutView(View):
                 # If paying fully by wallet, ensure balance covers required amount
                 if payment_method == 'wallet' and wallet.balance < required_amount:
                     messages.error(request, "Insufficient wallet balance. Please select combined payment or add funds.")
-                    print(f"Validation failed: Insufficient wallet balance {wallet.balance} for required amount {required_amount} (delivery: {delivery_type})")
+                    logger.warning("Validation failed: Insufficient wallet balance %s for required amount %s (delivery: %s) for user: %s", wallet.balance, required_amount, delivery_type, self.request.user.username)
                     return redirect('checkout')
 
                 # Use as much wallet balance as needed (up to required_amount)
@@ -385,11 +398,17 @@ class OrderView(View):
     template_name = 'order/order_detail.html'
 
     def get(self, request, order_ref, *args, **kwargs):
+        logger.info("OrderView GET request initiated for order_ref: %s by user: %s", order_ref, request.user.username if request.user.is_authenticated else "Anonymous")
+        
         if not request.user.is_authenticated:
             messages.error(request, "Please log in to view your order.")
+            logger.warning("OrderView: GET request for order_ref=%s, user=%s, error: Please log in to view your order.", order_ref, request.user.username)
             return redirect('login')
-
+        
+        
         order = get_object_or_404(Order, order_ref=order_ref, user=request.user)
+        logger.info("Order retrieved successfully for order_ref: %s by user: %s", order_ref, request.user.username)
+        
         order_items = order.items.all()
 
         try:
@@ -410,8 +429,11 @@ class CustomerOrdersView(View):
     template_name = 'order/customer_orders.html'
 
     def get(self, request, *args, **kwargs):
+        logger.info("CustomerOrdersView GET request initiated by user: %s", request.user.username if request.user.is_authenticated else "Anonymous")
+        
         if not request.user.is_authenticated:
             messages.error(request, "Please log in to view your orders.")
+            logger.warning("CustomerOrdersView: GET request, user=%s, error: Please log in to view your orders.", request.user.username)
             return redirect('login')
 
         orders = Order.objects.filter(user=request.user).order_by('-created_at')
@@ -429,5 +451,5 @@ class CustomerOrdersView(View):
             'page_obj': page_obj,
             'wallet_balance': wallet_balance
         }
-        print(f"CustomerOrdersView: user={request.user.username}, orders_count={orders.count()}")
+        logger.info("CustomerOrdersView rendered successfully for user: %s, orders_count: %s", request.user.username, page_obj.paginator.count)
         return render(request, self.template_name, context)

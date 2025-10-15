@@ -6,6 +6,7 @@ from .models import Order, OrderItem, SequentialNumber, OrderStatusHistory
 from django.utils.html import format_html
 from django.conf import settings
 from django import forms
+from simple_history.admin import SimpleHistoryAdmin
 
 # Inline for OrderItem
 class OrderItemInline(admin.TabularInline):
@@ -143,7 +144,7 @@ class OrderAdminForm(forms.ModelForm):
 
 # Admin for Order
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(SimpleHistoryAdmin):
     form = OrderAdminForm
 
     list_display = ('order_ref', 'full_name', 'order_status', 'delivery_type', 'payment_status', 'total_price', 'final_price', 'created_at', 'process_delivery_button')
@@ -321,6 +322,15 @@ class OrderAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).select_related('user', 'cart', 'coupon').prefetch_related('items')
 
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def delete_model(self, request, obj):
+        pass
+
+    def delete_queryset(self, request, queryset):
+        pass
+
 # Admin for OrderItem
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
@@ -388,4 +398,6 @@ class OrderStatusHistoryAdmin(admin.ModelAdmin):
     list_filter = ('status', 'changed_at')
     search_fields = ('order__order_ref',)
     ordering = ('-changed_at',)
-    ordering = ('-changed_at',)
+    
+
+

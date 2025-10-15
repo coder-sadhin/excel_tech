@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django_extensions',
     'django.contrib.sites',
     # Allauth apps
+    'simple_history',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
