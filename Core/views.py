@@ -1819,34 +1819,40 @@ class AdminLogsView(LoginRequiredMixin, TemplateView):
             
         return list(set(log_files))  # Remove duplicates
     
-    def read_log_file(self, filename, lines=1000):
+    def read_log_file(self, filename, lines=None):
         """Read last N lines from log file"""
         if not filename:
             return "No log file selected."
-            
+
         # Security check - only allow .log files
         if not filename.endswith('.log'):
             return "Invalid log file format."
-            
+
         # Possible log file locations
         possible_paths = [
             os.path.join(settings.BASE_DIR, 'logs', filename),
             os.path.join(settings.BASE_DIR, filename),
             os.path.join('/var/log', filename),
         ]
-        
+
         for log_path in possible_paths:
             if os.path.exists(log_path) and os.path.isfile(log_path):
                 try:
-                    with open(log_path, 'r', encoding='utf-8', errors='ignore') as f:
-                        # Read last N lines
-                        lines_list = f.readlines()
-                        if len(lines_list) > lines:
-                            lines_list = lines_list[-lines:]
-                        return ''.join(lines_list)
-                except (IOError, PermissionError) as e:
-                    return f"Error reading log file: {str(e)}"
-        
+                    with open(log_path, 'r') as file:
+                        lines_list = file.readlines()
+                        if lines is None:
+                            # If lines is None, return the entire file content
+                            return lines_list
+                        elif lines > 0:
+                            # Return the specified number of lines from the end
+                            return lines_list[-lines:]
+                        else:
+                            return ["Invalid number of lines specified."]
+                except FileNotFoundError:
+                    return ["Log file not found."]
+                except Exception as e:
+                    return [f"An error occurred while reading the log file: {str(e)}"]
+
         # If no log file found, return sample log data
         return self.get_sample_log_data()
     
