@@ -18,7 +18,11 @@ class OrderItemInline(admin.TabularInline):
         'color', 'quantity', 'unit_price', 'total_price', 'cost_price', 
         'total_cost', 'shipping_cost'
     )
-    can_delete = False
+    can_delete = False  # Disable deletion of OrderItem
+
+    def has_delete_permission(self, request, obj=None):
+        """Disable delete permission for OrderItem."""
+        return False
 
     def ram_rom(self, obj):
         """Display RAM/ROM if available, else N/A"""
