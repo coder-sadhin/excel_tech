@@ -1819,7 +1819,7 @@ class AdminLogsView(LoginRequiredMixin, TemplateView):
             
         return list(set(log_files))  # Remove duplicates
     
-    def read_log_file(self, filename, lines=None):
+    def read_log_file(self, filename, lines=2000):
         """Read last N lines from log file"""
         if not filename:
             return "No log file selected."
