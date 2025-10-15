@@ -387,5 +387,5 @@ class OrderStatusHistoryAdmin(admin.ModelAdmin):
     list_display = ('order', 'status', 'changed_at')
     list_filter = ('status', 'changed_at')
     search_fields = ('order__order_ref',)
-    readonly_fields = ('order', 'status', 'changed_at')
+    ordering = ('-changed_at',)
     ordering = ('-changed_at',)

@@ -13,6 +13,7 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from Cart.models import Cart
 from Core.models import Coupon
 from products.models import Device, DeviceVariant
+from django.dispatch import receiver
 
 
 # Create your models here.
@@ -197,10 +198,41 @@ class OrderItem(BaseModel):
         self.total_cost = Decimal(self.original_price) * self.quantity
         super().save(*args, **kwargs)
 
+# OrderStatusHistory model updated to include all relevant order details
 class OrderStatusHistory(models.Model):
     order = models.ForeignKey(Order, related_name="status_history", on_delete=models.CASCADE)
     status = models.CharField(max_length=100, choices=Order.ORDER_STATUS_CHOICES)
     changed_at = models.DateTimeField(default=timezone.now)
+    delivery_type = models.CharField(max_length=100, default="cod")  # Add default value
+    payment_method = models.CharField(max_length=20, blank=True, null=True)
+    total_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    total_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    final_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return f"{self.order} changed to {self.get_status_display()} on {self.changed_at.strftime('%Y-%m-%d %H:%M:%S')}"
+
+    def save(self, *args, **kwargs):
+        # Prevent updates to existing history records
+        if self.pk:
+            raise ValueError("Order history records are immutable and cannot be updated.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        # Prevent deletion of history records
+        raise ValueError("Order history records cannot be deleted.")
+
+# Signal to automatically create a history record whenever an order is created or updated
+@receiver(post_save, sender=Order)
+def create_order_history(sender, instance, created, **kwargs):
+    OrderStatusHistory.objects.create(
+        order=instance,
+        status=instance.order_status,
+        delivery_type=instance.delivery_type,
+        payment_method=instance.payment_method,
+        total_price=instance.total_price,
+        total_cost=instance.total_cost,
+        final_price=instance.final_price,
+        user=instance.user,
+    )
