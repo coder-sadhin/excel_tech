@@ -111,6 +111,9 @@ class CheckoutView(View):
             (value, label) for value, label in Order.Delivery_type_CHOICES
             if (value != 'incash' or request.user.is_superuser) and (value != 'preorder' or any_preorder)
         ]
+        # Safety: ensure 'incash' never appears for non-superusers
+        if not request.user.is_superuser:
+            delivery_types = [(value, label) for value, label in delivery_types if value != 'incash']
 
         # Filter payment methods: exclude combined if wallet_balance is 0
         payment_methods = [

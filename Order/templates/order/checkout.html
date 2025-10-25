@@ -17,11 +17,15 @@
     isMobile: window.innerWidth < 768,
     isLoading: false,
     get effectiveTotal() {
-        return (this.deliveryType === 'cod' || this.deliveryType === 'preorder') 
-            ? this.advancePayment 
-            : this.total;
+        if (this.deliveryType === 'cod') return 100;
+        if (this.deliveryType === 'preorder') return this.advancePayment;
+        return this.total;
     },
+    isSuperuser: {{ user.is_superuser|yesno:"true,false" }},
     updatePaymentFields() { 
+         if (!this.isSuperuser && this.deliveryType === 'incash') {
+                this.deliveryType = 'cod';
+            }
         this.showMobileBanking = (this.paymentMethod === 'mobile_banking' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; 
         this.showBankTransfer = (this.paymentMethod === 'bank_transfer' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; 
         this.showCodPayment = this.deliveryType === 'cod';
@@ -211,18 +215,22 @@
                             <span class="text-gray-500">Discount</span>
                             <span class="font-medium text-green-600">- BDT {{ discount|floatformat:2 }}</span>
                         </div>
-                        <div x-show="deliveryType === 'cod' || deliveryType === 'preorder'" class="flex justify-between text-sm">
-                            <span class="text-gray-500">COD Charge (1%)</span>
-                            <span class="font-medium text-gray-900">BDT {{ cod_charge|floatformat:2 }}</span>
+
+                        <div x-show="deliveryType === 'cod'" class="flex justify-between text-sm">
+                            <span class="text-gray-500">Pay Now (COD)</span>
+                            <span class="font-medium text-gray-900">BDT {{ cart.delivery_charge|floatformat:2 }}</span>
                         </div>
+                        <div x-show="deliveryType === 'preorder'" class="flex justify-between text-sm">
+                            <span class="text-gray-500">Advance Payment</span>
+                            <span class="font-medium text-gray-900">BDT {{ advance_payment|floatformat:2 }}</span>
+                        </div>
+
                         <div class="pt-3 sm:pt-4 border-t border-gray-100">
                             <div class="flex justify-between">
                                 <span class="text-base sm:text-lg font-medium text-gray-900">Total</span>
                                 <span 
-                                x-text="deliveryType === 'cod' || deliveryType === 'preorder' 
-                                    ? 'BDT ' + {{ final_amount_with_cod|floatformat:2 }} 
-                                    : 'BDT ' + {{ final_amount|floatformat:2 }}" 
-                                class="text-base sm:text-lg font-bold text-orange-600">
+                                    x-text="'BDT ' + {{ final_amount|floatformat:2 }}" 
+                                    class="text-base sm:text-lg font-bold text-orange-600">
                                 </span>
                             </div>
                         </div>
@@ -322,8 +330,22 @@
                         </div>
 
                         <div class="p-4 sm:p-6 space-y-4 sm:space-y-6">
-                            <!-- Advance Payment Notice -->
-                            <div x-show="deliveryType === 'cod' || deliveryType === 'preorder'" 
+                            <!-- COD Upfront Notice -->
+                            <div x-show="deliveryType === 'cod'" 
+                                 class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 text-sm text-blue-700 border border-blue-200">
+                                <div class="flex">
+                                    <svg class="h-5 w-5 text-blue-400 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    <div>
+                                        <p class="font-medium mb-1">COD Upfront Payment Required:</p>
+                                        <p class="mt-1">Please pay BDT {{ cart.delivery_charge|floatformat:1 }} via your selected payment method to confirm Cash on Delivery.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Preorder Advance Notice -->
+                            <div x-show="deliveryType === 'preorder'" 
                                  class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 text-sm text-blue-700 border border-blue-200">
                                 <div class="flex">
                                     <svg class="h-5 w-5 text-blue-400 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -357,7 +379,9 @@
                                             class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base"
                                             {% if all_preorder %}disabled{% endif %}>
                                         {% for value, label in delivery_types %}
-                                            <option value="{{ value }}" {% if all_preorder and value == "preorder" %}selected{% endif %}>{{ label }}</option>
+                                            {% if value != 'cash' or user.is_superuser %}
+                                                <option value="{{ value }}" {% if all_preorder and value == "preorder" %}selected{% endif %}>{{ label }}</option>
+                                            {% endif %}
                                         {% endfor %}
                                     </select>
                                     {% if all_preorder %}
@@ -370,15 +394,18 @@
                                     <select name="payment_method" 
                                             x-model="paymentMethod" 
                                             @change="updatePaymentFields()" 
+                                            x-bind:required="deliveryType === 'cod'"
                                             class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
                                         <option value="">Select Payment Method</option>
                                         {% for value, label in payment_methods %}
-                                            <option 
-                                                value="{{ value }}" 
-                                                x-bind:disabled="{% if value == 'wallet' %}true{% else %}false{% endif %} && walletBalance < effectiveTotal"
-                                            >
-                                                {{ label }}
-                                            </option>
+                                            {% if value != 'cash' or user.is_superuser %}
+                                                <option 
+                                                    value="{{ value }}" 
+                                                    x-bind:disabled="{% if value == 'wallet' %}true{% else %}false{% endif %} && walletBalance < effectiveTotal"
+                                                >
+                                                    {{ label }}
+                                                </option>
+                                            {% endif %}
                                         {% endfor %}
                                         {% comment %} {% for value, label in payment_methods %}
                                             <option value="{{ value }}" {% if value == "wallet" and wallet_balance < effectiveTotal %}disabled{% endif %}>{{ label }}</option>
@@ -421,8 +448,8 @@
                                                 </div>
                                                 <div
                                                     x-data="{
-                                                        deliveryType: deliveryType, // dynamically set later
-                                                        paymentMethod: 'mobile_banking', // dynamically set later
+                                                        deliveryType: deliveryType,
+                                                        paymentMethod: 'mobile_banking',
                                                         combinedPaymentType: 'mobile_banking',
                                                         walletBalance: 0,
                                                         finalAmount: {{ final_amount|floatformat:2 }},
@@ -449,24 +476,9 @@
                                                     <input type="number" 
                                                            name="pay_amount" 
                                                            :value="payAmount"
-                                                            {% comment %} The above dynamic calculation replaces the previous hardcoded logic.
-                                                           {% comment %} :value="
-                                                                deliveryType === 'prepaid'
-                                                                    ? {{ final_amount|floatformat:2 }}
-                                                                    : (
-                                                                        deliveryType === 'preorder' || 
-                                                                        (deliveryType === 'cod' && paymentMethod === 'mobile_banking')
-                                                                            ? {{ advance_payment|floatformat:2 }}
-                                                                            : (
-                                                                                paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking'
-                                                                                    ? Math.max(0, {{ advance_payment|floatformat:2 }} - walletBalance)
-                                                                                    : ''
-                                                                            )
-                                                                    )
-                                                            " {% endcomment %}
-                                                            placeholder="0.00"
-                                                            readonly
-                                                            class="w-full  px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                           placeholder="0.00"
+                                                           readonly
+                                                           class="w-full  px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
                                                 <div class="hidden">
                                                     <input type="text" name="pay_from_wallet" value="{{ wallet_balance }}">
@@ -511,7 +523,7 @@
                                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                 <div
                                                     x-data="{
-                                                        deliveryType: 'prepaid', // dynamically set later
+                                                        deliveryType: 'prepaid',
                                                         paymentMethod: 'bank_transfer',
                                                         combinedPaymentType: 'bank_transfer',
                                                         walletBalance: 0,
@@ -540,22 +552,8 @@
                                                     <input type="number" 
                                                            name="given_amount" 
                                                            :value="payAmount"
-                                                           {% comment %} :value="
-                                                                deliveryType === 'prepaid'
-                                                                    ? {{ final_amount|floatformat:2 }}
-                                                                    : (
-                                                                        deliveryType === 'preorder' || 
-                                                                        (deliveryType === 'cod' && paymentMethod === 'bank_transfer')
-                                                                            ? {{ advance_payment|floatformat:2 }}
-                                                                            : (
-                                                                                paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer'
-                                                                                    ? Math.max(0, {{ advance_payment|floatformat:2 }} - walletBalance)
-                                                                                    : ''
-                                                                            )
-                                                                    )
-                                                            " {% endcomment %}
-                                                            disabled
-                                                            placeholder="0.00"
+                                                           disabled
+                                                           placeholder="0.00"
                                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
                                                 <div>
@@ -617,7 +615,7 @@
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Amount *</label>
                                                     <input type="number" 
                                                            name="pay_amount" 
-                                                           :value="Math.max(0, {{ advance_payment|floatformat:2 }} - (paymentMethod === 'combined' ? walletBalance : 0))"
+                                                           :value={{ cart.delivery_charge|floatformat:2 }}
                                                            placeholder="0.00"
                                                            readonly
                                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
@@ -672,13 +670,16 @@
                                         </div>
                                     </div>
                                 </template>
+
+                                <!-- Backend receives COD upfront amount when COD is selected -->
+                                <input type="hidden" name="cod_upfront_amount" value="100" x-show="deliveryType === 'cod'">
                             </div>
                         </div>
                     </div>
 
                     <!-- Submit Button -->
                     <div class="flex flex-col sm:flex-row gap-4 pt-4">
-                                                <button type="submit" 
+                        <button type="submit" 
                                 :disabled="isLoading"
                                 :class="isLoading ? 'opacity-75 cursor-not-allowed' : 'hover:from-orange-600 hover:to-red-600 hover:scale-105'"
                                 class="flex-1 sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-orange-500 to-red-500 text-white font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all transform shadow-lg hover:shadow-xl">
