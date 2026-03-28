@@ -35,7 +35,7 @@ class AFeaturesInline(admin.StackedInline):
 class AccessoriseAdmin(admin.ModelAdmin):
     list_display = (
         'device_ref', 'name', 'brand', 'model', 'device_type',
-        'available', 'is_featured', 'main_image_preview', 'created_at'
+        'available', 'discount', 'main_image_preview', 'created_at'
     )
     list_filter = ('available', 'is_featured', 'device_type', 'brand')
     search_fields = ('name', 'device_ref', 'brand', 'model')
@@ -82,7 +82,7 @@ class AccessoriseAdmin(admin.ModelAdmin):
 
 @admin.register(AccessoryColorStock)
 class AccessoryColorStockAdmin(admin.ModelAdmin):
-    list_display = ('accessory', 'name', 'image_preview', 'stock', 'created_at')
+    list_display = ('accessory', 'name', 'image_preview', 'final_price', 'stock', 'created_at')
     list_filter = ('accessory__device_type', 'accessory__brand')
     search_fields = ('accessory__name', 'name', 'accessory__device_ref')
     readonly_fields = ('image_preview', 'created_at', 'updated_at')
@@ -96,6 +96,24 @@ class AccessoryColorStockAdmin(admin.ModelAdmin):
             )
         return "No Image"
     image_preview.short_description = "Image Preview"
+
+    def final_price(self, obj):
+        if obj.price is None:
+            return 0
+
+        # Step 1: add profit
+        if obj.profit_margin:
+            base_price = obj.price + obj.profit_margin
+        else:
+            base_price = obj.price
+
+        # Step 2: subtract discount from Accessorise
+        discount = obj.accessory.discount or 0
+        final_price = max(base_price - discount, 0)
+
+        return round(final_price, 2)
+
+    final_price.short_description = "Final Price"
     
     fieldsets = (
         (None, {
