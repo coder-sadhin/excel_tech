@@ -82,7 +82,7 @@ class AccessoriseAdmin(admin.ModelAdmin):
 
 @admin.register(AccessoryColorStock)
 class AccessoryColorStockAdmin(admin.ModelAdmin):
-    list_display = ('accessory', 'name', 'image_preview', 'final_price', 'stock', 'created_at')
+    list_display = ('device_ref', 'accessory', 'name', 'image_preview', 'final_price', 'stock', 'created_at')
     list_filter = ('accessory__device_type', 'accessory__brand')
     search_fields = ('accessory__name', 'name', 'accessory__device_ref')
     readonly_fields = ('image_preview', 'created_at', 'updated_at')
@@ -112,8 +112,12 @@ class AccessoryColorStockAdmin(admin.ModelAdmin):
         final_price = max(base_price - discount, 0)
 
         return round(final_price, 2)
+    
+    def device_ref(self, obj):
+        return obj.accessory.device_ref
 
     final_price.short_description = "Final Price"
+    device_ref.short_description = "Device Ref"
     
     fieldsets = (
         (None, {
