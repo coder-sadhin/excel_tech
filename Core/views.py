@@ -1670,14 +1670,31 @@ class AllProductsView(View):
                 continue  # Skip if no valid prices
             
             min_final_price = min(valid_prices)
-            colors = set(cs.name for v in variants for cs in v.color_stocks.all() if cs.stock > 0 and cs.name is not None)
-            first_image = next((cs.image_url for v in variants for cs in v.color_stocks.all() if cs.image_url), None)
+            # colors = set(cs.name for v in variants for cs in v.color_stocks.all() if cs.stock > 0 and cs.name is not None)
+            # total_stock = sum(cs.stock for v in variants for cs in v.color_stocks.all() if cs.stock is not None)
+            # first_image = next((cs.image_url for v in variants for cs in v.color_stocks.all() if cs.image_url), None)
+            
+            colors = set()
+            total_stock = 0
+            first_image = None
+            for v in variants:
+                for cs in v.color_stocks.all():
+                    if cs.stock:
+                        total_stock += cs.stock
+                        if cs.name:
+                            colors.add(cs.name)
+
+                    if not first_image and cs.image_url:
+                        first_image = cs.image_url
+
+            
             product_list.append({
                 'type': 'device',
                 'brand': device.brand or '',
                 'name': device.model_name or '',
                 'min_price': min_final_price,
                 'colors': colors,
+                'total_stock': total_stock, 
                 'description': device.description or '',
                 'is_featured': device.is_featured,
                 'image_url': first_image.url if first_image and hasattr(first_image, 'url') else '',
@@ -1694,7 +1711,7 @@ class AllProductsView(View):
             valid_prices = [v.final_p_bdt for v in stocks if v.final_p_bdt is not None]
             if not valid_prices:
                 continue  # Skip if no valid prices
-            
+            total_stock = sum(cs.stock or 0 for cs in stocks)
             min_final_price = min(valid_prices)
             colors = set(cs.name for cs in acc.color_stocks.all() if cs.stock > 0 and cs.name is not None)
             first_image = next((cs.image_url for cs in acc.color_stocks.all() if cs.image_url), None)
@@ -1704,6 +1721,7 @@ class AllProductsView(View):
                 'name': acc.name or '',
                 'min_price': min_final_price,
                 'colors': colors,
+                'total_stock': total_stock,
                 'description': acc.description or '',
                 'is_featured': acc.is_featured,
                 'image_url': first_image.url if first_image and hasattr(first_image, 'url') else '',
@@ -1712,7 +1730,14 @@ class AllProductsView(View):
             })
 
         # Sort by created_at descending - with None handling
-        product_list.sort(key=lambda p: p['created_at'] or datetime.min, reverse=True)
+        # product_list.sort(key=lambda p: p['created_at'] or datetime.min, reverse=True)
+        product_list.sort(
+            key=lambda p: (
+                -(p.get('total_stock') or 0),     # 库存多的在前
+                -(p.get('created_at') or datetime.min).timestamp()
+            ),
+            reverse=False
+        )
 
         # Pagination (example: 20 per page)
         page = request.GET.get('page', 1)

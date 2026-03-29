@@ -246,10 +246,31 @@
                                         <span class="product-name">{{ product.name }}</span>
                                     {% endif %}
                                 </h3>
-                                <div class="space-y-1 mb-3">
+                                
+                                <div class="flex items-center justify-between mb-3">
+                                    <!-- Price -->
                                     <p class="text-sm sm:text-base font-bold text-orange-500">
                                         ৳{{ product.min_price }}
                                     </p>
+
+                                    <!-- Stock / Preorder -->
+                                    {% if product.total_stock > 0 %}
+                                        <span class="inline-flex items-center gap-1 text-sm sm:text-base font-semibold text-green-600">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span class="hidden sm:inline"> Available</span>: {{ product.total_stock }}
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center gap-1 text-sm sm:text-base font-semibold text-green-700">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            Pre<span class="hidden sm:inline">Order</span>
+                                        </span>
+                                    {% endif %}
                                 </div>
                                 <a 
                                     href="{{ product.detail_url }}" 
