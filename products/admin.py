@@ -128,7 +128,7 @@ class DeviceAdmin(admin.ModelAdmin):
 
     list_display = ('device_ref', 'brand', 'model_name', 'available', 'is_featured', 'main_image_preview', 'version')
     list_filter = ('available', 'is_featured', 'device_type')
-    search_fields = ('brand', 'model_name')
+    search_fields = ('brand', 'model_name', 'tags' , 'device_ref')
     
     inlines = [
         DeviceVariantInline,
