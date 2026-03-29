@@ -133,7 +133,7 @@ class HomeView(TemplateView):
                 default=4,  # Out of stock (shouldn't appear due to filter)
                 output_field=IntegerField()
             )
-        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:8]
         
         fitness_wearables = Accessorise.objects.filter(
             available=True,
@@ -153,7 +153,7 @@ class HomeView(TemplateView):
                 default=4,  # Out of stock (shouldn't appear due to filter)
                 output_field=IntegerField()
             )
-        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:8]
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         gaming_mania = Accessorise.objects.filter(
             available=True,
