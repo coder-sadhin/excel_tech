@@ -68,6 +68,7 @@ class HomeView(TemplateView):
                 output_field=IntegerField()
             )
         ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
+        
         # Add Mobile Cover specific query
         # Get mobile covers and print data for debugging
         mobile_covers = Accessorise.objects.filter(
@@ -321,7 +322,31 @@ class HomeView(TemplateView):
             'variants',
             'variants__color_stocks',
             'variants__memory'
+        ).annotate(
+            total_stock=Sum('variants__color_stocks__stock')
         )[:8]  # Increased to 8 to match template slice
+
+        # Used the same stock status functions for featured devices
+        used_devices = Device.objects.filter(
+            device_type__name__iexact="Used Phone",   # 👈 key filter
+            available=True
+        ).select_related(
+            'device_type',
+            'display_info',
+            'platform_info', 
+            'main_camera_info',
+            'batteries',
+            'connectivity_info',
+            'features_info',
+            'body_info'
+        ).prefetch_related(
+            'variants',
+            'variants__color_stocks',
+            'variants__memory'
+        ).annotate(
+            total_stock=Coalesce(Sum('variants__color_stocks__stock'), 0)
+        ).order_by('-total_stock')[:4]
+
 
         # Add Banner data with optimized queries
         try:
@@ -373,6 +398,7 @@ class HomeView(TemplateView):
         # Add context variables
         context['site_title'] = "Mobile Device Shop"
         context['featured_devices'] = featured_devices  # Changed from 'featured_products' to 'featured_devices'
+        context['used_devices'] = used_devices  # Added used devices context
         context['categories'] = Category.objects.all().order_by('order', 'name')
         context['brands'] = Brand.objects.all()
         context['devices'] = combined_items
@@ -1883,9 +1909,6 @@ class AdminLogsView(LoginRequiredMixin, TemplateView):
         
         return ''.join(reversed(sample_logs))  # Most recent first
     
-    
-
-
 class ContactUsView(TemplateView):
     """
     Class-based view for handling Contact Us page.
@@ -2037,8 +2060,6 @@ class ContactUsView(TemplateView):
             ip = request.META.get('REMOTE_ADDR')
         return ip
     
-    
-
 class WarrantyPolicy(TemplateView):
     """View for displaying warranty policy page"""
     template_name = 'about/warranty_policy.html'
@@ -2048,7 +2069,6 @@ class WarrantyPolicy(TemplateView):
         context['title'] = 'Warranty Policy'
         return context
     
-    
 class Privacy_Policy(TemplateView):
     """View for displaying warranty policy page"""
     template_name = 'about/Privacy_Policy.html'
@@ -2057,6 +2077,7 @@ class Privacy_Policy(TemplateView):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Privacy Policy'
         return context
+    
 class Return_policy(TemplateView):
     """View for displaying warranty policy page"""
     template_name = 'about/Return_policy.html'
@@ -2065,6 +2086,7 @@ class Return_policy(TemplateView):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Return policy'
         return context
+
 class Terms_of_Service(TemplateView):
     """View for displaying warranty policy page"""
     template_name = 'about/Terms_of_Service.html'
