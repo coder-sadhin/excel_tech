@@ -153,7 +153,7 @@ class HomeView(TemplateView):
                 default=4,  # Out of stock (shouldn't appear due to filter)
                 output_field=IntegerField()
             )
-        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:8]
         
         gaming_mania = Accessorise.objects.filter(
             available=True,
@@ -327,7 +327,7 @@ class HomeView(TemplateView):
             'variants__memory'
         ).annotate(
             total_stock=Sum('variants__color_stocks__stock')
-        )[:8]  # Increased to 8 to match template slice
+        ).order_by('-updated_at')[:4]  # Increased to 8 to match template slice
 
         # Used the same stock status functions for featured devices
         used_devices = Device.objects.filter(
