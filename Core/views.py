@@ -33,6 +33,9 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from Banner.models import BannerCarousel, BannerImage, BannerFeature, BannerStatistic
 from django.templatetags.static import static
 
+# add api for developing process
+
+
 class HomeView(TemplateView):
     template_name = 'home.html'
 

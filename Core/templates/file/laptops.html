@@ -23,23 +23,27 @@
             </div>
             
             <!-- Product Info -->
-            <div class="p-3 sm:p-4 lg:p-6">
+            <div class="p-3 sm:p-4 lg:p-6 hidden">
                 <h3 class="text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-1 sm:mb-2 line-clamp-2 group-hover:text-orange-600 transition-colors duration-300 min-h-[3em] max-h-[3em] w-full">
                     {{ item.name }}
                 </h3>
                 
                 {% if item.color_stocks.first %}
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
-    <span class="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-orange-600">
-৳{{ item.color_stocks.first.final_p_bdt|floatformat:"0" }}
-    </span>
-    <span class="inline-flex items-center text-xs sm:text-sm md:text-base text-green-600 font-medium bg-green-50 px-2 sm:px-3 py-1 rounded-full hover:bg-green-100 transition-colors duration-300">
-        <i class="fas fa-eye mr-1 text-green-500"></i>
-        View Details
-    </span>
-</div>
+                    <span class="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-orange-600">
+                        ৳{{ item.color_stocks.first.final_p_bdt|floatformat:"0" }}
+                    </span>
+                    <span class="inline-flex items-center text-xs sm:text-sm md:text-base text-green-600 font-medium bg-green-50 px-2 sm:px-3 py-1 rounded-full hover:bg-green-100 transition-colors duration-300">
+                        <i class="fas fa-eye mr-1 text-green-500"></i>
+                        View Details
+                    </span>
+                </div>
                 {% endif %}
             </div>
+
+            {% with item=item %}
+                {% include 'file/helper_product_info.html' %}
+            {% endwith %}
         </a>
     {% endfor %}
 </div>

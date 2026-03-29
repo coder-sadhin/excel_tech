@@ -21,7 +21,7 @@
             </div>
             
             <!-- Product Info -->
-            <div class="p-2 xs:p-3 sm:p-4 lg:p-6">
+            <div class="p-2 xs:p-3 sm:p-4 lg:p-6 hidden">
                 <h3 class="text-xs xs:text-sm sm:text-base lg:text-lg font-semibold text-gray-800 mb-1 sm:mb-2 line-clamp-2 group-hover:text-orange-600 transition-colors duration-300 min-h-[2.5em] xs:min-h-[3em]">
                     {{ item.name }}
                 </h3>
@@ -38,6 +38,10 @@
                     </div>
                 {% endif %}
             </div>
+
+            {% with item=item %}
+                {% include 'file/helper_product_info.html' %}
+            {% endwith %}
         </a>
     {% endfor %}
 </div>
