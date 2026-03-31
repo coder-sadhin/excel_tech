@@ -32,6 +32,8 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 # Add Banner model imports
 from Banner.models import BannerCarousel, BannerImage, BannerFeature, BannerStatistic
 from django.templatetags.static import static
+import logging
+logger = logging.getLogger(__name__)
 
 # add api for developing process
 
@@ -446,7 +448,7 @@ class OfferingView(TemplateView):
         return context
 
 
-class SearchProductsView(View):
+class SearchProductsView2(View):
     """
     Class-based view for handling product search functionality.
     Returns JSON response with search results for both devices and accessories.
@@ -522,27 +524,32 @@ class SearchProductsView(View):
         ).distinct()[:15]  # Increased limit for better results
     
     def _search_accessories(self, query):
-        """
-        Search for accessories based on query with enhanced matching.
-        
-        Args:
-            query (str): Search query string
-            
-        Returns:
-            QuerySet: Filtered accessory queryset
-        """
-        return Accessorise.objects.filter(
-            available=True
-        ).filter(
-            models.Q(name__icontains=query) |
-            models.Q(brand__icontains=query) |
-            models.Q(device_type__name__icontains=query) |
-            models.Q(tags__icontains=query) | 
-            # Enhanced search for accessories
-            models.Q(model__icontains=query) if hasattr(Accessorise, 'model') else models.Q(name__icontains=query)
-        ).select_related('device_type').prefetch_related(
+        queryset = Accessorise.objects.filter(available=True)
+
+        if query:
+            queryset = queryset.filter(
+                Q(name__icontains=query) |
+                Q(model__icontains=query) |
+                Q(brand__icontains=query) |
+                Q(tags__icontains=query) |
+                Q(device_type__name__icontains=query) # Assuming Category model has a 'name' field
+            )
+
+        return queryset.select_related('device_type').prefetch_related(
             'color_stocks'
         ).distinct()[:15]
+        # return Accessorise.objects.filter(
+        #     available=True
+        # ).filter(
+        #     models.Q(name__icontains=query) |
+        #     models.Q(brand__icontains=query) |
+        #     models.Q(device_type__name__icontains=query) |
+        #     models.Q(tags__icontains=query) | 
+        #     # Enhanced search for accessories
+        #     models.Q(model__icontains=query) if hasattr(Accessorise, 'model') else models.Q(name__icontains=query)
+        # ).select_related('device_type').prefetch_related(
+        #     'color_stocks'
+        # ).distinct()[:15]
     
     def _process_device_results(self, devices):
         """
@@ -911,6 +918,170 @@ class SearchProductsView(View):
             return score
         
         return sorted(results, key=relevance_score, reverse=True)
+
+class SearchProductsView(View):
+    """
+    Handles product search for both Devices and Accessories.
+    Supports case-insensitive searching across multiple fields.
+    """
+
+    def get(self, request, *args, **kwargs):
+        # 1. Get and clean the query
+        query = request.GET.get('q', '').strip()
+        
+        if len(query) < 2:
+            return JsonResponse({'results': []})
+        
+        try:
+            # 2. Fetch QuerySets
+            devices = self._search_devices(query)
+            accessories = self._search_accessories(query)
+            
+            # 3. Process into dictionaries
+            results = []
+            results.extend(self._process_device_results(devices))
+            results.extend(self._process_accessory_results(accessories))
+            
+            # 4. Sort by relevance (Exact match > Start with > Contains)
+            sorted_results = self._sort_results_by_relevance(results, query)
+            
+            return JsonResponse({
+                'results': sorted_results,
+                'total_count': len(sorted_results),
+                'query': query
+            })
+            
+        except Exception as e:
+            logger.error(f"Search error: {str(e)}", exc_info=True)
+            return JsonResponse({
+                'results': [], 
+                'error': 'Search temporarily unavailable'
+            })
+
+    def _search_devices(self, query):
+        """Search logic for Device model."""
+        # Split query for smarter brand + model matching
+        words = query.split()
+        first_word = words[0] if words else query
+        remaining_words = ' '.join(words[1:]) if len(words) > 1 else query
+
+        return Device.objects.filter(
+            Q(available=True) & (
+                Q(brand__icontains=query) |
+                Q(model_name__icontains=query) |
+                Q(device_type__name__icontains=query) |
+                Q(tags__icontains=query) |
+                # Complex match: e.g. "Apple iPhone" -> brand=Apple AND model=iPhone
+                (Q(brand__icontains=first_word) & Q(model_name__icontains=remaining_words))
+            )
+        ).select_related('device_type').prefetch_related('variants__color_stocks').distinct()[:15]
+
+    def _search_accessories(self, query):
+        """Search logic for Accessorise model."""
+        return Accessorise.objects.filter(
+            Q(available=True) & (
+                Q(name__icontains=query) |
+                Q(model__icontains=query) |
+                Q(brand__icontains=query) |
+                Q(tags__icontains=query) |
+                Q(device_type__name__icontains=query)
+            )
+        ).select_related('device_type').prefetch_related('color_stocks').distinct()[:15]
+
+    def _process_device_results(self, devices):
+        processed = []
+        for device in devices:
+            try:
+                price = self._get_device_price(device)
+                processed.append({
+                    'id': device.device_ref,
+                    'name': f"{device.brand or ''} {device.model_name or ''}".strip(),
+                    'brand': device.brand or '',
+                    'model': device.model_name or '',
+                    'type': 'device',
+                    'category': getattr(device.device_type, 'name', 'Unknown'),
+                    'image': self._get_device_image(device),
+                    'price_formatted': f"৳{float(price):,.0f}" if price else "Price on request",
+                    'stock_status': self._get_device_stock_status(device),
+                    'url': reverse('product_detail', kwargs={'device_ref': device.device_ref}),
+                })
+            except Exception as e:
+                logger.warning(f"Error processing device {device.device_ref}: {e}")
+        return processed
+
+    def _process_accessory_results(self, accessories):
+        processed = []
+        for acc in accessories:
+            try:
+                # Price calculation logic
+                price = None
+                stock = acc.color_stocks.first()
+                if stock:
+                    price = getattr(stock, 'final_p_bdt', None) or getattr(stock, 'price', None)
+
+                processed.append({
+                    'id': acc.device_ref,
+                    'name': acc.name or 'Unnamed Accessory',
+                    'brand': acc.brand or '',
+                    'model': acc.model or '',
+                    'type': 'accessory',
+                    'category': getattr(acc.device_type, 'name', 'Unknown'),
+                    'image': self._get_accessory_image(acc),
+                    'price_formatted': f"৳{float(price):,.0f}" if price else "Price on request",
+                    'stock_status': self._get_accessory_stock_status(acc),
+                    'url': reverse('accessory_detail', kwargs={'device_ref': acc.device_ref}),
+                })
+            except Exception as e:
+                logger.warning(f"Error processing accessory {acc.device_ref}: {e}")
+        return processed
+
+    def _sort_results_by_relevance(self, results, query):
+        """Sorts list based on string matching while handling None types safely."""
+        q_low = query.lower()
+        
+        def get_score(item):
+            score = 0
+            # Safety: use 'or' to handle None fields
+            name = (item.get('name') or '').lower()
+            brand = (item.get('brand') or '').lower()
+            model = (item.get('model') or '').lower()
+            
+            if q_low == name: score += 100
+            elif q_low in name: score += 50
+            
+            if q_low == brand or q_low == model: score += 40
+            if name.startswith(q_low): score += 20
+            
+            if item.get('type') == 'device': score += 10
+            if item.get('stock_status') == 'in_stock': score += 5
+            return score
+
+        return sorted(results, key=get_score, reverse=True)
+
+    # --- Helper methods (Simplified for brevity) ---
+
+    def _get_device_price(self, device):
+        variant = device.variants.first()
+        if variant:
+            return getattr(variant, 'final_price_bdt', None) or getattr(variant, 'price', None)
+        return None
+
+    def _get_device_image(self, device):
+        # Logic to return first valid variant image or default
+        return "https://placehold.co/300x300?text=No+Image" 
+
+    def _get_accessory_image(self, acc):
+        stock = acc.color_stocks.first()
+        if stock and stock.image_url:
+            return stock.image_url.url
+        return "https://placehold.co/300x300?text=No+Image"
+
+    def _get_device_stock_status(self, device):
+        return 'in_stock' # Replace with your actual sum() logic
+
+    def _get_accessory_stock_status(self, acc):
+        return 'in_stock' # Replace with your actual sum() logic
+
 
 
 class ProductDataRetrievalView(View):
