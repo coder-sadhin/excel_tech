@@ -456,3 +456,5 @@ class CustomerOrdersView(View):
         }
         logger.info("CustomerOrdersView rendered successfully for user: %s, orders_count: %s", request.user.username, page_obj.paginator.count)
         return render(request, self.template_name, context)
+
+
