@@ -60,14 +60,14 @@
       </div>
     {% endif %}
 
-     <nav class="mb-6">
-    <button onclick="history.back()" class="group inline-flex items-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm hover:shadow transition-all duration-200 text-gray-600 hover:text-gray-900">
-      <svg class="w-5 h-5 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-      </svg>
-      <span class="font-medium">Back</span>
-    </button>
-  </nav>
+    <nav class="mb-6">
+      <button onclick="history.back()" class="group inline-flex items-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm hover:shadow transition-all duration-200 text-gray-600 hover:text-gray-900">
+        <svg class="w-5 h-5 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        <span class="font-medium">Back</span>
+      </button>
+    </nav>
 
     <div class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col lg:flex-row lg:space-x-8 p-4"
          x-data="{
@@ -203,7 +203,53 @@
         </div>
 
         <!-- Quantity + Buttons -->
-        <div class="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div 
+            x-data="{ 
+                  // This function handles the 'Add to Cart' button click
+                  handleAddToCart(event) {
+                      event.preventDefault(); // Stop the page from refreshing
+                      
+                      let formData = new FormData(event.target);
+
+                      fetch(event.target.action, {
+                          method: 'POST',
+                          body: formData,
+                          headers: {
+                              'X-Requested-With': 'XMLHttpRequest', // Tells Django this is an AJAX call
+                              'X-CSRFToken': '{{ csrf_token }}'     // Standard Django security
+                          }
+                      })
+                      .then(response => response.json())
+                      .then(data => {
+                          if (data.status === 'conflict') {
+                              // DATA.MODAL_HTML is the 'design' you sent from Django
+                              // This line injects it at the bottom of the <body>
+                              document.body.insertAdjacentHTML('beforeend', data.modal_html);
+                          } else if (data.status === 'success') {
+                              // If it worked perfectly, maybe show a toast or go to cart
+                              if (formData.get('buy_now')) {
+                                  window.location.href = '{% url 'cart' %}';
+                              } else {
+                                  alert('Added to cart!'); 
+                                  location.reload(); 
+                              }
+                          }
+                      })
+                      .catch(error => console.error('Error:', error));
+                  }
+              }"
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+            class="mt-8 flex flex-col sm:flex-row sm:items-center gap-4"
+          >
           <!-- Quantity -->
           <div class="flex items-center border border-gray-300 rounded-lg w-32">
             <button class="w-10 h-10 text-gray-600 hover:bg-gray-100" @click="quantity = Math.max(1, quantity - 1)">-</button>
@@ -212,7 +258,7 @@
           </div>
 
           <!-- Buy Now -->
-          <form method="POST" action="{% url 'add_to_cart' %}" x-show="getColorStock(selectedColor) > 0">
+          <form @submit="handleAddToCart($event)" method="POST" action="{% url 'add_to_cart' %}" x-show="getColorStock(selectedColor) > 0">
             {% csrf_token %}
             <input type="hidden" name="device_ref" value="{{ device.device_ref|default:'unknown' }}">
             <input type="hidden" name="variant_id" :value="getVariantId()">
@@ -223,7 +269,7 @@
           </form>
 
           <!-- Pre-order -->
-          <form method="POST" action="{% url 'add_to_cart' %}" x-show="getColorStock(selectedColor) <= 0">
+          <form @submit="handleAddToCart($event)" method="POST" action="{% url 'add_to_cart' %}" x-show="getColorStock(selectedColor) <= 0">
             {% csrf_token %}
             <input type="hidden" name="device_ref" value="{{ device.device_ref|default:'unknown' }}">
             <input type="hidden" name="variant_id" :value="getVariantId()">
@@ -246,7 +292,7 @@
           </form>
 
           <!-- Add to Cart -->
-          <form method="POST" action="{% url 'add_to_cart' %}">
+          <form @submit="handleAddToCart($event)" method="POST" action="{% url 'add_to_cart' %}">
             {% csrf_token %}
             <input type="hidden" name="device_ref" value="{{ device.device_ref|default:'unknown' }}">
             <input type="hidden" name="variant_id" :value="getVariantId()">
@@ -261,6 +307,7 @@
             </button>
           </form>
         </div>
+
       </div>
     </div>
     
@@ -328,9 +375,16 @@
     {% include 'product/specifications.html' %}
     {% include 'product/RelatedAccessoriesSection.html' %}
 
-
     
     {% comment %} end {% endcomment %}
   </div>
+
+  
+  {% if show_conflict_modal %}
+    {% include "partials/cart_conflict_modal.html" %}
+  {% endif %}
+
+  
 </section>
+
 {% endblock content %}

@@ -19,6 +19,7 @@ from django.db.models import Prefetch
 from django.contrib.contenttypes.models import ContentType
 import logging
 logger = logging.getLogger(__name__)
+from django.template.loader import render_to_string
 # Create your views here.
 
 class AddToCartView(View):
@@ -30,6 +31,7 @@ class AddToCartView(View):
         quantity_str = request.POST.get('quantity', '1')
         buy_now = request.POST.get('buy_now') == 'true'
         pre_order = request.POST.get('pre_order') == 'true'
+        force_add = request.POST.get('force_add') == 'true'
 
         if not device_ref or not color:
             messages.error(request, "Device reference or color missing.")
@@ -138,14 +140,25 @@ class AddToCartView(View):
         else:
             opposite_items_qs = cart.items.filter(is_preorder=not is_preorder)
 
+
         if opposite_items_qs.exists():
-            if is_preorder:
-                messages.error(request, "Not possible to add preorder item as you have regular items in your cart.")
-                print("Mixing check failed: Cart has regular items, trying to add preorder")
+            if force_add:
+                # User clicked "Yes, Clear & Add"
+                cart.items.all().delete() 
             else:
-                messages.error(request, "Not possible to add regular item as you have preorder items in your cart.")
-                print("Mixing check failed: Cart has preorder items, trying to add regular")
-            return redirect(request.META.get('HTTP_REFERER', 'home'))
+                html = render_to_string('partials/cart_conflict_modal.html', {
+                    'is_preorder': is_preorder,
+                    'item_name': name,
+                    'color': color,
+                    'original_post_data': request.POST.dict() # Very important for the 'Yes' button
+                }, request=request)
+
+                # 2. Send it back as JSON
+                return JsonResponse({
+                    'status': 'conflict',
+                    'modal_html': html
+                })
+
 
         if cart_item:
             new_quantity = cart_item.quantity + quantity
@@ -192,6 +205,12 @@ class AddToCartView(View):
                 'message': 'Item added/updated in cart',
                 'cart_count': cart_count,
                 'is_preorder': is_preorder
+            })
+        
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'status': 'success',
+                'redirect_url': '/cart/' if (buy_now or pre_order) else None
             })
 
         if buy_now or pre_order:

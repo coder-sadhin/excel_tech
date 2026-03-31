@@ -1,0 +1,45 @@
+<div class="fixed inset-0 bg-black/60 flex items-center justify-center z-50" id="conflict-modal">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full mx-4 overflow-hidden">
+        <div class="bg-red-600 text-white px-6 py-4 flex items-center gap-3">
+            <span class="text-2xl">⚠️</span>
+            <h3 class="font-semibold text-lg">Cart Conflict</h3>
+        </div>
+
+        <div class="p-6">
+            <p class="text-gray-700">
+                You currently have 
+                <strong class="{% if is_preorder %}text-orange-600{% else %}text-blue-600{% endif %}">
+                    {% if is_preorder %}regular{% else %}pre-order{% endif %} items
+                </strong> in your cart.
+            </p>
+            <p class="mt-3 text-gray-700">
+                Adding <strong>"{{ item_name }} ({{ color }})"</strong> will 
+                <strong class="text-red-600">clear your entire cart</strong> because you cannot mix regular and pre-order items.
+            </p>
+            <p class="mt-4 font-medium text-gray-800">Do you want to continue?</p>
+        </div>
+
+        <div class="bg-gray-50 px-6 py-4 flex gap-3 justify-end border-t">
+            <button type="button" 
+                    onclick="document.getElementById('conflict-modal').remove()"
+                    class="px-5 py-2.5 text-gray-700 hover:bg-gray-100 rounded-xl font-medium transition">
+                Cancel
+            </button>
+            
+            <form method="POST" action="{% url 'add_to_cart' %}" class="inline">
+                {% csrf_token %}
+                {% for key, value in original_post_data.items %}
+                    {% if key != 'csrfmiddlewaretoken' %}
+                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                    {% endif %}
+                {% endfor %}
+                <input type="hidden" name="force_add" value="true">
+                
+                <button type="submit"
+                        class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition">
+                    Yes, Clear & Add
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
