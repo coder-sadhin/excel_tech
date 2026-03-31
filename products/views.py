@@ -16,6 +16,7 @@ from decimal import Decimal
 from django.db.models import Prefetch
 from django.contrib.contenttypes.models import ContentType
 from typing import Optional
+from django.db.models import Q
 
 # Additional imports for logging system
 import logging
@@ -156,8 +157,10 @@ class ProductDetailView(DetailView):
             search_term = f"{device.brand} {device.model_name}"
 
             # Look for accessories where model text contains brand+model
-            accessories = Accessorise.objects.filter(model__icontains=search_term).prefetch_related("color_stocks")   # prefetch related stocks
-
+            # accessories = Accessorise.objects.filter(model__icontains=search_term).prefetch_related("color_stocks")   # prefetch related stocks
+            accessories = Accessorise.objects.filter(
+                    Q(model__icontains=search_term) | Q(name__icontains=search_term)
+                ).prefetch_related("color_stocks").distinct()
             context['related_accessories'] = accessories
 
             # One-to-one relationships with proper error handling
