@@ -17,6 +17,8 @@ from django.db.models import Prefetch
 from django.contrib.contenttypes.models import ContentType
 from typing import Optional
 from django.db.models import Q
+import functools
+import operator
 
 # Additional imports for logging system
 import logging
@@ -153,14 +155,19 @@ class ProductDetailView(DetailView):
             except Exception as e:
                 logger.warning("Error building og_image_url for device %s: %s", device.device_ref, str(e))
             
+            
+            # Create search term: tags + model + name
+            tags = [t.strip() for t in device.tags(',') if t.strip()]
+            queries = [Q(tags__icontains=tag) | Q(model__icontains=tag) | Q(name__icontains=tag) for tag in tags]
+            combined_query = functools.reduce(operator.or_, queries)
+            accessories = Accessorise.objects.filter(combined_query).prefetch_related("color_stocks").distinct()
+            
             # Create search term: brand + model
-            search_term = f"{device.brand} {device.model_name}"
-
-            # Look for accessories where model text contains brand+model
-            # accessories = Accessorise.objects.filter(model__icontains=search_term).prefetch_related("color_stocks")   # prefetch related stocks
-            accessories = Accessorise.objects.filter(
-                    Q(model__icontains=search_term) | Q(name__icontains=search_term)
-                ).prefetch_related("color_stocks").distinct()
+            # search_term = f"{device.brand} {device.model_name}"
+            # Old function to get related accessories based on tags, model, or name
+            # accessories = Accessorise.objects.filter(
+            #         Q(model__icontains=search_term) | Q(name__icontains=search_term)
+            #     ).prefetch_related("color_stocks").distinct()
             context['related_accessories'] = accessories
 
             # One-to-one relationships with proper error handling
