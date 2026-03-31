@@ -158,9 +158,20 @@ class ProductDetailView(DetailView):
             
             # Create search term: tags + model + name
             tags = [t.strip() for t in device.tags(',') if t.strip()]
-            queries = [Q(tags__icontains=tag) | Q(model__icontains=tag) | Q(name__icontains=tag) for tag in tags]
-            combined_query = functools.reduce(operator.or_, queries)
-            accessories = Accessorise.objects.filter(combined_query).prefetch_related("color_stocks").distinct()
+            if tags:
+                # 3. Create a list of 'OR' queries for EACH term
+                # This checks if the term is in name OR model OR tags
+                query_list = []
+                for term in tags:
+                    query_list.append(
+                        Q(name__icontains=term) | 
+                        Q(model__icontains=term) | 
+                        Q(tags__icontains=term)
+                    )
+                final_query = functools.reduce(operator.or_, query_list)
+                accessories = Accessorise.objects.filter(final_query).prefetch_related("color_stocks").distinct()
+            else:
+                accessories = Accessorise.objects.none()
             
             # Create search term: brand + model
             # search_term = f"{device.brand} {device.model_name}"
