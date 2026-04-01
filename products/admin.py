@@ -83,10 +83,29 @@ class BatteryInline(admin.StackedInline):
     model = Battery
     extra = 1
 
+class DeviceTypeFilter(admin.SimpleListFilter):
+    title = 'Device Type' 
+    parameter_name = 'device_type'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('20', 'Used Phone'),
+            ('13', 'Official Phone'),
+            ('1', 'Unofficial Phone'),
+        )
+
+    def queryset(self, request, queryset):
+        """
+        Filter the results based on the choice selected.
+        """
+        if self.value():
+            return queryset.filter(device__device_type=self.value())
+        return queryset
+
 @admin.register(DeviceVariant)
 class DeviceVariantAdmin(admin.ModelAdmin):
     list_display = ('get_device_ref', 'device', 'ram', 'storage', 'price', 'total_stock', 'main_image_preview')
-    list_filter = ('device__device_ref',)
+    list_filter = ('device__device_ref',DeviceTypeFilter)
     search_fields = ('device__device_ref', 'device__model_name', 'ram', 'storage')
     inlines = [ColorStockInline]
 
@@ -127,7 +146,7 @@ class DeviceAdmin(admin.ModelAdmin):
     form = DeviceAdminForm
 
     list_display = ('device_ref', 'brand', 'model_name', 'available', 'is_featured', 'main_image_preview', 'version')
-    list_filter = ('available', 'is_featured', 'device_type')
+    list_filter = ('available', 'is_featured', DeviceTypeFilter)
     search_fields = ('brand', 'model_name', 'tags' , 'device_ref')
     
     inlines = [
