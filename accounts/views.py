@@ -9,6 +9,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth import get_user_model
+from allauth.account.views import LoginView as AllauthLoginView
 
 User = get_user_model()
 
@@ -73,13 +74,29 @@ class RegisterView(CreateView):
         logger.warning("Registration failed due to invalid form submission. IP: %s", client_ip)
         return super().form_invalid(form)
 
-class CustomLoginView(LoginView):
-    template_name = 'accounts/login.html'
-    redirect_authenticated_user = True
+# class CustomLoginView(LoginView):
+#     form_class = LoginForm
+#     template_name = 'accounts/login.html'
+#     redirect_authenticated_user = True
 
+#     def get_success_url(self):
+#         client_ip = get_client_ip(self.request)
+#         # Use email since your user model might not have a username
+#         user_id = getattr(self.request.user, 'email', 'Unknown')
+#         logger.info("User logged in successfully: %s, IP: %s", user_id, client_ip)
+#         # logger.info("User logged in successfully: %s, IP: %s", self.request.user.username, client_ip)
+#         return reverse_lazy('home')
+
+class CustomLoginView(AllauthLoginView):
+    template_name = 'accounts/login.html'
+    
+    # Allauth uses this method instead of get_success_url sometimes, 
+    # but setting this is safer:
     def get_success_url(self):
         client_ip = get_client_ip(self.request)
-        logger.info("User logged in successfully: %s, IP: %s", self.request.user.username, client_ip)
+        # Allauth attaches the user to the form or request
+        user_email = getattr(self.request.user, 'email', 'Unknown')
+        logger.info("User logged in successfully: %s, IP: %s", user_email, client_ip)
         return reverse_lazy('home')
 
 class CustomLogoutView(LogoutView):

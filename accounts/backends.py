@@ -4,11 +4,14 @@ from django.contrib.auth import get_user_model
 class EmailBackend(ModelBackend):
     def authenticate(self, request, username=None, password=None, **kwargs):
         UserModel = get_user_model()
+        # Check if email was passed as 'username' or 'email'
+        email = username or kwargs.get('email') 
+        
         try:
-            # Use the username parameter as the email
-            user = UserModel.objects.get(email=username)
+            user = UserModel.objects.get(email=email)
         except UserModel.DoesNotExist:
             return None
+
         if user.check_password(password):
             return user
         return None

@@ -149,10 +149,14 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = MEDIA_DIR
 
 AUTHENTICATION_BACKENDS = [
-    # Allauth specific authentication methods
+    # 1. Allauth handles the Google/Social logic
     'allauth.account.auth_backends.AuthenticationBackend',
-    'accounts.backends.EmailBackend',
-    'django.contrib.auth.backends.ModelBackend',  # Fallback to default backend
+    
+    # 2. YOUR custom backend handles the manual email/password logic
+    'accounts.backends.EmailBackend', 
+    
+    # 3. Default Django backend
+    'django.contrib.auth.backends.ModelBackend',
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
@@ -198,6 +202,34 @@ ACCOUNT_RATE_LIMITS = {
     'login_failed': '5/d',  # 5 failed attempts per day
 }
 
+# This tells Allauth to automatically link the Google account 
+# to the existing local account if the emails match.
+SOCIALACCOUNT_ADAPTER = 'allauth.socialaccount.adapter.DefaultSocialAccountAdapter'
+
+# Crucial settings for email matching:
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+
+# Ensure email is verified or at least required
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None # If your CustomUser has no username
+SOCIALACCOUNT_QUERY_EMAIL = True
+SOCIALACCOUNT_EMAIL_REQUIRED = True
+# Force Allauth to bypass the "Signup" page if the email already exists
+SOCIALACCOUNT_AUTO_SIGNUP = True
+ACCOUNT_EMAIL_VERIFICATION = "none"  # Disable email verification for social accounts (since we're auto-connecting)
+
+# Ensure that the session cookie is renewed on every login
+SESSION_SAVE_EVERY_REQUEST = True
+
+# If you want the cookie to disappear when the browser closes
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True 
+
+# This is the name of the cookie. If you change this, 
+# it effectively "resets" the login state for all users.
+SESSION_COOKIE_NAME = 'excel_tech_sessionid'
+
+
 # # Keep these existing settings (they're still valid)
 # ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
 # ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
@@ -230,17 +262,12 @@ LOGOUT_REDIRECT_URL = '/'
 
 # Provider specific settings 
 # Provider specific settings 
-SOCIALACCOUNT_PROVIDERS = { 
-    'google': { 
-        'SCOPE': [
-            'profile',
-            'email',
-        ],
-        'AUTH_PARAMS': { 
-            'access_type': 'online', 
-        }, 
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'SCOPE': ['profile', 'email'],
+        'AUTH_PARAMS': {'access_type': 'online'},
         'OAUTH_PKCE_ENABLED': True,
-    } 
+    }
 }
 
 
