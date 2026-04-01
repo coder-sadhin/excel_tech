@@ -6,7 +6,7 @@ from django.conf.urls.static import static
 from django.contrib.staticfiles.urls import static, staticfiles_urlpatterns
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('maisallover/', admin.site.urls),
     path('', include('Core.urls')),
     path('accounts/', include('allauth.urls')),  # Add allauth URLs
     path('custom-accounts/', include('accounts.urls')),
