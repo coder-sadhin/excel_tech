@@ -759,20 +759,18 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- bKash Section -->
             <div class="bg-white p-4 rounded-lg shadow-sm">
-                <h3 class="text-sm font-medium text-gray-900 mb-3">bKash(Personal)</h3>
+                <h3 class="text-sm font-medium text-gray-900 mb-3">bKash (Cashout)</h3>
                 <div class="space-y-2">
-                    <p class="text-sm text-gray-600">+8801715894999</p>
-                    <p class="text-sm text-gray-600">+8801303039457</p>
+                    <p class="text-sm text-gray-600">+8801846311646</p>
                     <p class="text-xs text-red-600 mt-2">* Send money to any of these numbers</p>
                 </div>
             </div>
             
             <!-- Nagad Section -->
             <div class="bg-white p-4 rounded-lg shadow-sm">
-                <h3 class="text-sm font-medium text-gray-900 mb-3">Nagad(Personal)</h3>
+                <h3 class="text-sm font-medium text-gray-900 mb-3">Nagad (Cashout)</h3>
                 <div class="space-y-2">
-                    <p class="text-sm text-gray-600">+8801715894999</p>
-                    <p class="text-sm text-gray-600">+8801303039457</p>
+                    <p class="text-sm text-gray-600">+8801846311646</p>
                     <p class="text-xs text-red-600 mt-2">* Send money to any of these numbers</p>
                 </div>
             </div>
@@ -797,6 +795,95 @@
             </div>
         </div>
     </div>
+    
+    <div class="p-4 sm:p-6 bg-gray-50">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex flex-col sm:flex-row gap-4 sm:items-start">
+                    
+                    <div class="flex-grow order-2 sm:order-1">
+                    <h3 class="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                        bKash (Cashout)
+                    </h3>
+                    <div class="space-y-1.5 bg-gray-50 p-3 rounded-lg border">
+                        <p class="text-xs text-gray-500">Account Number:</p>
+                        <p class="text-base font-mono font-medium text-gray-950 tracking-wider">
+                        +8801846311646
+                        </p>
+                    </div>
+                    <p class="text-xs text-red-600 mt-4 leading-relaxed bg-red-50 p-2.5 rounded border border-red-100">
+                        * Use 'Cash Out' option from your bKash app or dial *247# to this agent number.
+                    </p>
+                    </div>
+
+                    
+                    <div class="flex-shrink-0 flex flex-col items-center">
+                        <div class="bg-white rounded-xl border-2 border-dashed border-gray-200 overflow-hidden flex items-center justify-center h-56 w-56 sm:h-48 sm:w-48">
+                            <img src="{% static 'images/bkash.jpg' %}" 
+                                alt="bKash QR Code" 
+                                class="h-full w-full scale-90"> 
+                                </div>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-2">Scan to Pay</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                <div class="flex flex-col sm:flex-row gap-4 sm:items-start">
+                    
+                    <div class="flex-grow order-2 sm:order-1">
+                    <h3 class="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                        Nagad (Cashout)
+                    </h3>
+                    <div class="space-y-1.5 bg-gray-50 p-3 rounded-lg border">
+                        <p class="text-xs text-gray-500">Account Number:</p>
+                        <p class="text-base font-mono font-medium text-gray-950 tracking-wider">
+                        +8801846311646
+                        </p>
+                    </div>
+                    <p class="text-xs text-red-600 mt-4 leading-relaxed bg-red-50 p-2.5 rounded border border-red-100">
+                        * Use 'Cash Out' option from your Nagad app or dial *167# to this agent number.
+                    </p>
+                    </div>
+
+                    <div class="flex-shrink-0 flex flex-col items-center">
+                        <div class="bg-white rounded-xl border-2 border-dashed border-gray-200 overflow-hidden flex items-center justify-center h-56 w-56 sm:h-48 sm:w-48">
+                            <img src="{% static 'images/nagad.jpg' %}" 
+                                    alt="Nagad QR Code" 
+                                    class="h-full w-full object-contain">
+                        </div>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-2">Scan to Pay</p>
+                    </div>
+
+                    
+                </div>
+            </div>
+
+            <div class="md:col-span-2">
+            <div class="p-4 bg-red-50 rounded-xl border border-red-100">
+                <div class="flex gap-3">
+                <svg class="h-6 w-6 text-red-500 mr-1 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <div class="text-sm text-red-800">
+                    <p class="font-semibold text-base mb-2">Important Notice:</p>
+                    <ul class="list-disc list-inside space-y-1.5 leading-relaxed marker:text-red-400">
+                    <li>Do not send money before confirming your order</li>
+                    <li>Keep your transaction ID safe</li>
+                    <li>Ensure you include any applicable cash-out fees</li>
+                    <li>Contact support if you face any issues</li>
+                    </ul>
+                </div>
+                </div>
+            </div>
+            </div>
+        </div>
+        </div>
+
+
+
+
 </div>
     <!-- Security Badge (Mobile) -->
     <div class="lg:hidden bg-white border-t border-gray-200 p-4">
