@@ -33,6 +33,11 @@ class AddToCartView(View):
         pre_order = request.POST.get('pre_order') == 'true'
         force_add = request.POST.get('force_add') == 'true'
 
+        if not request.user.is_authenticated:
+            messages.error(request, "Please log in to add items to your cart.")
+            logger.warning("AddToCartView: POST request for device_ref=%s, user=%s, error: Please log in to add items to your cart.", device_ref, request.user.username)
+            return redirect('login')
+
         if not device_ref or not color:
             messages.error(request, "Device reference or color missing.")
             print("Validation failed: Missing device_ref or color")
@@ -119,11 +124,6 @@ class AddToCartView(View):
             messages.error(request, f"Only {stock} items available for {color}.")
             print(f"Stock check failed: stock={stock}, requested={quantity}")
             return redirect(request.META.get('HTTP_REFERER', 'home'))
-
-        if not request.user.is_authenticated:
-            messages.error(request, "Please log in to add items to cart.")
-            print("User not authenticated")
-            return redirect('login')
 
         cart, created = Cart.objects.get_or_create(user=request.user)
 
