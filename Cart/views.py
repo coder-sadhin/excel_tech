@@ -24,6 +24,7 @@ from django.template.loader import render_to_string
 
 class AddToCartView(View):
     def post(self, request, *args, **kwargs):
+        
         device_ref = request.POST.get('device_ref')
         variant_id = request.POST.get('variant_id')
         color = request.POST.get('color')
@@ -34,9 +35,11 @@ class AddToCartView(View):
         force_add = request.POST.get('force_add') == 'true'
 
         if not request.user.is_authenticated:
-            messages.error(request, "Please log in to add items to your cart.")
-            logger.warning("AddToCartView: POST request for device_ref=%s, user=%s, error: Please log in to add items to your cart.", device_ref, request.user.username)
-            return redirect('login')
+            return JsonResponse({
+                "status": "error",
+                "message": "login_required"
+            })
+        
 
         if not device_ref or not color:
             messages.error(request, "Device reference or color missing.")
@@ -230,6 +233,7 @@ class CartView(View):
 
         if not self.request.user.is_authenticated:
             messages.error(self.request, "Please log in to view your cart.")
+            return redirect('login')
             context['cart_items'] = []
             context['subtotal'] = 0
             context['discount'] = 0

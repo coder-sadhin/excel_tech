@@ -156,7 +156,7 @@ class DeviceAdmin(admin.ModelAdmin):
             first_color_stock = first_variant.color_stocks.first()
             if first_color_stock and first_color_stock.image_url:
                 return format_html(
-                    '<img src="{}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;" />',
+                    '<img src="{}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid #ddd; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" />',
                     first_color_stock.image_url.url
                 )
         return "No Image"

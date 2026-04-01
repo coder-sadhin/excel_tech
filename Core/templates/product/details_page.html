@@ -222,17 +222,20 @@
                       .then(response => response.json())
                       .then(data => {
                           if (data.status === 'conflict') {
-                              // DATA.MODAL_HTML is the 'design' you sent from Django
-                              // This line injects it at the bottom of the <body>
                               document.body.insertAdjacentHTML('beforeend', data.modal_html);
                           } else if (data.status === 'success') {
-                              // If it worked perfectly, maybe show a toast or go to cart
                               if (formData.get('buy_now')) {
                                   window.location.href = '{% url 'cart' %}';
                               } else {
                                   alert('Added to cart!'); 
                                   location.reload(); 
                               }
+                          }
+                          else if (data.status === 'error' && data.message === 'login_required') {
+                              alert('Please log in to add items to your cart.');
+                              window.location.href = '{% url 'login' %}';
+                          } else {
+                              alert('An error occurred. Please try again.');
                           }
                       })
                       .catch(error => console.error('Error:', error));
