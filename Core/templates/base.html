@@ -26,6 +26,15 @@
     <meta name="rating" content="general">
     <meta name="distribution" content="global">
     <meta name="format-detection" content="telephone=yes">
+
+    <!-- investigation tags -->
+     <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "w4vwffj6dj");
+    </script>
     
     <!-- Canonical URL -->
     <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri|slice:':-1' }}{% if request.get_full_path != '/' %}{{ request.get_full_path }}{% endif %}{% endblock %}">
