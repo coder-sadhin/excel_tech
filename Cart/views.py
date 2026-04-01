@@ -20,6 +20,7 @@ from django.contrib.contenttypes.models import ContentType
 import logging
 logger = logging.getLogger(__name__)
 from django.template.loader import render_to_string
+from django.contrib.auth.mixins import LoginRequiredMixin
 # Create your views here.
 
 class AddToCartView(View):
@@ -220,8 +221,9 @@ class AddToCartView(View):
             return redirect('cart')
         return redirect(request.META.get('HTTP_REFERER', 'home'))
 
-class CartView(View):
+class CartView(LoginRequiredMixin, View):
     template_name = 'cart/cart.html'
+    login_url = 'login'
 
     def get_context_data(self, **kwargs):
         context = {}
@@ -233,7 +235,6 @@ class CartView(View):
 
         if not self.request.user.is_authenticated:
             messages.error(self.request, "Please log in to view your cart.")
-            return redirect('login')
             context['cart_items'] = []
             context['subtotal'] = 0
             context['discount'] = 0

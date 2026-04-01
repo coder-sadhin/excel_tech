@@ -232,7 +232,6 @@
                               }
                           }
                           else if (data.status === 'error' && data.message === 'login_required') {
-                              alert('Please log in to add items to your cart.');
                               window.location.href = '{% url 'login' %}';
                           } else {
                               alert('An error occurred. Please try again.');
