@@ -1067,8 +1067,16 @@ class SearchProductsView(View):
         return None
 
     def _get_device_image(self, device):
-        # Logic to return first valid variant image or default
-        return "https://placehold.co/300x300?text=No+Image" 
+        try:
+            if hasattr(device, 'variants') and device.variants.exists():
+                for variant in device.variants.all():
+                    if hasattr(variant, 'color_stocks') and variant.color_stocks.exists():
+                        color_stock = variant.color_stocks.first()
+                        if color_stock and color_stock.image_url:
+                            return color_stock.image_url.url if hasattr(color_stock.image_url, 'url') else str(color_stock.image_url)
+        except Exception:
+            pass
+        return 'https://placehold.co/300x300?text=No+Image' 
 
     def _get_accessory_image(self, acc):
         stock = acc.color_stocks.first()
