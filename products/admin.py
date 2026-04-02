@@ -101,6 +101,22 @@ class DeviceTypeFilter(admin.SimpleListFilter):
         if self.value():
             return queryset.filter(device__device_type=self.value())
         return queryset
+    
+class DeviceTypeFilter_Admin(admin.SimpleListFilter):
+    title = 'Device Type'
+    parameter_name = 'device_type'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('20', 'Used Phone'),
+            ('13', 'Official Phone'),
+            ('1', 'Unofficial Phone'),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(device_type_id=int(self.value()))
+        return queryset
 
 @admin.register(DeviceVariant)
 class DeviceVariantAdmin(admin.ModelAdmin):
@@ -146,7 +162,7 @@ class DeviceAdmin(admin.ModelAdmin):
     form = DeviceAdminForm
 
     list_display = ('device_ref', 'brand', 'model_name', 'available', 'is_featured', 'main_image_preview', 'version')
-    list_filter = ('available', 'is_featured', DeviceTypeFilter)
+    list_filter = ('available', 'is_featured', DeviceTypeFilter_Admin)
     search_fields = ('brand', 'model_name', 'tags' , 'device_ref')
     
     inlines = [
