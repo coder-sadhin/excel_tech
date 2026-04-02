@@ -88,7 +88,7 @@ LOGGING = {
         },
         'mail_admins': {
             'level': 'ERROR',
-            'class': 'django.utils.log.AdminEmailHandler',
+            'class': 'Excel_tech.log_filters.ThrottledAdminEmailHandler',
             'filters': ['require_debug_false'],
             'formatter': 'verbose',
         },
