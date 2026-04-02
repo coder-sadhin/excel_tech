@@ -1,7 +1,7 @@
 import os
 
 from .local_settings import (
-    SECRET_KEY, DEBUG, ALLOWED_HOSTS, DB_CONFIG, STEADFAST_API,
+    SECRET_KEY, DEBUG, ALLOWED_HOSTS, DB_CONFIG, STEADFAST_API, MAINTENANCE, MAINTENANCE_END,
     TEMPLATES_DIR, STATICFILES_DIR, STATIC_DIR, MEDIA_DIR, LOGS_DIR, EMAIL_USER, EMAIL_PASSWORD, DEFAULT_EMAIL, 
 )
 from Excel_tech.logging import LOGGING
@@ -69,10 +69,15 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'Excel_tech.middleware.MaintenanceModeMiddleware',  # Custom maintenance mode middleware
     'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# mantainance mode settings
+MAINTENANCE_MODE = MAINTENANCE  # Set to True to enable maintenance mode, False to disable
+MAINTENANCE_END_TIME = MAINTENANCE_END
 
 ROOT_URLCONF = 'Excel_tech.urls'
 
