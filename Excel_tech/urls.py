@@ -13,6 +13,7 @@ urlpatterns = [
     path('user_dashboard/', include('UserDashBoard.urls')),
     path('blogs/', include('Blogs.urls')),
 ]
-
+# Add custom 404 handler
+handler404 = 'Core.views.custom_404_view'
 urlpatterns += staticfiles_urlpatterns()
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

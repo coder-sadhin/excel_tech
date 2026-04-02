@@ -27,7 +27,8 @@ DEBUG = DEBUG
 
 ALLOWED_HOSTS = ALLOWED_HOSTS
 
-
+# Add this to your settings.py
+handler404 = 'Core.views.custom_404_view'
 # Application definition
 INSTALLED_APPS = [
     'jazzmin',

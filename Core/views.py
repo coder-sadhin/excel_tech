@@ -2302,3 +2302,7 @@ class Terms_of_Service(TemplateView):
         context = super().get_context_data(**kwargs)
         context['title'] = 'Terms of Service'
         return context
+    
+    
+def custom_404_view(request, exception):
+    return render(request, '404.html', status=404)
