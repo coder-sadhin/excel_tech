@@ -173,7 +173,7 @@
             </div>
             
         </div>
-        {% if messages %}
+        {% comment %} {% if messages %}
             <div class="mt-8">
                 {% for message in messages %}
                     <div class="bg-{% if message.tags == 'success' %}green-100{% else %}red-100{% endif %} border-l-4 border-{% if message.tags == 'success' %}green-500{% else %}red-500{% endif %} p-4 mb-4">
@@ -194,9 +194,9 @@
                     </div>
                 {% endfor %}
             </div>
-        {% endif %}
+        {% endif %} {% endcomment %}
         
-        <template x-if="formError">
+        {% comment %} <template x-if="formError">
             <div class="mt-6 bg-red-50 border-l-4 border-red-500 p-4">
                 <div class="flex">
                     <div class="flex-shrink-0">
@@ -209,7 +209,48 @@
                     </div>
                 </div>
             </div>
-        </template>
+        </template> {% endcomment %}
+        <div class="mt-8" 
+    x-data="{ time: 300, active: false }"
+    x-init="
+        {% if messages %}
+            {% for message in messages %}
+                {% if 'Too many failed login attempts' in message|stringformat:'s' %}
+                    active = true;
+                    let storedEnd = localStorage.getItem('loginLockoutEnd');
+                    let now = Date.now() / 1000;
+                    if (storedEnd && parseFloat(storedEnd) > now) {
+                        time = Math.floor(parseFloat(storedEnd) - now);
+                    } else {
+                        time = 300;
+                        localStorage.setItem('loginLockoutEnd', (now + 300).toString());
+                    }
+                    let interval = setInterval(() => {
+                        if (time > 0) time--;
+                        else {
+                            clearInterval(interval);
+                            localStorage.removeItem('loginLockoutEnd');
+                            window.location.reload();
+                        }
+                    }, 1000);
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    "
+>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="bg-red-100 text-red-700 p-3 rounded mb-3">
+                <span x-show="!active">{{ message }}</span>
+
+                <span x-show="active">
+                    Too many failed login attempts. Try again in 
+                    <span x-text="Math.floor(time/60) + ':' + ('0'+(time%60)).slice(-2)"></span>
+                </span>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
     </div>
 </body>
 </html>

@@ -90,6 +90,10 @@ class RegisterView(CreateView):
 class CustomLoginView(AllauthLoginView):
     template_name = 'accounts/login.html'
     
+    def form_invalid(self, form):
+        messages.error(self.request, 'The email address and/or password you specified are not correct.')
+        return super().form_invalid(form)
+    
     # Allauth uses this method instead of get_success_url sometimes, 
     # but setting this is safer:
     def get_success_url(self):
