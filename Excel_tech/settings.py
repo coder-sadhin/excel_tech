@@ -210,8 +210,8 @@ ACCOUNT_RATE_LIMITS = {
 
 # This tells Allauth to automatically link the Google account 
 # to the existing local account if the emails match.
-SOCIALACCOUNT_ADAPTER = 'allauth.socialaccount.adapter.DefaultSocialAccountAdapter'
-
+#SOCIALACCOUNT_ADAPTER = 'allauth.socialaccount.adapter.DefaultSocialAccountAdapter'
+SOCIALACCOUNT_ADAPTER = 'accounts.adapters.MySocialAccountAdapter'
 # Crucial settings for email matching:
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
