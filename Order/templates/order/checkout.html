@@ -3,37 +3,50 @@
 {% load custom_filters %}
 
 {% block content %}
-<div class="min-h-screen bg-gradient-to-br from-gray-50 to-orange-50" x-data="{ 
-    deliveryType: '{{ any_preorder|yesno:"preorder,cod" }}',
-    paymentMethod: '',
-    combinedPaymentType: '',
-    showMobileBanking: false,
-    showBankTransfer: false,
-    showCodPayment: false,
-    walletBalance: {{ wallet_balance|floatformat:2 }},
-    total: {{ final_amount|floatformat:2 }},
-    advancePayment: {{ advance_payment|floatformat:2 }},
-    allPreorder: {{ all_preorder|yesno:"true,false" }},
-    isMobile: window.innerWidth < 768,
-    isLoading: false,
-    get effectiveTotal() {
-        if (this.deliveryType === 'cod') return 100;
-        if (this.deliveryType === 'preorder') return this.advancePayment;
-        return this.total;
-    },
-    isSuperuser: {{ user.is_superuser|yesno:"true,false" }},
-    updatePaymentFields() { 
-         if (!this.isSuperuser && this.deliveryType === 'incash') {
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-orange-50" 
+x-data="{
+        deliveryType: '{{ any_preorder|yesno:"preorder,cod" }}',
+        paymentMethod: '',
+        combinedPaymentType: '',
+        showMobileBanking: false,
+        showBankTransfer: false,
+        showCodPayment: false,
+        walletBalance: {{ wallet_balance|floatformat:2 }},
+        total: {{ final_amount|floatformat:2 }},
+        advancePayment: {{ advance_payment|floatformat:2 }},
+        codCharge: {{ cod_charge|floatformat:2 }},
+        allPreorder: {{ all_preorder|yesno:"true,false" }},
+        isSuperuser: {{ user.is_superuser|yesno:"true,false" }},
+        isLoading: false,          <!-- Added this -->
+
+        get payableNow() {
+            if (this.deliveryType === 'cod') {
+                return parseFloat(this.advancePayment).toFixed(2);
+            }
+            if (this.deliveryType === 'preorder') {
+                return parseFloat(this.advancePayment).toFixed(2);
+            }
+            return parseFloat(this.total).toFixed(2);
+        },
+
+        updatePaymentFields() {
+            if (!this.isSuperuser && this.deliveryType === 'incash') {
                 this.deliveryType = 'cod';
             }
-        this.showMobileBanking = (this.paymentMethod === 'mobile_banking' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; 
-        this.showBankTransfer = (this.paymentMethod === 'bank_transfer' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; 
-        this.showCodPayment = this.deliveryType === 'cod';
-    },
-    submitOrder() {
-        this.isLoading = true;
-    }
-}" @resize.window="isMobile = window.innerWidth < 768">
+            this.showMobileBanking = (this.paymentMethod === 'mobile_banking' ||
+                                    (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking'))
+                                    && this.deliveryType !== 'incash';
+            this.showBankTransfer = (this.paymentMethod === 'bank_transfer' ||
+                                    (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer'))
+                                    && this.deliveryType !== 'incash';
+            this.showCodPayment = this.deliveryType === 'cod';
+        },
+
+        submitOrder() {
+            this.isLoading = true;
+        }
+     }"
+     @resize.window="isMobile = window.innerWidth < 768">
     <!-- Mobile Header -->
     <div class="lg:hidden bg-white shadow-sm border-b border-gray-200 sticky top-0 z-10">
         <div class="px-4 py-3">
@@ -211,27 +224,34 @@
                             <span class="text-gray-500">Delivery Charge</span>
                             <span class="font-medium text-gray-900">BDT {{ cart.delivery_charge|floatformat:2 }}</span>
                         </div>
+                        <div x-show="deliveryType === 'cod'" class="flex justify-between text-sm font-medium">
+                            <span class="text-gray-500">COD Charge (1%):</span>
+                            <span class="text-gray-900">BDT <span x-text="codCharge"></span></span>
+                        </div>
+
                         <div class="flex justify-between text-sm">
                             <span class="text-gray-500">Discount</span>
                             <span class="font-medium text-green-600">- BDT {{ discount|floatformat:2 }}</span>
                         </div>
 
-                        <div x-show="deliveryType === 'cod'" class="flex justify-between text-sm">
-                            <span class="text-gray-500">Pay Now (COD)</span>
-                            <span class="font-medium text-gray-900">BDT {{ cart.delivery_charge|floatformat:2 }}</span>
+                        <div x-show="deliveryType === 'cod'" class="flex justify-between text-sm font-medium">
+                            <span class="text-gray-500">Pay Now (Advance)</span>
+                            <span class="text-orange-600">BDT <span x-text="payableNow"></span></span>
                         </div>
                         <div x-show="deliveryType === 'preorder'" class="flex justify-between text-sm">
                             <span class="text-gray-500">Advance Payment</span>
-                            <span class="font-medium text-gray-900">BDT {{ advance_payment|floatformat:2 }}</span>
+                            <span class="font-medium text-gray-900">BDT {{ advancePayment }}</span>
                         </div>
 
                         <div class="pt-3 sm:pt-4 border-t border-gray-100">
                             <div class="flex justify-between">
-                                <span class="text-base sm:text-lg font-medium text-gray-900">Total</span>
-                                <span 
-                                    x-text="'BDT ' + {{ final_amount|floatformat:2 }}" 
-                                    class="text-base sm:text-lg font-bold text-orange-600">
+                                <span class="text-base sm:text-lg font-medium text-gray-900">Total Payable</span>
+                                <span class="text-base sm:text-lg font-bold text-orange-600" 
+                                    x-text="'BDT ' + (deliveryType === 'cod' ? payableNow : total)">
                                 </span>
+                            </div>
+                            <div x-show="deliveryType === 'cod'" class="text-xs text-gray-500 mt-1">
+                                Remaining on delivery: BDT <span x-text="'BDT ' + (parseFloat(total) - parseFloat(payableNow)).toFixed(2)"></span>
                             </div>
                         </div>
                         <div class="pt-3 sm:pt-4 border-t border-green-100">
@@ -255,11 +275,9 @@
             <!-- Checkout Form - Mobile: Full width, Desktop: Left main content -->
             <div class="lg:col-span-7 xl:col-span-8 order-2 lg:order-1">
                 <form method="POST" action="{% url 'checkout' %}" enctype="multipart/form-data" 
-                      class="space-y-6 lg:space-y-8"
-                      @change="updatePaymentFields()"
-                      @submit="submitOrder()"
-                      x-data="{ updatePaymentFields() { this.showMobileBanking = (this.paymentMethod === 'mobile_banking' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; this.showBankTransfer = (this.paymentMethod === 'bank_transfer' || (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) && this.deliveryType !== 'incash' && this.deliveryType !== 'cod'; this.showCodPayment = this.deliveryType === 'cod'; } }" 
-                      @change="updatePaymentFields()">
+                    class="space-y-6 lg:space-y-8"
+                    @change="updatePaymentFields()"
+                    @submit="submitOrder()">
                     {% csrf_token %}
 
                     <!-- Customer Information -->
@@ -332,16 +350,13 @@
                         <div class="p-4 sm:p-6 space-y-4 sm:space-y-6">
                             <!-- COD Upfront Notice -->
                             <div x-show="deliveryType === 'cod'" 
-                                 class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 text-sm text-blue-700 border border-blue-200">
-                                <div class="flex">
-                                    <svg class="h-5 w-5 text-blue-400 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    <div>
-                                        <p class="font-medium mb-1">COD Upfront Payment Required:</p>
-                                        <p class="mt-1">Please pay BDT {{ cart.delivery_charge|floatformat:1 }} via your selected payment method to confirm Cash on Delivery.</p>
-                                    </div>
-                                </div>
+                                class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 text-sm text-blue-700 border border-blue-200">
+                                <p class="font-medium mb-1">COD Upfront Payment Required:</p>
+                                <p class="mt-1">
+                                    You need to pay <strong>BDT <span x-text="payableNow"></span></strong> now 
+                                    (Advance) and 1% COD charge added with your bill ({{ cod_charge|floatformat:2 }})
+                                </p>
+                                <p class="text-xs mt-2 text-blue-600">Remaining amount will be collected on delivery.</p>
                             </div>
 
                             <!-- Preorder Advance Notice -->
@@ -361,7 +376,7 @@
                                                 <p>{{ accessory_count }} Accessory(ies) × 100 BDT = {{ accessory_count|multiply:100|floatformat:2 }} BDT</p>
                                             {% endif %}
                                             {% if device_count > 0 or accessory_count > 0 %}
-                                                <p class="mt-2 font-medium text-blue-800">Total Advance: {{ advance_payment|floatformat:2 }} BDT</p>
+                                                <p class="mt-2 font-medium text-blue-800">Total Advance: {{ advancePayment|floatformat:2 }} BDT</p>
                                             {% else %}
                                                 <p>No advance payment required.</p>
                                             {% endif %}
@@ -426,7 +441,7 @@
                                 </div>
 
                                 <!-- Mobile Banking Fields -->
-                                <template x-if="showMobileBanking">
+                                <template x-if="showMobileBanking && deliveryType !== 'cod'">
                                     <div class="sm:col-span-2 space-y-4 sm:space-y-6">
                                         <div class="bg-orange-50 rounded-lg p-4 border border-orange-200">
                                             <h3 class="text-sm font-medium text-orange-800 mb-3 flex items-center">
@@ -511,7 +526,7 @@
                                 </template>
 
                                 <!-- Bank Transfer Fields -->
-                                <template x-if="showBankTransfer">
+                                <template x-if="showBankTransfer && deliveryType !== 'cod'">
                                     <div class="sm:col-span-2 space-y-4 sm:space-y-6">
                                         <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
                                             <h3 class="text-sm font-medium text-blue-800 mb-3 flex items-center">
@@ -591,7 +606,10 @@
                                 </template>
 
                                 <!-- COD Advance Payment Fields -->
-                                <template x-if="showCodPayment && (deliveryType === 'cod' && paymentMethod === 'mobile_banking' || paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && (combinedPaymentType === 'mobile_banking' || combinedPaymentType === 'bank_transfer')))">
+                                <!-- ==================== COD ADVANCE PAYMENT FIELDS ==================== -->
+                                <template x-if="deliveryType === 'cod' && (paymentMethod === 'mobile_banking' || paymentMethod === 'bank_transfer' || 
+                                                (paymentMethod === 'combined' && (combinedPaymentType === 'mobile_banking' || combinedPaymentType === 'bank_transfer')))">
+                                    
                                     <div class="sm:col-span-2 space-y-4 sm:space-y-6">
                                         <div class="bg-orange-50 rounded-lg p-4 border border-orange-200">
                                             <h3 class="text-sm font-medium text-orange-800 mb-3 flex items-center">
@@ -600,7 +618,9 @@
                                                 </svg>
                                                 COD Advance Payment Details
                                             </h3>
+                                            
                                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                <!-- Mobile Bank (only show for mobile banking or combined mobile) -->
                                                 <div x-show="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Bank *</label>
                                                     <select name="mobile_bank" 
@@ -611,60 +631,74 @@
                                                         {% endfor %}
                                                     </select>
                                                 </div>
+
+                                                <!-- Amount -->
                                                 <div>
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Amount *</label>
                                                     <input type="number" 
-                                                           name="pay_amount" 
-                                                           :value={{ cart.delivery_charge|floatformat:2 }}
-                                                           placeholder="0.00"
-                                                           readonly
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="pay_amount" 
+                                                        :value="payableNow"
+                                                        placeholder="0.00"
+                                                        readonly
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm font-medium">
                                                 </div>
+
+                                                <!-- Hidden wallet field -->
                                                 <div class="hidden">
                                                     <input type="text" name="pay_from_wallet" value="{{ wallet_balance }}">
                                                 </div>
+
+                                                <!-- Mobile Account Number -->
                                                 <div x-show="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Account Number *</label>
                                                     <input type="tel" 
-                                                           name="mobile_account_number" 
-                                                           placeholder="01XXXXXXXXX"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="mobile_account_number" 
+                                                        placeholder="01XXXXXXXXX"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
+
+                                                <!-- Bank Fields -->
                                                 <div x-show="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Bank Name *</label>
                                                     <input type="text" 
-                                                           name="bank_name" 
-                                                           placeholder="e.g., Dutch Bangla Bank"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="bank_name" 
+                                                        placeholder="e.g., Dutch Bangla Bank"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
+
                                                 <div x-show="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Account Holder Name *</label>
                                                     <input type="text" 
-                                                           name="account_holder_name" 
-                                                           placeholder="Full name as per bank account"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="account_holder_name" 
+                                                        placeholder="Full name as per bank account"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
+
                                                 <div x-show="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Bank Account Number *</label>
                                                     <input type="text" 
-                                                           name="bank_account_number" 
-                                                           placeholder="Account number"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="bank_account_number" 
+                                                        placeholder="Account number"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
+
+                                                <!-- Reference ID (for mobile) -->
                                                 <div x-show="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Reference ID *</label>
                                                     <input type="text" 
-                                                           name="reference_id" 
-                                                           placeholder="Transaction ID"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="reference_id" 
+                                                        placeholder="Transaction ID"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
+
+                                                <!-- Payment Receipt -->
                                                 <div class="sm:col-span-2">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Payment Receipt (Required)</label>
                                                     <input type="file" 
-                                                           name="receipt_image" 
-                                                           accept="image/*" 
-                                                           required
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
+                                                        name="receipt_image" 
+                                                        accept="image/*" 
+                                                        required
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
                                                 </div>
                                             </div>
                                         </div>
@@ -673,23 +707,23 @@
 
                                 <!-- Backend receives COD upfront amount when COD is selected -->
                                 <input type="hidden" name="cod_upfront_amount" value="100" x-show="deliveryType === 'cod'">
+
+                                
                             </div>
                         </div>
                     </div>
 
                     <!-- Submit Button -->
                     <div class="flex flex-col sm:flex-row gap-4 pt-4">
-                        <button type="submit" 
+                        <button type="submit"
                                 :disabled="isLoading"
                                 :class="isLoading ? 'opacity-75 cursor-not-allowed' : 'hover:from-orange-600 hover:to-red-600 hover:scale-105'"
                                 class="flex-1 sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-orange-500 to-red-500 text-white font-medium rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all transform shadow-lg hover:shadow-xl">
                             <span class="flex items-center justify-center">
-                                <!-- Loading Spinner -->
                                 <svg x-show="isLoading" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
-                                <!-- Success Icon (default state) -->
                                 <svg x-show="!isLoading" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                 </svg>

@@ -397,6 +397,368 @@ class CheckoutView(View):
     def render_to_response(self, context, **response_kwargs):
         return render(self.request, self.template_name, context, **response_kwargs)
 
+
+
+
+
+class CheckoutView2(View):
+    template_name = 'order/checkout.html'
+
+    def get(self, request, *args, **kwargs):
+        logger.info("CheckoutView GET request initiated by user: %s", request.user.username if request.user.is_authenticated else "Anonymous")
+        if not request.user.is_authenticated:
+            messages.error(request, "Please log in to proceed to checkout.")
+            logger.warning("Unauthenticated user attempted to access checkout.")
+            return redirect('login')
+
+        try:
+            cart = Cart.objects.prefetch_related(
+                Prefetch('items', queryset=CartItem.objects.select_related('content_type'))
+            ).get(user=request.user)
+        except Cart.DoesNotExist:
+            messages.error(request, "Your cart is empty.")
+            logger.warning("Cart not found for user: %s", request.user.username)
+            return redirect('cart')
+
+        cart_items = []
+        subtotal = Decimal('0.00')
+        advance_payment = Decimal('0.00')
+        cod_charge = Decimal('0.00')
+        any_preorder = False
+        all_preorder = True
+        device_count = 0
+        accessory_count = 0
+
+        for item in cart.items.all():
+            try:
+                if item.content_type.model == 'device':
+                    product = Device.objects.prefetch_related('variants').get(device_ref=item.object_id)
+                    variant = product.variants.get(ram=item.ram, storage=item.storage)
+                    stock = variant.color_stocks.filter(name=item.color).first().stock if variant.color_stocks.filter(name=item.color).exists() else 0
+                    stock_image = variant.color_stocks.filter(name=item.color).first().image_url if variant.color_stocks.filter(name=item.color).exists() else None
+                    device_count += item.quantity
+                else:
+                    product = Accessorise.objects.prefetch_related('color_stocks').get(device_ref=item.object_id)
+                    stock = product.color_stocks.filter(name=item.color).first().stock if product.color_stocks.filter(name=item.color).exists() else 0
+                    stock_image = product.color_stocks.filter(name=item.color).first().image_url if product.color_stocks.filter(name=item.color).exists() else None
+                    accessory_count += item.quantity
+                item_total = item.total_price
+                subtotal += item_total
+                any_preorder = any_preorder or item.is_preorder
+                all_preorder = all_preorder and item.is_preorder
+                cart_items.append({
+                    'id': item.id,
+                    'product': product,
+                    'variant': variant if item.content_type.model == 'device' else None,
+                    'color': item.color,
+                    'quantity': item.quantity,
+                    'unit_price': item.unit_price,
+                    'item_total': item_total,
+                    'is_preorder': item.is_preorder,
+                    'stock': stock,
+                    'stock_image': stock_image,
+                })
+            except (Device.DoesNotExist, Accessorise.DoesNotExist, DeviceVariant.DoesNotExist):
+                messages.error(request, f"Invalid item {item.name} in cart. Removed.")
+                item.delete()
+                continue
+
+        # Calculate advance payment: 2000 BDT per device, 100 BDT per accessory
+        advance_payment = (device_count * Decimal('2000.00')) + (accessory_count * Decimal('100.00'))
+
+        # Calculate COD charge: 1% only if COD is selected (we'll decide in POST, but show default here)
+        cod_charge = (cart.total_price - cart.delivery_charge) * Decimal('0.01')
+
+        final_amount = cart.total_price - cart.discount
+        final_amount_with_cod = cart.total_price + cod_charge   # kept for backward compatibility
+
+        cart.update_total()
+
+        try:
+            wallet = Wallet.objects.get(user=request.user)
+            wallet_balance = wallet.balance
+        except Wallet.DoesNotExist:
+            wallet_balance = Decimal('0.00')
+
+        # Filter delivery types
+        delivery_types = [
+            (value, label) for value, label in Order.Delivery_type_CHOICES
+            if (value != 'incash' or request.user.is_superuser) and (value != 'preorder' or any_preorder)
+        ]
+        if not request.user.is_superuser:
+            delivery_types = [(value, label) for value, label in delivery_types if value != 'incash']
+
+        # Filter payment methods
+        payment_methods = [
+            (value, label) for value, label in Order.PAYMENT_METHOD_CHOICES
+            if value != 'combined' or wallet_balance > 0
+        ]
+
+        context = {
+            'cart_items': cart_items,
+            'subtotal': subtotal,
+            'discount': cart.discount,
+            'cart': cart,
+            'total': cart.total_price,
+            'cod_charge': cod_charge,
+            'final_amount': final_amount,
+            'final_amount_with_cod': final_amount_with_cod,
+            'advance_payment': advance_payment,
+            'device_count': device_count,
+            'accessory_count': accessory_count,
+            'delivery_types': delivery_types,
+            'payment_methods': payment_methods,
+            'mobile_banks': Order.MOBILE_BANK_CHOICES,
+            'any_preorder': any_preorder,
+            'all_preorder': all_preorder,
+            'wallet_balance': wallet_balance
+        }
+        logger.info("Cart retrieved successfully for user: %s", request.user.username)
+        return self.render_to_response(context)
+
+    def post(self, request, *args, **kwargs):
+        logger.info("CheckoutView POST request initiated by user: %s", request.user.username if request.user.is_authenticated else "Anonymous")
+        
+        if not request.user.is_authenticated:
+            messages.error(request, "Please log in to proceed to checkout.")
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({'status': 'error', 'message': 'Please log in.'}, status=401)
+            return redirect('login')
+
+        try:
+            cart = Cart.objects.prefetch_related(
+                Prefetch('items', queryset=CartItem.objects.select_related('content_type'))
+            ).get(user=self.request.user)
+        except Cart.DoesNotExist:
+            messages.error(request, "Your cart is empty.")
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({'status': 'error', 'message': 'Cart not found.'}, status=404)
+            return redirect('cart')
+
+        # Validate form data (your original validation kept unchanged)
+        full_name = request.POST.get('full_name')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        full_address = request.POST.get('full_address')
+        notes = request.POST.get('notes')
+        delivery_type = request.POST.get('delivery_type')
+        payment_method = request.POST.get('payment_method')
+        given_amount = request.POST.get('pay_amount')
+        payment_amount = Decimal(float(given_amount) if given_amount and given_amount.replace('.', '', 1).isdigit() else 0.0)
+        combined_payment_type = request.POST.get('combined_payment_type')
+        mobile_bank = request.POST.get('mobile_bank')
+        mobile_account_number = request.POST.get('mobile_account_number')
+        reference_id = request.POST.get('reference_id')
+        bank_name = request.POST.get('bank_name')
+        account_holder_name = request.POST.get('account_holder_name')
+        bank_account_number = request.POST.get('bank_account_number')
+        receipt_image = request.FILES.get('receipt_image')
+
+        if not all([full_name, email, phone, full_address, delivery_type]):
+            messages.error(request, "All required fields must be filled.")
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({'status': 'error', 'message': 'All required fields must be filled.'}, status=400)
+            return redirect('checkout')
+
+        if delivery_type == 'incash' and not request.user.is_superuser:
+            messages.error(request, "In-store pickup is only available for superusers.")
+            return redirect('checkout')
+
+        # ... (your payment validation blocks kept unchanged) ...
+        if delivery_type not in ['cod', 'incash'] and payment_method not in [method[0] for method in Order.PAYMENT_METHOD_CHOICES]:
+            messages.error(request, "Invalid payment method.")
+            return redirect('checkout')
+
+        if payment_method in ['mobile_banking', 'cod'] and not all([mobile_bank, mobile_account_number, reference_id]):
+            messages.error(request, "Mobile banking details are required for mobile banking or COD payment.")
+            return redirect('checkout')
+
+        if payment_method == 'bank_transfer' and not all([bank_name, account_holder_name, bank_account_number, receipt_image]):
+            messages.error(request, "Bank transfer details and receipt image are required.")
+            return redirect('checkout')
+
+        if payment_method == 'combined' and combined_payment_type not in ['mobile_banking', 'bank_transfer']:
+            messages.error(request, "Combined payment type is required.")
+            return redirect('checkout')
+
+        if payment_method == 'combined' and combined_payment_type == 'mobile_banking' and not all([mobile_bank, mobile_account_number, reference_id]):
+            messages.error(request, "Mobile banking details are required for combined payment.")
+            return redirect('checkout')
+
+        if payment_method == 'combined' and combined_payment_type == 'bank_transfer' and not all([bank_name, account_holder_name, bank_account_number, receipt_image]):
+            messages.error(request, "Bank transfer details and receipt image are required for combined payment.")
+            return redirect('checkout')
+
+        # ====================== FIXED LOGIC STARTS HERE ======================
+
+        # Calculate counts and advance
+        device_count = sum(item.quantity for item in cart.items.all() if item.content_type.model == 'device')
+        accessory_count = sum(item.quantity for item in cart.items.all() if item.content_type.model == 'accessorise')
+        advance_payment = (device_count * Decimal('2000.00')) + (accessory_count * Decimal('100.00'))
+
+        # COD charge: 1% only when delivery_type is 'cod'
+        cod_charge = (
+            (cart.total_price - cart.delivery_charge) * Decimal('0.01')
+            if delivery_type == 'cod'
+            else Decimal('0.00')
+        )
+
+        final_amount = cart.total_price - cart.discount
+        final_amount_with_cod = cart.total_price + cod_charge   # kept your variable
+
+        # === Wallet Logic - Fixed to use correct required amount ===
+        wallet_amount = Decimal('0.00')
+        if payment_method in ['wallet', 'combined'] and delivery_type != 'incash':
+            try:
+                wallet = Wallet.objects.get(user=self.request.user)
+                
+                # FIXED: Use advance + cod_charge for COD/Preorder
+                if delivery_type in ['cod', 'preorder']:
+                    required_amount = advance_payment + cod_charge
+                else:
+                    required_amount = final_amount
+
+                if payment_method == 'wallet' and wallet.balance < required_amount:
+                    messages.error(request, "Insufficient wallet balance. Please select combined payment or add funds.")
+                    logger.warning("Insufficient wallet balance %s for required amount %s", wallet.balance, required_amount)
+                    return redirect('checkout')
+
+                wallet_amount = min(wallet.balance, required_amount)
+                wallet.withdraw(wallet_amount, request.user)
+
+            except Wallet.DoesNotExist:
+                messages.error(request, "Wallet not found. Please select another payment method or create a wallet.")
+                return redirect('checkout')
+
+        # === Payment Logic - Fixed ===
+        is_preorder = any(item.is_preorder for item in cart.items.all())
+        wallet_amount_calculation = wallet_amount if (payment_method in ['wallet', 'combined']) else Decimal('0.00')
+
+        if delivery_type == 'cod':
+            payment_later = True
+            payment_status = 'pending'
+            amount_paid = payment_amount + wallet_amount_calculation
+            # FIXED: amount_due calculation now considers advance + cod_charge
+            amount_due = (cart.total_price - cart.discount + cod_charge) - amount_paid
+
+        elif delivery_type == 'incash':
+            payment_later = False
+            payment_status = 'verified'
+            payment_method = "cash"
+            amount_paid = final_amount
+            amount_due = Decimal('0.00')
+            combined_payment_type = None
+            mobile_bank = mobile_account_number = reference_id = None
+            bank_name = account_holder_name = bank_account_number = receipt_image = None
+
+        elif is_preorder:
+            payment_later = False
+            payment_status = 'verified' if payment_method in ['wallet', 'combined'] and wallet_amount >= advance_payment else 'pending'
+            amount_paid = payment_amount + wallet_amount_calculation
+            amount_due = final_amount_with_cod - amount_paid
+        else:
+            payment_later = False
+            payment_status = 'verified' if payment_method == 'wallet' and wallet_amount >= final_amount else 'pending'
+            amount_paid = payment_amount + wallet_amount_calculation
+            amount_due = final_amount - amount_paid
+
+        # ====================== ORDER CREATION ======================
+        order = Order.objects.create(
+            user=self.request.user,
+            cart=cart,
+            delivery_type=delivery_type,
+            payment_method=payment_method,
+
+            mobile_bank=mobile_bank,
+            mobile_account_number=mobile_account_number,
+            reference_id=reference_id,
+            bank_name=bank_name,
+            account_holder_name=account_holder_name,
+            bank_account_number=bank_account_number,
+            receipt_image=receipt_image,
+            
+            payment_later=payment_later,
+            payment_status=payment_status,
+            order_status='delivered' if delivery_type == 'incash' else 'pending',
+
+            full_name=full_name,
+            email=email,
+            phone=phone,
+            full_address=full_address,
+            notes=notes,
+
+            pay_form_wallet=wallet_amount if (payment_method in ['wallet', 'combined']) else Decimal('0.00'),
+            amount_paid=amount_paid,
+            pay_form_mobile_bank=payment_amount if (payment_method == 'mobile_banking' or combined_payment_type == 'mobile_banking') else Decimal('0.00'),
+            pay_form_bank_transfer=payment_amount if (payment_method == 'bank_transfer' or combined_payment_type == 'bank_transfer') else Decimal('0.00'),
+            amount_due=amount_due,
+
+            total_price=cart.total_price - cart.delivery_charge,
+            total_cost=cart.total_cost,
+            delivery_charge=cart.delivery_charge,
+            coupon=cart.coupon,
+            discount_amount=cart.discount,
+            cod_charge=cod_charge,
+            advance_payment=advance_payment,          # Added for clarity (recommended)
+            final_price=final_amount_with_cod if delivery_type in ['cod', 'preorder'] else final_amount
+        )
+
+        # Create OrderItems (unchanged)
+        for item in cart.items.all():
+            brand = item.product.brand if item.content_type.model == 'device' else (item.product.features.brand if hasattr(item.product, 'features') and item.product.features else None)
+            OrderItem.objects.create(
+                order=order,
+                content_type=item.content_type,
+                object_id=item.object_id,
+                product=item.product,
+                variant=item.variant,
+                product_name=item.name,
+                model_name=item.model,
+                brand=brand,
+                quantity=item.quantity,
+                color=item.color,
+                unit_price=item.unit_price,
+                original_price=item.original_price,
+                cost_price=item.unit_price,
+                total_price=item.total_price,
+                total_cost=item.total_original_price
+            )
+
+        # Clear cart
+        cart.clear_cart()
+        post_save.send(sender=Order, instance=order, created=True, update_fields=None, raw=False)
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Order placed successfully.',
+                'cart_count': 0,
+                'order_ref': order.order_ref
+            })
+
+        messages.success(request, f"Order #{order.order_ref} placed successfully!")
+        return redirect('order_confirmation', order_ref=order.order_ref)
+
+    def render_to_response(self, context, **response_kwargs):
+        return render(self.request, self.template_name, context, **response_kwargs)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class OrderView(View):
     template_name = 'order/order_detail.html'
 
