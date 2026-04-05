@@ -87,6 +87,7 @@ class AccessoryColorStockAdmin(admin.ModelAdmin):
     search_fields = ('accessory__name', 'name', 'accessory__device_ref')
     readonly_fields = ('image_preview', 'created_at', 'updated_at')
     list_per_page = 25
+    ordering = ('-stock',)
     
     def image_preview(self, obj):
         if obj.image_url:
