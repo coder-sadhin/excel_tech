@@ -78,55 +78,77 @@
   <div 
     class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col lg:flex-row lg:space-x-8 space-y-6 lg:space-y-0"
     x-data="{
-        activeImage: '',
+      activeImage: '',
+      switching: false,
+      
+      // === DEFAULT COLOR LOGIC: Select color with MAX stock ===
+      selectedColor: '',
+      selectedModel: '', 
+      quantity: 1,
 
-        switching: false,
-        selectedColor: '{{ default_color|default:'unknown' }}',
-        selectedModel: '', 
-        quantity: 1,
-        colorImages: {
-            {% for color_stock in accessory.color_stocks.all %}
-                '{{ color_stock.name }}': '{% if color_stock.image_url %}{{ color_stock.image_url.url }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400{% endif %}'{% if not forloop.last %},{% endif %}
-            {% endfor %}
-        },
-        colorStocks: [
-            {% for color_stock in accessory.color_stocks.all %}
-                { 
-                  color: '{{ color_stock.name}}', 
-                  stock: {{ color_stock.stock|default:0 }} ,
-                  price: {{ color_stock.final_p_bdt|default:0.0 }},
-                }{% if not forloop.last %},{% endif %}
-            {% endfor %}
-        ],
-        init() {
-            this.activeImage = this.colorImages[this.selectedColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
-            console.log('Color Images:', this.colorImages);
-            console.log('Selected Color:', this.selectedColor);
-            console.log('Active Image:', this.activeImage);
-            this.$watch('selectedColor', (newColor) => {
-                this.activeImage = this.colorImages[newColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
-                console.log('Color changed to:', newColor, 'New Image:', this.activeImage);
-            });
+      colorImages: {
+          {% for color_stock in accessory.color_stocks.all %}
+              '{{ color_stock.name }}': '{% if color_stock.image_url %}{{ color_stock.image_url.url }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400{% endif %}'{% if not forloop.last %},{% endif %}
+          {% endfor %}
+      },
+      colorStocks: [
+          {% for color_stock in accessory.color_stocks.all %}
+              { 
+                color: '{{ color_stock.name}}', 
+                stock: {{ color_stock.stock|default:0 }},
+                price: {{ color_stock.final_p_bdt|default:0.0 }}
+              }{% if not forloop.last %},{% endif %}
+          {% endfor %}
+      ],
 
-            // ✅ Optional: Set default selected model (first one, etc.)
-            const firstModel = document.querySelector('.model-btn')?.dataset?.model;
-            if (firstModel) {
-                this.selectedModel = firstModel;
-                console.log('Default Selected Model:', this.selectedModel);
-            }
-        },
-        getColorStock(color) {
-            const found = this.colorStocks.find(cs => cs.color === color);
-            console.log('Looking for color:', color, 'Found:', found);
-            return found ? found.stock : 0;
-        },
-        getVariantPrice() {
+      init() {
+          // === NEW LOGIC: Select color with highest stock ===
+          if (this.colorStocks && this.colorStocks.length > 0) {
+              let maxStock = -1;
+              let defaultColor = '';
+
+              this.colorStocks.forEach(cs => {
+                  if (cs.stock > maxStock) {
+                      maxStock = cs.stock;
+                      defaultColor = cs.color;
+                  }
+              });
+
+              this.selectedColor = defaultColor || this.colorStocks[0].color;
+          } else {
+              this.selectedColor = '{{ default_color|default:'unknown' }}';
+          }
+
+          this.activeImage = this.colorImages[this.selectedColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+
+          console.log('Default color selected (highest stock):', this.selectedColor);
+          console.log('Stock:', maxStock);
+
+          this.$watch('selectedColor', (newColor) => {
+              this.activeImage = this.colorImages[newColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+              console.log('Color changed to:', newColor, 'New Image:', this.activeImage);
+          });
+
+          // Set default model
+          const firstModel = document.querySelector('.model-btn')?.dataset?.model;
+          if (firstModel) {
+              this.selectedModel = firstModel;
+          }
+      },
+
+      getColorStock(color) {
+          const found = this.colorStocks.find(cs => cs.color === color);
+          return found ? found.stock : 0;
+      },
+
+      getVariantPrice() {
           const found = this.colorStocks.find(cs => cs.color === this.selectedColor);
           return found ? Number(found.price) : 'N/A';
-        },
-        discount: {{ accessory.discount|default:0 }}
-    }"
-  >
+      },
+
+      discount: {{ accessory.discount|default:0 }}
+  }"
+>
 
 
     <!-- Product Images -->
