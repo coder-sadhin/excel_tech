@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.db.models import Sum
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from django.contrib.admin.views.main import ChangeList
 from django import forms
 from .models import (
     ColorStock,
@@ -118,26 +119,46 @@ class DeviceTypeFilter_Admin(admin.SimpleListFilter):
             return queryset.filter(device_type_id=int(self.value()))
         return queryset
 
+
+class DeviceVariantChangeList(ChangeList):
+    """Custom ChangeList to safely handle ordering by annotated field"""
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        # Re-apply the annotation here (in case it was stripped)
+        qs = qs.annotate(_total_stock=Sum('color_stocks__stock'))
+        
+        # Apply default ordering safely
+        if not request.GET.get('o'):  # if no user sorting is applied
+            return qs.order_by('-_total_stock')
+        return qs
+
 @admin.register(DeviceVariant)
 class DeviceVariantAdmin(admin.ModelAdmin):
     list_display = ('get_device_ref', 'device', 'ram', 'storage', 'price', 'total_stock', 'main_image_preview')
-    list_filter = ('device__device_ref',DeviceTypeFilter)
+    list_filter = ('device__device_ref', DeviceTypeFilter)
     search_fields = ('device__device_ref', 'device__model_name', 'ram', 'storage')
     inlines = [ColorStockInline]
 
-    def get_device_ref(self, obj):
-        """Display the device reference number."""
-        return obj.device.device_ref
-    get_device_ref.short_description = 'Device Ref'
-    get_device_ref.admin_order_field = 'device__device_ref'  # Allows column to be sortable
+    def get_changelist(self, request, **kwargs):
+        return DeviceVariantChangeList
 
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(_total_stock=Sum('color_stocks__stock'))
+
+    def get_device_ref(self, obj):
+        return obj.device.device_ref if obj.device else ''
+    get_device_ref.short_description = 'Device Ref'
+    get_device_ref.admin_order_field = 'device__device_ref'
+
+    @admin.display(
+        description='Total Stock',
+        ordering='_total_stock'   # Makes the column header clickable
+    )
     def total_stock(self, obj):
-        """Display the total stock across all color stocks for this variant."""
-        return obj.color_stocks.aggregate(total=Sum('stock'))['total'] or 0
-    total_stock.short_description = 'Total Stock'
-    
+        return getattr(obj, '_total_stock', 0) or 0
+
     def main_image_preview(self, obj):
-        """Display the main image from the first color stock."""
         first_color_stock = obj.color_stocks.first()
         if first_color_stock and first_color_stock.image_url:
             return format_html(
