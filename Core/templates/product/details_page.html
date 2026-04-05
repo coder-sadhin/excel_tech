@@ -1,13 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block meta_title %}{{ device.brand }} {{ device.model_name }} - Buy at Excel Tech{% endblock %}
-{% block meta_description %}{{ device.short_description|default:"Shop premium smartphones at Excel Tech Bangladesh." }}{% endblock %}
-
-{% block og_title %}{{ device.brand }} {{ device.model_name }} - {{ product_type }} | Excel Tech Bangladesh{% endblock %}
-{% block og_description %}{{ device.short_description|default:"Original {{ product_type }} with warranty. Best price in Bangladesh with fast delivery." }}{% endblock %}
-{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}
-
 {% block og_meta %}
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Excel Tech Bangladesh">
@@ -22,8 +15,6 @@
     <meta property="og:locale" content="en_US">
 {% endblock og_meta %}
 
-{% block twitter_title %}{{ device.brand }} {{ device.model_name }} - Excel Tech{% endblock %}
-{% block twitter_description %}{{ device.short_description|default:"Genuine product with fast delivery." }}{% endblock %}
 
 {% block content %}
 <style>

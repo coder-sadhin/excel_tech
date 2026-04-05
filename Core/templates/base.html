@@ -880,7 +880,14 @@
 <div id="whatsapp-widget" class="fixed bottom-6 right-6 z-50 flex items-end gap-3">
 
     <!-- Chat Bubble -->
-    <div id="chat-bubble" class="hidden bg-white text-gray-800 px-5 py-3 rounded-2xl rounded-br-none shadow-xl text-sm max-w-[270px] leading-tight opacity-0 transition-all duration-300">
+    <div id="chat-bubble" class="hidden bg-white text-gray-800 px-5 py-3 rounded-2xl rounded-br-none shadow-xl text-sm max-w-[270px] leading-tight relative opacity-0 transition-all duration-300">
+        <span id="bubble-text"></span>
+        
+        <!-- Close Button -->
+        <button id="bubble-close" 
+                class="absolute -top-2 -right-2 bg-gray-200 hover:bg-gray-300 text-gray-600 w-5 h-5 flex items-center justify-center rounded-full text-xs shadow transition-colors">
+            ✕
+        </button>
     </div>
 
     <!-- WhatsApp Icon Button -->
@@ -898,27 +905,67 @@ function initializeWhatsAppWidget() {
     const isProductDetail = pathname.includes('/device/') || pathname.includes('/accessory/');
 
     const bubble = document.getElementById('chat-bubble');
+    const bubbleText = document.getElementById('bubble-text');
+    const closeBtn = document.getElementById('bubble-close');
+    const whatsappBtn = document.getElementById('whatsapp-btn');
 
     // Set bubble text
-    bubble.textContent = isProductDetail 
+    bubbleText.textContent = isProductDetail 
         ? "Hello, want to inquire more?" 
         : "Hello, how can I assist you today?";
 
-    // Show bubble after 10 seconds
-    setTimeout(() => {
+    // Common Hover Effect for ALL pages
+    whatsappBtn.addEventListener('mouseenter', () => {
         bubble.classList.remove('hidden');
-        setTimeout(() => { bubble.style.opacity = '1'; }, 100);
-    }, 10000);
+        setTimeout(() => { bubble.style.opacity = '1'; }, 10);
+    });
 
-    // WhatsApp click handler
-    document.getElementById('whatsapp-btn').addEventListener('click', function(e) {
+    whatsappBtn.addEventListener('mouseleave', () => {
+        bubble.style.opacity = '0';
+        setTimeout(() => {
+            if (bubble.style.opacity === '0') bubble.classList.add('hidden');
+        }, 300);
+    });
+
+    // ==================== Close Button Behavior ====================
+    closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        bubble.style.opacity = '0';
+        setTimeout(() => bubble.classList.add('hidden'), 300);
+
+        // Only remember close on non-detail pages
+        if (!isProductDetail) {
+            localStorage.setItem('whatsapp_bubble_closed', 'true');
+        }
+    });
+
+    // ==================== Auto Show Logic ====================
+    if (isProductDetail) {
+        // Detail pages: Always auto-show after 10s
+        setTimeout(() => {
+            bubble.classList.remove('hidden');
+            setTimeout(() => { bubble.style.opacity = '1'; }, 100);
+        }, 10000);
+    } 
+    else {
+        // Other pages: Auto-show only if not previously closed
+        const hasClosed = localStorage.getItem('whatsapp_bubble_closed') === 'true';
+        if (!hasClosed) {
+            setTimeout(() => {
+                bubble.classList.remove('hidden');
+                setTimeout(() => { bubble.style.opacity = '1'; }, 100);
+            }, 10000);
+        }
+    }
+
+    // ==================== WhatsApp Click Handler ====================
+    whatsappBtn.addEventListener('click', function(e) {
         e.preventDefault();
 
         const phone = "8801829789998";
         let message = "";
 
         if (isProductDetail) {
-            // Read from meta tags (most reliable)
             const productName = document.querySelector('meta[name="product-name"]')?.content || 
                                "{{ product_name|escapejs }}" || "this product";
 
@@ -939,12 +986,6 @@ function initializeWhatsAppWidget() {
 
 window.addEventListener('load', initializeWhatsAppWidget);
 </script>
-
-
-
-
-
-
 
 
 
