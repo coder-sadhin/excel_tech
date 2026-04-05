@@ -75,6 +75,16 @@
     {% if request.scheme == 'https' %}
     <meta property="og:image:secure_url" content="{% if og_image_url %}{{ og_image_url }}{% else %}https://{{ request.get_host }}{% static 'images/og.jpg' %}{% endif %}">
     {% endif %}
+    {% block og_meta %}
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Excel Tech Bangladesh">
+        <meta property="og:title" content="Excel Tech Bangladesh - Premium Mobile Phones & Accessories">
+        <meta property="og:description" content="Shop latest smartphones, accessories and tech gadgets in Bangladesh.">
+        <meta property="og:url" content="{{ request.build_absolute_uri }}">
+        <meta property="og:image" content="{% static 'images/og.jpg' %}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+    {% endblock og_meta %}
     <meta property="og:image:alt" content="{% if og_image_alt %}{{ og_image_alt }}{% else %}Excel Tech{% endif %}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">

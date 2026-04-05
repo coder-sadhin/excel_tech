@@ -1,15 +1,28 @@
 {% extends "base.html" %} 
 {% load accessory_filters %}
-{% block meta_title %}{{ accessory.name }} – Buy at Excel Tech{% endblock %}
-{% block meta_description %}{{ accessory.description|default:"Shop premium accessories at Excel Tech Bangladesh." }}{% endblock %}
+{% block meta_title %}{{ accessory.brand }} {{ accessory.name }} – Buy at Excel Tech{% endblock %}
+{% block meta_description %}{{ accessory.description|default:"Shop premium mobile accessories at Excel Tech Bangladesh. Genuine products with fast delivery." }}{% endblock %}
 
-{% block og_title %}{{ accessory.name }} – Excel Tech{% endblock %}
-{% block og_description %}{{ accessory.description|default:"Genuine accessories, fast delivery across Bangladesh." }}{% endblock %}
+{% block og_title %}{{ accessory.brand }} {{ accessory.name }} – Accessory | Excel Tech Bangladesh{% endblock %}
+{% block og_description %}{{ accessory.description|default:"High-quality {{ accessory.name }} accessory. Original product, best price in Bangladesh with fast delivery." }}{% endblock %}
 {% block og_url %}{{ request.build_absolute_uri }}{% endblock %}
 
-{% block twitter_title %}{{ accessory.name }} – Excel Tech{% endblock %}
+{% block og_meta %}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Excel Tech Bangladesh">
+    
+    <meta property="og:title" content="{% block og_title %}{{ accessory.brand }} {{ accessory.name }} – Accessory | Excel Tech Bangladesh{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ accessory.description|default:"High-quality accessory with fast delivery across Bangladesh." }}{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    <meta property="og:image" content="{{ og_image_url }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ accessory.brand }} {{ accessory.name }}">
+    <meta property="og:locale" content="en_US">
+{% endblock og_meta %}
+
+{% block twitter_title %}{{ accessory.brand }} {{ accessory.name }} - Excel Tech{% endblock %}
 {% block twitter_description %}{{ accessory.description|default:"Genuine accessories, fast delivery across Bangladesh." }}{% endblock %}
-{% block content %}
 
 <style>
   /* Shine sweep animation */

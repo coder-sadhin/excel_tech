@@ -68,8 +68,10 @@ class AccessoryDetailView(View):
             'og_image_url': og_image_url,  # Dynamic OG/Twitter image
             'og_image_alt': og_image_alt,  # Alt text for accessibility
 
+            # ==================== WHATSAPP CONTEXT ====================
             'product_name': f"{accessory.name or ''}".strip(),
             'product_type': accessory.device_type.name if accessory.device_type else 'Accessory',
+            # ===========================================================
         }
         
         return render(request, self.template_name, context)
