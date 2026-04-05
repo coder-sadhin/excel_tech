@@ -1,25 +1,40 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
-from allauth.exceptions import ImmediateHttpResponse
 from django.contrib.auth import get_user_model
-from allauth.socialaccount.models import SocialLogin
+import uuid
 
 User = get_user_model()
 
+
 class MySocialAccountAdapter(DefaultSocialAccountAdapter):
+
     def pre_social_login(self, request, sociallogin):
         """
         Automatically connect social account to existing user by email.
         """
-        if sociallogin.is_existing:  # Already connected
+        if sociallogin.is_existing:
             return
 
-        email = sociallogin.email_addresses[0].email if sociallogin.email_addresses else None
+        email = sociallogin.account.extra_data.get('email')
         if not email:
             return
 
         try:
             user = User.objects.get(email=email)
-            # Connect the social account to the existing user
             sociallogin.connect(request, user)
         except User.DoesNotExist:
-            pass  # Normal signup flow
+            pass
+
+
+    def save_user(self, request, sociallogin, form=None):
+        """
+        🔥 CRITICAL FIX: Ensure username is ALWAYS set
+        """
+        user = sociallogin.user
+
+        # Always generate a unique username
+        user.username = f"user_{uuid.uuid4().hex[:12]}"
+
+        user.save()
+        sociallogin.save(request)
+
+        return user
