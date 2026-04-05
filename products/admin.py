@@ -4,6 +4,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.contrib.admin.views.main import ChangeList
 from django import forms
+from django.db.models.functions import Coalesce
 from .models import (
     ColorStock,
     Device,
@@ -121,46 +122,88 @@ class DeviceTypeFilter_Admin(admin.SimpleListFilter):
 
 
 class DeviceVariantChangeList(ChangeList):
+    """Custom ChangeList with annotation + safe default ordering"""
+
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.annotate(_total_stock=Sum('color_stocks__stock'))
+
+        # Annotate total stock
+        qs = qs.annotate(
+            _total_stock=Coalesce(Sum('color_stocks__stock'), 0)
+        )
+
+        # ✅ Use request.GET instead of get_ordering (safer)
+        if 'o' not in request.GET:
+            qs = qs.order_by('-_total_stock')
+
+        return qs
 
 
 @admin.register(DeviceVariant)
 class DeviceVariantAdmin(admin.ModelAdmin):
     list_display = (
-        'get_device_ref', 'device', 'ram', 'storage',
-        'price', 'total_stock', 'main_image_preview'
+        'get_device_ref',
+        'device',
+        'ram',
+        'storage',
+        'price',
+        'total_stock',
+        'main_image_preview'
     )
-    list_filter = ('device__device_ref', DeviceTypeFilter)
-    search_fields = ('device__device_ref', 'device__model_name', 'ram', 'storage')
+
+    list_filter = (
+        'device__device_ref',
+        DeviceTypeFilter
+    )
+
+    search_fields = (
+        'device__device_ref',
+        'device__model_name',
+        'ram',
+        'storage'
+    )
+
     inlines = [ColorStockInline]
-    ordering = ('-_total_stock',)  # ✅ THIS FIXES DEFAULT SORT
 
     def get_changelist(self, request, **kwargs):
         return DeviceVariantChangeList
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.annotate(_total_stock=Sum('color_stocks__stock'))
+
+        # Must annotate here too
+        return qs.annotate(
+            _total_stock=Coalesce(Sum('color_stocks__stock'), 0)
+        )
+
+    # -----------------------------
+    # Custom Columns
+    # -----------------------------
 
     def get_device_ref(self, obj):
         return obj.device.device_ref if obj.device else ''
     get_device_ref.short_description = 'Device Ref'
     get_device_ref.admin_order_field = 'device__device_ref'
 
-    @admin.display(description='Total Stock', ordering='_total_stock')
+    @admin.display(
+        description='Total Stock',
+        ordering='_total_stock'
+    )
     def total_stock(self, obj):
-        return getattr(obj, '_total_stock', 0) or 0
+        return getattr(obj, '_total_stock', 0)
 
     def main_image_preview(self, obj):
         first_color_stock = obj.color_stocks.first()
+
         if first_color_stock and first_color_stock.image_url:
             return format_html(
                 '<img src="{}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;" />',
                 first_color_stock.image_url.url
             )
+
         return "No Image"
+
+    main_image_preview.short_description = "Main Image"
 
 class DeviceAdminForm(forms.ModelForm):
     class Meta:
