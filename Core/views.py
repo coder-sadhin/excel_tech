@@ -2305,4 +2305,5 @@ class Terms_of_Service(TemplateView):
     
     
 def custom_404_view(request, exception):
-    return render(request, '404.html', status=404)
+    # return render(request, '404.html', status=404)
+    return redirect('home')
