@@ -225,6 +225,8 @@ class ColorStockAdmin(admin.ModelAdmin):
     search_fields = ('variant__device__model_name', 'name')
     fields = ('variant', 'name', 'stock', 'image_url', 'image_preview')
     readonly_fields = ('image_preview',)
+
+    ordering = ('-stock',)  # Default ordering by stock descending
     
     def image_preview(self, obj):
         """Display a preview of the color stock image."""
