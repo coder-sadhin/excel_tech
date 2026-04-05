@@ -131,18 +131,18 @@
   </div>
 </section>
 
-{% if power_banks %}
-<!-- Power Bank Section -->
-<section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-blue-50">
+{% if camera_lenses %}
+<!-- Camera Lens Section -->
+<section class="py-6 sm:py-8 lg:py-10 bg-gradient-to-br from-gray-50 to-indigo-50">
   <div class="container mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-8 sm:mb-12 lg:mb-16">
-      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Power Banks</h2>
-      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Protect your device with our premium power banks</p>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 mb-3 sm:mb-4">Camera Lenses</h2>
+      <p class="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">Capture every moment with our high-quality camera lenses</p>
     </div>
     
-    <!-- Include Power Bank Template with filtered data -->
-    {% with devices=power_banks %}
-      {% include 'file/power_banks.html' %}
+    <!-- Include Camera Lens Template with filtered data -->
+    {% with camera_lenses=camera_lenses %}
+      {% include 'file/camera_lenses.html' %}
     {% endwith %}
   </div>
 </section>

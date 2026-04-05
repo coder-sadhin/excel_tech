@@ -95,6 +95,26 @@ class HomeView(TemplateView):
                 output_field=IntegerField()
             )
         ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
+
+
+        camera_lenses = Accessorise.objects.filter(
+            available=True,
+            device_type__name__iexact='Camera Lens',
+        ).select_related(
+            'device_type'
+        ).prefetch_related(
+            'color_stocks',
+            'features'
+        ).annotate(
+            total_stock=Sum('color_stocks__stock'),
+            stock_priority=Case(
+                When(total_stock__gte=10, then=1),  # High stock (10+)
+                When(total_stock__gte=5, then=2),   # Medium stock (5-9)
+                When(total_stock__gte=1, then=3),   # Low stock (1-4)
+                default=4,  # Out of stock (shouldn't appear due to filter)
+                output_field=IntegerField()
+            )
+        ).distinct().order_by('stock_priority', '-total_stock', '-created_at')[:4]
         
         
         power_banks = Accessorise.objects.filter(
@@ -409,6 +429,7 @@ class HomeView(TemplateView):
         context['devices'] = combined_items
         context['screen_protectors'] = screen_protectors 
         context['mobile_covers'] = mobile_covers
+        context['camera_lenses'] = camera_lenses
         context['power_banks'] = power_banks
         context['laptops'] = laptops
         context['fitness_wearables'] = fitness_wearables

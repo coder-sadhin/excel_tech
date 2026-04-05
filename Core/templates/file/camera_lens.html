@@ -1,0 +1,48 @@
+<!-- Camera Lenses Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-8">
+    {% for item in camera_lenses %}
+        <a href="{% url 'accessory_detail' item.device_ref %}" class="block bg-white rounded-xl sm:rounded-2xl shadow-lg group overflow-hidden border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+            <!-- Product Image -->
+            <div class="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+                {% if item.color_stocks.first.image_url %}
+                <figure class="relative w-full h-full flex items-center justify-center">
+                    <img 
+                        src="{{ item.color_stocks.first.image_url.url }}" 
+                        alt="{{ item.name }}" 
+                        class="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                    >
+                </figure>
+                {% else %}
+                    <div class="w-full h-32 sm:h-40 lg:h-48 bg-gray-200 flex items-center justify-center">
+                        <i class="fas fa-camera text-4xl sm:text-5xl lg:text-6xl text-gray-400"></i>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Product Info -->
+            {% with item=item %}
+                {% include 'file/helper_product_info.html' %}
+            {% endwith %}
+        </a>
+    {% endfor %}
+</div>
+
+<!-- Empty State -->
+{% if not camera_lenses %}
+    <div class="text-center py-12">
+        <div class="mb-4">
+            <i class="fas fa-camera text-6xl text-gray-300"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-600 mb-2">No Camera Lenses Available</h3>
+        <p class="text-gray-500 text-sm">Check back soon for new camera lens arrivals!</p>
+    </div>
+{% endif %}
+
+<!-- View All Button -->
+<div class="text-center mt-8 sm:mt-12">
+    <a href="{% url 'all_products' %}?category=12" class="inline-flex items-center bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-medium shadow-lg text-sm sm:text-base transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+        View All Camera Lenses
+        <i class="fas fa-arrow-right ml-2 transition-transform duration-300 group-hover:translate-x-1"></i>
+    </a>
+</div>
