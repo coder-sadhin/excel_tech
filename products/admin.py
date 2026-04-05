@@ -121,23 +121,21 @@ class DeviceTypeFilter_Admin(admin.SimpleListFilter):
 
 
 class DeviceVariantChangeList(ChangeList):
-    """Custom ChangeList to safely handle ordering by annotated field"""
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        # Re-apply the annotation here (in case it was stripped)
-        qs = qs.annotate(_total_stock=Sum('color_stocks__stock'))
-        
-        # Apply default ordering safely
-        if not request.GET.get('o'):  # if no user sorting is applied
-            return qs.order_by('-_total_stock')
-        return qs
+        return qs.annotate(_total_stock=Sum('color_stocks__stock'))
+
 
 @admin.register(DeviceVariant)
 class DeviceVariantAdmin(admin.ModelAdmin):
-    list_display = ('get_device_ref', 'device', 'ram', 'storage', 'price', 'total_stock', 'main_image_preview')
+    list_display = (
+        'get_device_ref', 'device', 'ram', 'storage',
+        'price', 'total_stock', 'main_image_preview'
+    )
     list_filter = ('device__device_ref', DeviceTypeFilter)
     search_fields = ('device__device_ref', 'device__model_name', 'ram', 'storage')
     inlines = [ColorStockInline]
+    ordering = ('-_total_stock',)  # ✅ THIS FIXES DEFAULT SORT
 
     def get_changelist(self, request, **kwargs):
         return DeviceVariantChangeList
@@ -151,10 +149,7 @@ class DeviceVariantAdmin(admin.ModelAdmin):
     get_device_ref.short_description = 'Device Ref'
     get_device_ref.admin_order_field = 'device__device_ref'
 
-    @admin.display(
-        description='Total Stock',
-        ordering='_total_stock'   # Makes the column header clickable
-    )
+    @admin.display(description='Total Stock', ordering='_total_stock')
     def total_stock(self, obj):
         return getattr(obj, '_total_stock', 0) or 0
 
@@ -166,7 +161,6 @@ class DeviceVariantAdmin(admin.ModelAdmin):
                 first_color_stock.image_url.url
             )
         return "No Image"
-    main_image_preview.short_description = "Main Image"
 
 class DeviceAdminForm(forms.ModelForm):
     class Meta:
