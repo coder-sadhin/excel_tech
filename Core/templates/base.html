@@ -850,7 +850,7 @@
     </div>
 
     <!-- WhatsApp Button -->
-    <div class="whatsapp-btn">
+    {% comment %} <div class="whatsapp-btn">
         <a href="https://api.whatsapp.com/send/?phone=8801829789998&text=Hello!%20I%20need%20help!" 
            target="_blank"
            class="bg-green-500 hover:bg-green-600 text-white p-3 md:p-4 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 ease-in-out hover:scale-110 hover:shadow-xl">
@@ -858,7 +858,97 @@
                 <path d="M12 0C5.383 0 0 5.383 0 12c0 2.023.511 4.018 1.484 5.766L0 24l6.531-1.469A11.94 11.94 0 0 0 12 24c6.617 0 12-5.383 12-12S18.617 0 12 0zm5.348 16.118c-.236.666-1.296 1.283-1.815 1.36-.492.07-1.138.1-1.84-.14-.424-.14-1.087-.357-1.998-.826-3.518-1.821-5.819-4.928-6.008-5.152-.173-.214-1.435-1.75-1.435-3.347 0-1.6.894-2.385 1.21-2.717.317-.333.693-.416.924-.416h.707c.23 0 .538-.045.825.63.317.723 1.08 2.507 1.172 2.69.092.184.154.4.03.646-.123.246-.184.4-.369.615-.184.215-.385.48-.553.646-.184.185-.377.385-.162.769.215.385.954 1.577 2.05 2.555 1.41 1.26 2.589 1.652 2.982 1.846.396.193.615.162.846-.092.23-.255.974-1.135 1.23-1.524.256-.385.492-.307.815-.184.324.123 2.076.977 2.435 1.154.359.178.604.26.707.4.092.138.092.717-.143 1.383z"/>
             </svg>
         </a>
+    </div> {% endcomment %}
+
+
+
+
+
+
+
+<!-- WhatsApp Widget -->
+<div id="whatsapp-widget" class="fixed bottom-6 right-6 z-50 flex items-end gap-3">
+
+    <!-- Chat Bubble -->
+    <div id="chat-bubble" class="hidden bg-white text-gray-800 px-5 py-3 rounded-2xl rounded-br-none shadow-xl text-sm max-w-[270px] leading-tight opacity-0 transition-all duration-300">
     </div>
+
+    <!-- WhatsApp Icon Button -->
+    <a id="whatsapp-btn" href="#" 
+       class="bg-green-500 hover:bg-green-600 text-white p-4 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-xl">
+        <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
+            <path d="M12 0C5.383 0 0 5.383 0 12c0 2.023.511 4.018 1.484 5.766L0 24l6.531-1.469A11.94 11.94 0 0 0 12 24c6.617 0 12-5.383 12-12S18.617 0 12 0zm5.348 16.118c-.236.666-1.296 1.283-1.815 1.36-.492.07-1.138.1-1.84-.14-.424-.14-1.087-.357-1.998-.826-3.518-1.821-5.819-4.928-6.008-5.152-.173-.214-1.435-1.75-1.435-3.347 0-1.6.894-2.385 1.21-2.717.317-.333.693-.416.924-.416h.707c.23 0 .538-.045.825.63.317.723 1.08 2.507 1.172 2.69.092.184.154.4.03.646-.123.246-.184.4-.369.615-.184.215-.385.48-.553.646-.184.185-.377.385-.162.769.215.385.954 1.577 2.05 2.555 1.41 1.26 2.589 1.652 2.982 1.846.396.193.615.162.846-.092.23-.255.974-1.135 1.23-1.524.256-.385.492-.307.815-.184.324.123 2.076.977 2.435 1.154.359.178.604.26.707.4.092.138.092.717-.143 1.383z"/>
+        </svg>
+    </a>
+</div>
+
+<script>
+function initializeWhatsAppWidget() {
+    const pathname = window.location.pathname.toLowerCase();
+    const isProductDetail = pathname.includes('/device/') || pathname.includes('/accessory/');
+
+    const bubble = document.getElementById('chat-bubble');
+
+    // Set bubble text
+    bubble.textContent = isProductDetail 
+        ? "Hello, want to inquire more?" 
+        : "Hello, how can I assist you today?";
+
+    // Show bubble after 10 seconds
+    setTimeout(() => {
+        bubble.classList.remove('hidden');
+        setTimeout(() => { bubble.style.opacity = '1'; }, 100);
+    }, 10000);
+
+    // WhatsApp click handler
+    document.getElementById('whatsapp-btn').addEventListener('click', function(e) {
+        e.preventDefault();
+
+        const phone = "8801829789998";
+        let message = "";
+
+        if (isProductDetail) {
+            // Read from meta tags (most reliable)
+            const productName = document.querySelector('meta[name="product-name"]')?.content || 
+                               "{{ product_name|escapejs }}" || "this product";
+
+            const productType = document.querySelector('meta[name="product-type"]')?.content || 
+                               "{{ product_type|escapejs }}" || "Device";
+
+            message = `Hi, I want to know about ${productType} ${productName}`;
+        } else {
+            message = "Hi, I need your help";
+        }
+
+        message += `\n\nPage: ${window.location.href}`;
+
+        const whatsappURL = `https://api.whatsapp.com/send/?phone=${phone}&text=${encodeURIComponent(message)}`;
+        window.open(whatsappURL, '_blank');
+    });
+}
+
+window.addEventListener('load', initializeWhatsAppWidget);
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
 
     <!-- Footer -->
     {% include 'file/Footer.html' %}

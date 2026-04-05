@@ -251,6 +251,13 @@ class ProductDetailView(DetailView):
             except Exception as e:
                 logger.warning(f"Error fetching related devices: {str(e)}")
                 context['related_devices'] = []
+
+            context['product_name'] = f"{device.brand} {device.model_name}".strip()
+            # Get device_type safely
+            if hasattr(device, 'device_type') and device.device_type:
+                context['product_type'] = device.device_type.name  # This is what you want
+            else:
+                context['product_type'] = "Device"
             
             # Performance log (fixed indentation)
             duration = time.time() - start_time
