@@ -86,76 +86,72 @@
   <div 
     class="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col lg:flex-row lg:space-x-8 space-y-6 lg:space-y-0"
     x-data="{
-      activeImage: '',
-      switching: false,
-      
-      // === DEFAULT COLOR LOGIC: Select color with MAX stock ===
-      selectedColor: '',
-      selectedModel: '', 
-      quantity: 1,
+    activeImage: '',
+    selectedColor: '',
+    selectedModel: '',
+    quantity: 1,
+    discount: {{ accessory.discount|default:0 }},
 
-      colorImages: {
-          {% for color_stock in accessory.color_stocks.all %}
-              '{{ color_stock.name }}': '{% if color_stock.image_url %}{{ color_stock.image_url.url }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400{% endif %}'{% if not forloop.last %},{% endif %}
-          {% endfor %}
-      },
-      colorStocks: [
-          {% for color_stock in accessory.color_stocks.all %}
-              { 
-                color: '{{ color_stock.name}}', 
+    colorImages: {
+        {% for color_stock in accessory.color_stocks.all %}
+            '{{ color_stock.name|escapejs }}': '{{ color_stock.image_url.url|default:'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400' }}'{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    },
+
+    colorStocks: [
+        {% for color_stock in accessory.color_stocks.all %}
+            { 
+                color: '{{ color_stock.name|escapejs }}', 
                 stock: {{ color_stock.stock|default:0 }},
-                price: {{ color_stock.final_p_bdt|default:0.0 }}
-              }{% if not forloop.last %},{% endif %}
-          {% endfor %}
-      ],
+                price: {{ color_stock.final_p_bdt|default:0 }}
+            }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ],
 
-      init() {
-          // === NEW LOGIC: Select color with highest stock ===
-          if (this.colorStocks && this.colorStocks.length > 0) {
-              let maxStock = -1;
-              let defaultColor = '';
+    init() {
+        // Select color with maximum stock
+        if (this.colorStocks && this.colorStocks.length > 0) {
+            const maxStockItem = this.colorStocks.reduce((prev, current) => 
+                (prev.stock > current.stock) ? prev : current
+            );
+            
+            this.selectedColor = maxStockItem.color;
+        } else {
+            this.selectedColor = '{{ default_color|default:''|escapejs }}';
+        }
 
-              this.colorStocks.forEach(cs => {
-                  if (cs.stock > maxStock) {
-                      maxStock = cs.stock;
-                      defaultColor = cs.color;
-                  }
-              });
+        // Set initial image
+        this.updateImage();
 
-              this.selectedColor = defaultColor || this.colorStocks[0].color;
-          } else {
-              this.selectedColor = '{{ default_color|default:'unknown' }}';
-          }
+        console.log('Default color (highest stock):', this.selectedColor);
 
-          this.activeImage = this.colorImages[this.selectedColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+        // Watch for color changes
+        this.$watch('selectedColor', () => {
+            this.updateImage();
+        });
 
-          console.log('Default color selected (highest stock):', this.selectedColor);
-          console.log('Stock:', maxStock);
+        // Set default model
+        const firstModel = document.querySelector('.model-btn')?.dataset?.model;
+        if (firstModel) this.selectedModel = firstModel;
+    },
 
-          this.$watch('selectedColor', (newColor) => {
-              this.activeImage = this.colorImages[newColor] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
-              console.log('Color changed to:', newColor, 'New Image:', this.activeImage);
-          });
+    updateImage() {
+        this.activeImage = this.colorImages[this.selectedColor] 
+                         || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=400';
+        
+        console.log('Image updated to:', this.activeImage);
+    },
 
-          // Set default model
-          const firstModel = document.querySelector('.model-btn')?.dataset?.model;
-          if (firstModel) {
-              this.selectedModel = firstModel;
-          }
-      },
+    getColorStock(color) {
+        const found = this.colorStocks.find(cs => cs.color === color);
+        return found ? found.stock : 0;
+    },
 
-      getColorStock(color) {
-          const found = this.colorStocks.find(cs => cs.color === color);
-          return found ? found.stock : 0;
-      },
-
-      getVariantPrice() {
-          const found = this.colorStocks.find(cs => cs.color === this.selectedColor);
-          return found ? Number(found.price) : 'N/A';
-      },
-
-      discount: {{ accessory.discount|default:0 }}
-  }"
+    getVariantPrice() {
+        const found = this.colorStocks.find(cs => cs.color === this.selectedColor);
+        return found ? Number(found.price) : 0;
+    }
+}"
 >
 
 
