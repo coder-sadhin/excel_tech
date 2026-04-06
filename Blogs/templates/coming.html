@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="min-h-screen  flex items-center justify-center p-6 font-sans">
+    <div class="relative">
+        <div class="absolute inset-0 bg-black translate-x-3 translate-y-3"></div>
+
+        <div class="relative bg-white border-4 border-black p-8 md:p-16 text-center max-w-2xl">
+            
+            <h1 class="text-6xl md:text-8xl font-black uppercase italic tracking-tighter text-black mb-4">
+                Coming <br> <span class="text-white [text-shadow:4px_4px_0_#000]">Soon</span>
+            </h1>
+
+            <div class="h-2 w-24 bg-black mx-auto mb-8"></div>
+
+            <p class="text-xl md:text-2xl font-bold text-black mb-10 leading-tight uppercase">
+                The blog is getting a <br> major upgrade.
+            </p>
+
+            <a href="{% url 'home' %}" 
+               class="inline-block bg-black text-white px-10 py-4 font-black uppercase tracking-widest text-sm hover:bg-white hover:text-black border-2 border-black transition-colors duration-200">
+                Go Back Home
+            </a>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

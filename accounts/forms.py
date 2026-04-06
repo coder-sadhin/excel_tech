@@ -85,10 +85,19 @@ class ProfileUpdateForm(forms.ModelForm):
             'placeholder': 'Enter your email address'
         })
     )
+    full_address = forms.CharField(
+        required=False,
+        label="Full Address",
+        widget=forms.Textarea(attrs={
+            'class': 'appearance-none block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500',
+            'placeholder': 'Enter your full address',
+            'rows': 4
+        })
+    )
 
     class Meta:
         model = CustomUser
-        fields = ('first_name', 'phone_number', 'email')
+        fields = ('first_name', 'phone_number', 'email', 'full_address')
 
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
