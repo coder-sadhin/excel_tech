@@ -15,13 +15,15 @@ from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.conf import settings
 from decimal import Decimal
-
+from django.views.generic import ListView
 from Order.models import Order, OrderItem
 from Wallet.models import Wallet, WalletTransaction, WalletTopUp
 from Cart.models import Cart, CartItem
 from django.contrib.auth import get_user_model
 from accounts.forms import ProfileUpdateForm
 from accounts.models import CustomUser
+from django.views import View
+from django.http import Http404
 
 User = get_user_model()
 
@@ -227,25 +229,75 @@ class UserProfileView(LoginRequiredMixin, UpdateView):
         
         return super().form_invalid(form)
 
-class UserOrdersView(LoginRequiredMixin, TemplateView):
-    template_name = 'dashboard/user_orders.html'
-    login_url = '/accounts/login/'
-    paginate_by = 10
+class OrderDetailAjaxView(View):
+    """This view is ONLY for the modal (returns HTML fragment)"""
     
+    def get(self, request, order_ref):
+        if not request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            raise Http404("AJAX only")
+
+        order = get_object_or_404(Order, order_ref=order_ref, user=request.user)
+
+        order_items = order.items.select_related('variant').all()
+
+        try:
+            wallet = Wallet.objects.get(user=request.user)
+            wallet_balance = wallet.balance
+        except Wallet.DoesNotExist:
+            wallet_balance = Decimal('0.00')
+
+        context = {
+            'order': order,
+            'order_items': order_items,
+            'wallet_balance': wallet_balance,
+        }
+
+        # IMPORTANT: Use the new MODAL fragment template
+        return render(request, 'dashboard/order_detail_modal.html', context)
+
+
+
+class UserOrdersView(LoginRequiredMixin, ListView):
+    model = Order
+    template_name = 'dashboard/user_orders.html'
+    context_object_name = 'orders'
+    paginate_by = 10
+    login_url = '/accounts/login/'
+
+    def get_queryset(self):
+        queryset = Order.objects.filter(user=self.request.user).order_by('-created_at')
+
+        # Search (order_ref or product name inside items)
+        search = self.request.GET.get('search', '').strip()
+        if search:
+            queryset = queryset.filter(
+                Q(order_ref__icontains=search) |
+                Q(items__product_name__icontains=search)
+            ).distinct()
+
+        # Status filter
+        status = self.request.GET.get('status')
+        if status:
+            queryset = queryset.filter(order_status=status)
+
+        # Date range filter
+        date_range = self.request.GET.get('date_range')
+        if date_range:
+            try:
+                days = int(date_range)
+                date_from = timezone.now() - timedelta(days=days)
+                queryset = queryset.filter(created_at__gte=date_from)
+            except ValueError:
+                pass
+
+        return queryset
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        user = self.request.user
-        
-        orders = Order.objects.filter(user=user).order_by('-created_at')
-        
-        # Pagination
-        paginator = Paginator(orders, self.paginate_by)
-        page_number = self.request.GET.get('page')
-        page_obj = paginator.get_page(page_number)
-        
-        context['orders'] = page_obj.object_list
-        context['page_obj'] = page_obj
-        
+        # Preserve filter values in template
+        context['search_query'] = self.request.GET.get('search', '')
+        context['selected_status'] = self.request.GET.get('status', '')
+        context['selected_date_range'] = self.request.GET.get('date_range', '')
         return context
 
 class UserWalletView(LoginRequiredMixin, TemplateView):

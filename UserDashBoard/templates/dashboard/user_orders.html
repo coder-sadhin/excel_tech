@@ -9,28 +9,27 @@
 
         <!-- Header -->
         <div class="mb-8">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h1 class="text-3xl font-bold text-gray-900">My Orders</h1>
-                    <p class="text-gray-600 mt-2">Track and manage all your orders in one place.</p>
+                    <p class="text-gray-600 mt-1">Track and manage all your orders in one place.</p>
                 </div>
-                <a href="javascript:history.back()" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                    </svg>
-                    Back to Dashboard
+                <a href="javascript:history.back()" 
+                   class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-xl shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    ← Back to Dashboard
                 </a>
             </div>
         </div>
 
-        <!-- Filter and Search Bar -->
-        <div class="bg-white rounded-lg shadow mb-6 p-6">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div class="md:col-span-2">
+        <!-- Filter Form -->
+        <form method="get" class="bg-white rounded-2xl shadow mb-8 p-6">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-5">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Search Orders</label>
                     <div class="relative">
-                        <input type="text" placeholder="Search by order ID, product name..." 
-                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                        <input type="text" name="search" value="{{ search_query }}"
+                               placeholder="Search by order ID or product name..."
+                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-orange-500 focus:border-orange-500">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -38,231 +37,220 @@
                         </div>
                     </div>
                 </div>
-                
-                <div>
+
+                <div class="md:col-span-3">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Order Status</label>
-                    <select class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select name="status" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-orange-500 focus:border-orange-500">
                         <option value="">All Status</option>
-                        <option value="pending">Pending</option>
-                        <option value="confirmed">Confirmed</option>
-                        <option value="processing">Processing</option>
-                        <option value="shipped">Shipped</option>
-                        <option value="delivered">Delivered</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="confirmed" {% if selected_status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                        <option value="processing" {% if selected_status == 'processing' %}selected{% endif %}>Processing</option>
+                        <option value="shipped" {% if selected_status == 'shipped' %}selected{% endif %}>Shipped</option>
+                        <option value="delivered" {% if selected_status == 'delivered' %}selected{% endif %}>Delivered</option>
+                        <option value="cancelled" {% if selected_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
                     </select>
                 </div>
-                
-                <div>
+
+                <div class="md:col-span-3">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
-                    <select class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select name="date_range" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-orange-500 focus:border-orange-500">
                         <option value="">All Time</option>
-                        <option value="7">Last 7 days</option>
-                        <option value="30">Last 30 days</option>
-                        <option value="90">Last 3 months</option>
-                        <option value="365">Last year</option>
+                        <option value="7" {% if selected_date_range == '7' %}selected{% endif %}>Last 7 days</option>
+                        <option value="30" {% if selected_date_range == '30' %}selected{% endif %}>Last 30 days</option>
+                        <option value="90" {% if selected_date_range == '90' %}selected{% endif %}>Last 3 months</option>
+                        <option value="365" {% if selected_date_range == '365' %}selected{% endif %}>Last year</option>
                     </select>
+                </div>
+
+                <div class="md:col-span-1 flex items-end">
+                    <button type="submit" 
+                            class="w-full px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-medium rounded-xl transition-colors">
+                        Filter
+                    </button>
                 </div>
             </div>
-        </div>
+        </form>
 
         <!-- Orders List -->
         {% if orders %}
         <div class="space-y-6">
             {% for order in orders %}
-            <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="bg-white rounded-2xl shadow overflow-hidden">
                 <!-- Order Header -->
-                <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-4">
-                            <div>
-                                <h3 class="text-lg font-medium text-gray-900">Order #{{ order.order_ref }}</h3>
-                                <p class="text-sm text-gray-600">Placed on {{ order.created_at|date:"F d, Y" }} at {{ order.created_at|time:"g:i A" }}</p>
-                            </div>
-                            <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full
-                                {% if order.order_status == 'delivered' %}bg-green-100 text-green-800
-                                {% elif order.order_status == 'shipped' %}bg-blue-100 text-blue-800
-                                {% elif order.order_status == 'processing' %}bg-yellow-100 text-yellow-800
-                                {% elif order.order_status == 'confirmed' %}bg-indigo-100 text-indigo-800
-                                {% elif order.order_status == 'cancelled' %}bg-red-100 text-red-800
-                                {% else %}bg-gray-100 text-gray-800{% endif %}">
-                                {{ order.get_order_status_display }}
-                            </span>
+                <div class="px-6 py-4 border-b bg-gray-50 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">Order #{{ order.order_ref }}</h3>
+                            <p class="text-sm text-gray-500">{{ order.created_at|date:"F d, Y" }} • {{ order.created_at|time:"g:i A" }}</p>
                         </div>
-                        <div class="text-right">
-                            <p class="text-lg font-bold text-gray-900">৳{{ order.final_price|floatformat:2 }}</p>
-                            <p class="text-sm text-gray-600">{{ order.items.count }} item{{ order.items.count|pluralize }}</p>
-                        </div>
+                        <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full
+                            {% if order.order_status == 'delivered' %}bg-green-100 text-green-800
+                            {% elif order.order_status == 'shipped' %}bg-blue-100 text-blue-800
+                            {% elif order.order_status == 'processing' %}bg-yellow-100 text-yellow-800
+                            {% elif order.order_status == 'confirmed' %}bg-indigo-100 text-indigo-800
+                            {% elif order.order_status == 'cancelled' %}bg-red-100 text-red-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ order.get_order_status_display }}
+                        </span>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xl font-bold text-gray-900">৳{{ order.final_price|floatformat:2 }}</p>
+                        <p class="text-sm text-gray-600">{{ order.items.count }} item{{ order.items.count|pluralize }}</p>
                     </div>
                 </div>
 
                 <!-- Order Items -->
-                <div class="px-6 py-4">
-                    <div class="space-y-4">
+                <div class="px-6 py-5">
+                    <div class="space-y-5">
                         {% for item in order.items.all %}
-                        <div class="flex items-center space-x-4">
-                            <!-- Product Image -->
-                            <div class="flex-shrink-0">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-4 border-b pb-5 last:border-b-0 last:pb-0">
+                            <div class="flex-shrink-0 mx-auto sm:mx-0">
                                 {% if item.variant and item.color %}
                                     {% with color_stock=item.variant.color_stocks.all|first %}
                                         {% if color_stock and color_stock.image_url %}
-                                            <img src="{{ color_stock.image_url.url }}" alt="{{ item.product_name }}" class="w-16 h-16 object-cover rounded-md">
-                                        {% else %}
-                                            <div class="w-16 h-16 bg-gray-200 rounded-md flex items-center justify-center">
-                                                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                                </svg>
-                                            </div>
+                                            <img src="{{ color_stock.image_url.url }}" alt="{{ item.product_name }}" 
+                                                 class="w-20 h-20 object-cover rounded-xl">
                                         {% endif %}
                                     {% endwith %}
-                                {% else %}
-                                    <div class="w-16 h-16 bg-gray-200 rounded-md flex items-center justify-center">
-                                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                        </svg>
-                                    </div>
                                 {% endif %}
                             </div>
-                            
-                            <!-- Product Details -->
-                            <div class="flex-1 min-w-0">
-                                <h4 class="text-sm font-medium text-gray-900 truncate">{{ item.product_name }}</h4>
-                                <div class="mt-1 flex items-center space-x-2 text-sm text-gray-600">
-                                    {% if item.brand %}<span>{{ item.brand }}</span>{% endif %}
-                                    {% if item.model_name %}<span>• {{ item.model_name }}</span>{% endif %}
-                                    {% if item.color %}<span>• {{ item.color }}</span>{% endif %}
+                            <div class="flex-1 text-center sm:text-left">
+                                <h4 class="font-medium text-gray-900">{{ item.product_name }}</h4>
+                                <div class="text-sm text-gray-600 mt-1">
+                                    {% if item.brand %}{{ item.brand }}{% endif %}
+                                    {% if item.model_name %} • {{ item.model_name }}{% endif %}
+                                    {% if item.color %} • {{ item.color }}{% endif %}
                                 </div>
-                                <p class="text-sm text-gray-600 mt-1">Quantity: {{ item.quantity }}</p>
+                                <p class="text-sm text-gray-600">Qty: {{ item.quantity }}</p>
                             </div>
-                            
-                            <!-- Price -->
                             <div class="text-right">
-                                <p class="text-sm font-medium text-gray-900">৳{{ item.unit_price|floatformat:2 }}</p>
-                                <p class="text-xs text-gray-600">Total: ৳{{ item.total_price|floatformat:2 }}</p>
+                                <p class="text-sm font-medium">৳{{ item.unit_price|floatformat:2 }}</p>
+                                <p class="text-xs text-gray-500">Total: ৳{{ item.total_price|floatformat:2 }}</p>
                             </div>
                         </div>
                         {% endfor %}
                     </div>
                 </div>
 
-                <!-- Order Summary + Actions -->
-                <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <!-- Delivery Info -->
+                <!-- Actions -->
+                <div class="px-6 py-5 bg-gray-50 border-t flex flex-col md:flex-row gap-6">
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
                         <div>
-                            <h5 class="text-sm font-medium text-gray-900 mb-2">Delivery Information</h5>
-                            <div class="text-sm text-gray-600 space-y-1">
-                                <p><span class="font-medium">Type:</span> {{ order.get_delivery_type_display }}</p>
-                                <p><span class="font-medium">Address:</span> {{ order.full_address }}, {{ order.city }}</p>
-                                <p><span class="font-medium">Phone:</span> {{ order.phone }}</p>
-                            </div>
+                            <h5 class="font-medium mb-2">Delivery</h5>
+                            <p>{{ order.get_delivery_type_display }}</p>
+                            <p class="text-gray-600">{{ order.full_address }}, {{ order.city }}</p>
+                            <p class="text-gray-600">📞 {{ order.phone }}</p>
                         </div>
-                        
-                        <!-- Payment Info -->
                         <div>
-                            <h5 class="text-sm font-medium text-gray-900 mb-2">Payment Information</h5>
-                            <div class="text-sm text-gray-600 space-y-1">
-                                {% if order.payment_method %}
-                                    <p><span class="font-medium">Method:</span> {{ order.get_payment_method_display }}</p>
-                                {% endif %}
-                                <p><span class="font-medium">Status:</span> 
-                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                                        {% if order.payment_status == 'verified' %}bg-green-100 text-green-800
-                                        {% elif order.payment_status == 'pending' %}bg-yellow-100 text-yellow-800
-                                        {% else %}bg-red-100 text-red-800{% endif %}">
-                                        {{ order.get_payment_status_display }}
-                                    </span>
-                                </p>
-                                <p><span class="font-medium">Amount Paid:</span> ৳{{ order.amount_paid|floatformat:2 }}</p>
-                                {% if order.amount_due > 0 %}
-                                    <p><span class="font-medium">Amount Due:</span> ৳{{ order.amount_due|floatformat:2 }}</p>
-                                {% endif %}
-                            </div>
+                            <h5 class="font-medium mb-2">Payment</h5>
+                            {% if order.payment_method %}<p>Method: {{ order.get_payment_method_display }}</p>{% endif %}
+                            <p>Status: 
+                                <span class="inline-flex px-3 py-1 text-xs rounded-full
+                                    {% if order.payment_status == 'verified' %}bg-green-100 text-green-700{% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                                    {{ order.get_payment_status_display }}
+                                </span>
+                            </p>
+                            <p>Paid: ৳{{ order.amount_paid|floatformat:2 }}</p>
+                            {% if order.amount_due > 0 %}<p class="text-red-600">Due: ৳{{ order.amount_due|floatformat:2 }}</p>{% endif %}
                         </div>
-                        
-                        <!-- Actions -->
-                        <div class="flex flex-col space-y-2">
-                            <h5 class="text-sm font-medium text-gray-900 mb-2">Actions</h5>
-                            <button onclick="openOrderModal('{{ order.order_ref|escapejs }}')" 
-                                    class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                </svg>
-                                View Details
-                            </button>
-                            
-                            {% if order.order_status == 'pending' %}
-                            <button class="inline-flex items-center px-3 py-2 border border-red-300 shadow-sm text-sm leading-4 font-medium rounded-md text-red-700 bg-white hover:bg-red-50">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                </svg>
-                                Cancel Order
-                            </button>
-                            {% endif %}
-                            
-                            {% if order.order_status == 'delivered' %}
-                            <button class="inline-flex items-center px-3 py-2 border border-blue-300 shadow-sm text-sm leading-4 font-medium rounded-md text-blue-700 bg-white hover:bg-blue-50">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                                </svg>
-                                Reorder
-                            </button>
-                            {% endif %}
-                            
-                            <button class="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                </svg>
-                                Download Invoice
-                            </button>
-                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 w-full md:w-72">
+                        <button onclick="openOrderModal('{{ order.order_ref|escapejs }}')" 
+                                class="flex-1 flex items-center justify-center gap-2 px-5 py-3 border border-gray-300 rounded-xl hover:bg-gray-50">
+                            👁️ View Details
+                        </button>
+
+                        {% if order.order_status == 'pending' %}
+                        <button onclick="showCancelInfo()" 
+                                class="flex-1 flex items-center justify-center gap-2 px-5 py-3 border border-red-300 text-red-600 rounded-xl hover:bg-red-50">
+                            ❌ Cancel Order
+                        </button>
+                        {% endif %}
+
+                        {% if order.order_status == 'delivered' %}
+                        <button class="flex-1 flex items-center justify-center gap-2 px-5 py-3 border border-blue-300 text-blue-600 rounded-xl hover:bg-blue-50">
+                            🔄 Reorder
+                        </button>
+                        {% endif %}
+
+                        <a href="#"
+                           class="flex-1 flex items-center justify-center gap-2 px-5 py-3 border border-gray-300 rounded-xl hover:bg-gray-50">
+                            📄 Download Invoice
+                        </a>
                     </div>
                 </div>
             </div>
             {% endfor %}
         </div>
 
-        <!-- Pagination (unchanged) -->
+        <!-- Pagination -->
         {% if page_obj.has_other_pages %}
-        <!-- Your existing pagination code here -->
+        <div class="mt-10 flex justify-center gap-2 flex-wrap">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date_range %}&date_range={{ request.GET.date_range }}{% endif %}" 
+                   class="px-5 py-2 border rounded-xl text-sm hover:bg-gray-100">First</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date_range %}&date_range={{ request.GET.date_range }}{% endif %}" 
+                   class="px-5 py-2 border rounded-xl text-sm hover:bg-gray-100">Previous</a>
+            {% endif %}
+            <span class="px-5 py-2 text-sm text-gray-700 font-medium">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date_range %}&date_range={{ request.GET.date_range }}{% endif %}" 
+                   class="px-5 py-2 border rounded-xl text-sm hover:bg-gray-100">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date_range %}&date_range={{ request.GET.date_range }}{% endif %}" 
+                   class="px-5 py-2 border rounded-xl text-sm hover:bg-gray-100">Last</a>
+            {% endif %}
+        </div>
         {% endif %}
 
         {% else %}
         <!-- Empty State -->
-        <div class="bg-white rounded-lg shadow p-12 text-center">
-            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="bg-white rounded-2xl shadow p-12 text-center">
+            <svg class="mx-auto h-14 w-14 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
             </svg>
-            <h3 class="mt-2 text-lg font-medium text-gray-900">No orders found</h3>
-            <p class="mt-1 text-sm text-gray-500">You haven't placed any orders yet. Start shopping to see your orders here!</p>
-            <div class="mt-6">
-                <a href="{% url 'home' %}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
-                    Start Shopping
-                </a>
-            </div>
+            <h3 class="mt-4 text-xl font-medium text-gray-900">No orders yet</h3>
+            <p class="text-gray-500 mt-2">Start shopping to see your orders here!</p>
+            <a href="{% url 'home' %}" class="mt-6 inline-block px-8 py-3 bg-orange-500 text-white font-medium rounded-2xl">Start Shopping</a>
         </div>
         {% endif %}
     </div>
 </div>
 
-<!-- Order Details Modal -->
-<div id="orderDetailsModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center z-50">
-    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
-            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg leading-6 font-medium text-gray-900">Order Details</h3>
-                    <button onclick="closeOrderModal()" class="text-gray-400 hover:text-gray-600">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-                <div id="orderDetailsContent">
-                    <!-- Content loaded here via AJAX -->
-                </div>
-            </div>
+<!-- ==================== MODALS ==================== -->
+
+<!-- Cancel Modal -->
+<div id="cancelModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[110]">
+    <div class="bg-white rounded-3xl max-w-md w-full mx-4 p-8 text-center">
+        <div class="w-16 h-16 mx-auto bg-orange-100 rounded-2xl flex items-center justify-center text-3xl mb-6">📞</div>
+        <h3 class="text-2xl font-semibold mb-3">Cancel Order</h3>
+        <p class="text-gray-600 mb-8">To cancel your order, please contact our support team.<br>We will assist you right away.</p>
+        <div class="space-y-3">
+            <a href="tel:+8801715894999" class="block w-full py-4 bg-orange-500 hover:bg-orange-600 text-white font-medium rounded-2xl transition">📱 Call Support</a>
+            <button onclick="closeCancelModal()" 
+                    class="block w-full py-4 border border-gray-300 font-medium rounded-2xl hover:bg-gray-50">Close</button>
         </div>
+    </div>
+</div>
+
+<!-- Order Details Modal - FIXED & CONTROLLED -->
+<div id="orderDetailsModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-[100] p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-hidden flex flex-col">
+        
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between px-6 py-5 border-b">
+            <h3 class="text-2xl font-semibold text-gray-900">Order Details</h3>
+            <button onclick="closeOrderModal()" 
+                    class="text-4xl leading-none text-gray-400 hover:text-gray-600 transition">×</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div id="orderDetailsContent" class="flex-1 overflow-auto p-6">
+            <!-- AJAX content loaded here -->
+        </div>
+
     </div>
 </div>
 
@@ -270,21 +258,19 @@
 function openOrderModal(orderRef) {
     const modal = document.getElementById('orderDetailsModal');
     const content = document.getElementById('orderDetailsContent');
-    
+
     modal.classList.remove('hidden');
-    
+    modal.classList.add('flex');   // Ensure flex display
+
     content.innerHTML = `
-        <div class="text-center py-12">
-            <div class="animate-spin mx-auto h-8 w-8 border-4 border-orange-500 border-t-transparent rounded-full"></div>
-            <p class="mt-4 text-gray-500">Loading order details...</p>
+        <div class="text-center py-20">
+            <div class="animate-spin mx-auto h-10 w-10 border-4 border-orange-500 border-t-transparent rounded-full"></div>
+            <p class="mt-6 text-gray-500">Loading order details...</p>
         </div>
     `;
 
-    fetch(`/order/${orderRef}/`, {
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest'
-        }
+    fetch(`/user_dashboard/order/${encodeURIComponent(orderRef)}/`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
     })
     .then(response => {
         if (!response.ok) throw new Error('Failed');
@@ -295,14 +281,44 @@ function openOrderModal(orderRef) {
     })
     .catch(() => {
         content.innerHTML = `
-            <div class="text-center py-12 text-red-600">
-                <p>Failed to load order details. Please try again later.</p>
+            <div class="text-center py-20 text-red-500">
+                <p>Failed to load order details. Please try again.</p>
+                <button onclick="closeOrderModal()" 
+                        class="mt-6 px-6 py-3 bg-gray-200 hover:bg-gray-300 rounded-xl">Close</button>
             </div>`;
     });
 }
 
 function closeOrderModal() {
-    document.getElementById('orderDetailsModal').classList.add('hidden');
+    const modal = document.getElementById('orderDetailsModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+// Close modal when clicking outside the content
+document.getElementById('orderDetailsModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeOrderModal();
+    }
+});
+
+// Close with Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === "Escape") {
+        const orderModal = document.getElementById('orderDetailsModal');
+        const cancelModal = document.getElementById('cancelModal');
+        
+        if (!orderModal.classList.contains('hidden')) closeOrderModal();
+        else if (!cancelModal.classList.contains('hidden')) closeCancelModal();
+    }
+});
+
+function showCancelInfo() {
+    document.getElementById('cancelModal').classList.remove('hidden');
+}
+
+function closeCancelModal() {
+    document.getElementById('cancelModal').classList.add('hidden');
 }
 </script>
 {% endblock %}
