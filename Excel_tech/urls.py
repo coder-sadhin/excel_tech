@@ -5,6 +5,7 @@ from . import settings
 from django.conf.urls.static import static
 from django.contrib.staticfiles.urls import static, staticfiles_urlpatterns
 
+
 urlpatterns = [
     path('maisallover/', admin.site.urls),
     path('', include('Core.urls')),

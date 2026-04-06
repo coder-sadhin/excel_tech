@@ -7,6 +7,8 @@ from django.utils.html import format_html
 from django.conf import settings
 from django import forms
 from simple_history.admin import SimpleHistoryAdmin
+from django.contrib.admin import AdminSite
+from django.utils.translation import gettext_lazy as _
 
 # Inline for OrderItem
 class OrderItemInline(admin.TabularInline):
@@ -334,6 +336,21 @@ class OrderAdmin(SimpleHistoryAdmin):
 
     def delete_queryset(self, request, queryset):
         pass
+
+
+class CustomAdminSite(AdminSite):
+    def index(self, request, extra_context=None):
+        if extra_context is None:
+            extra_context = {}
+
+        # Show only the latest 5–10 new/pending orders
+        extra_context['new_orders'] = Order.objects.filter(
+            status='pending'
+        ).order_by('-created_at')[:8]
+        return super().index(request, extra_context=extra_context)
+
+# Use the custom site
+custom_admin_site = CustomAdminSite(name='admin')
 
 # Admin for OrderItem
 @admin.register(OrderItem)

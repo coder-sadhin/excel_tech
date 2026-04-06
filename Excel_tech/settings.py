@@ -64,6 +64,23 @@ INSTALLED_APPS = [
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
+
+JAZZMIN_SETTINGS = {
+    "site_title": "Excel_Tech Admin",
+    "site_header": "Excel Tech",
+    "site_brand": "Excel Tech",
+    "welcome_sign": "Welcome back! Check new orders below.",
+
+    # Show UI builder (top right) to tweak colors live
+    "show_ui_builder": True,
+
+    # Customize dashboard icons and order
+    "icons": {
+        "orders.Order": "fas fa-shopping-cart",
+    },
+    "order_with_respect_to": ["orders"],  # put your orders app first
+}
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',

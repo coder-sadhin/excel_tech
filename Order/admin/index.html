@@ -1,0 +1,65 @@
+{% extends "admin/index.html" %}
+{% load i18n admin_list jazzmin %}
+
+{% block content %}
+    <!-- === NEW ORDERS HIGHLIGHT SECTION (appears on top) === -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-bell"></i> New / Pending Orders
+                    </h3>
+                    <div class="card-tools">
+                        <a href="{% url 'admin:yourapp_order_changelist' %}" class="btn btn-tool btn-sm">
+                            View All Orders <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body table-responsive p-0">
+                    {% if new_orders %}
+                        <table class="table table-hover text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Time</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in new_orders %}
+                                <tr>
+                                    <td><strong>#{{ order.id }}</strong></td>
+                                    <td>{{ order.customer }}</td>
+                                    <td>${{ order.total_amount }}</td>
+                                    <td>
+                                        <span class="badge badge-{% if order.status == 'pending' %}warning{% elif order.status == 'completed' %}success{% else %}secondary{% endif %}">
+                                            {{ order.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.created_at|timesince }} ago</td>
+                                    <td>
+                                        <a href="{% url 'admin:Order_order_change' order.id %}" 
+                                           class="btn btn-primary btn-sm">View / Edit</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="p-4 text-center text-muted">
+                            <i class="fas fa-check-circle fa-3x mb-3"></i>
+                            <p>No new pending orders at the moment.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Original dashboard content (Recent Actions, app modules, etc.) -->
+    {{ block.super }}
+{% endblock %}
