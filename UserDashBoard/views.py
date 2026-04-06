@@ -243,7 +243,7 @@ class UserOrdersView(LoginRequiredMixin, TemplateView):
         page_number = self.request.GET.get('page')
         page_obj = paginator.get_page(page_number)
         
-        context['orders'] = page_obj
+        context['orders'] = page_obj.object_list
         context['page_obj'] = page_obj
         
         return context

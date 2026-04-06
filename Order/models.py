@@ -196,6 +196,37 @@ class OrderItem(BaseModel):
 
     def __str__(self):
         return f"{self.quantity} x {self.product_name if self.product_name else 'Unknown Product'}"
+    
+    def get_display_image(self):
+        """Returns the best image URL for this order item"""
+        # For Devices with Variant
+        if self.variant:
+            color_stocks = self.variant.color_stocks.all()
+            # First try exact color match
+            for stock in color_stocks:
+                if stock.name and stock.name.lower() == str(self.color or '').lower():
+                    if stock.image_url:
+                        return stock.image_url.url
+            
+            # Fallback to first stock that has image
+            for stock in color_stocks:
+                if stock.image_url:
+                    return stock.image_url.url
+
+        # For Accessories (or any product with color_stocks)
+        if hasattr(self.product, 'color_stocks'):
+            color_stocks = self.product.color_stocks.all()
+            for stock in color_stocks:
+                if stock.name and stock.name.lower() == str(self.color or '').lower():
+                    if stock.image_url:
+                        return stock.image_url.url
+            
+            for stock in color_stocks:
+                if stock.image_url:
+                    return stock.image_url.url
+
+        # Final fallback image
+        return "https://via.placeholder.com/300x300?text=No+Image"
 
     def save(self, *args, **kwargs):
         self.total_price = Decimal(self.unit_price) * self.quantity

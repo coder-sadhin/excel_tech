@@ -2,274 +2,237 @@
 {% load static %}
 
 {% block content %}
-<div class="container mx-auto px-4 py-8 max-w-6xl">
-    <!-- Back Button with Enhanced Hover Effect -->
-    <a href="javascript:history.back()" class="inline-block mb-6 text-gray-600 hover:text-orange-500 transition-all duration-300 transform hover:-translate-x-1">
-        <div class="flex items-center space-x-2">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-            </svg>
-            <span class="font-medium">Back to Previous Page</span>
-        </div>
+<div class="container mx-auto px-4 py-6 md:py-8 max-w-6xl">
+
+    <!-- Back Button -->
+    <a href="javascript:history.back()" 
+       class="inline-flex items-center gap-2 mb-6 text-gray-600 hover:text-orange-500 transition-all duration-300">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        <span class="font-medium">Back to Previous Page</span>
     </a>
 
-    <!-- Order Header with Enhanced Styling -->
-    <h1 class="text-3xl font-bold mb-8 text-gray-800 border-b pb-4">
-        Order Details <span class="text-orange-500"> {{ order.order_ref }}</span>
+    <!-- Order Header -->
+    <h1 class="text-2xl md:text-3xl font-bold mb-8 text-gray-800 border-b pb-4">
+        Order Details <span class="text-orange-500">{{ order.order_ref }}</span>
     </h1>
 
-    <!-- Order Summary Card with Enhanced Design -->
+    <!-- Order Summary Card -->
     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-8 border border-gray-100">
-        <div class="bg-gradient-to-r from-orange-500 to-orange-600 p-4">
+
+        <div class="bg-gradient-to-r from-orange-500 to-orange-600 px-5 py-4">
             <h2 class="text-xl font-bold text-white">Order Summary</h2>
         </div>
         
-        <div class="p-6">
-            <!-- Order Information Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
-                <!-- Order Details -->
-                <div class="space-y-3 bg-gray-50 p-4 rounded-lg">
-                    <h3 class="font-semibold text-lg text-gray-800 mb-4">Order Information</h3>
-                    <p class="flex justify-between"><span class="text-gray-600">Order Reference:</span> <span class="font-medium">{{ order.order_ref }}</span></p>
-                    <p class="flex justify-between"><span class="text-gray-600">Order Date:</span> <span class="font-medium">{{ order.created_at|date:"Y-m-d H:i:s" }}</span></p>
-                    <p class="flex justify-between"><span class="text-gray-600">Order Status:</span> <span class="font-medium px-3 py-1 rounded-full text-sm {% if order.order_status == 'completed' %}bg-green-100 text-green-700{% else %}bg-orange-100 text-orange-700{% endif %}">{{ order.get_order_status_display }}</span></p>
-                    <p class="flex justify-between"><span class="text-gray-600">Delivery Type:</span> <span class="font-medium">{{ order.get_delivery_type_display }}</span></p>
-                    <p class="flex justify-between"><span class="text-gray-600">Payment Status:</span> <span class="font-medium px-3 py-1 rounded-full text-sm {% if order.payment_status == 'paid' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">{{ order.get_payment_status_display }}</span></p>
-                    
-                    {% if order.payment_method %}
-                        <div class="pt-3 border-t">
-                            <p class="flex justify-between"><span class="text-gray-600">Payment Method:</span> <span class="font-medium">{{ order.get_payment_method_display }}</span></p>
-                        </div>
-                    {% endif %}
+        <div class="p-5 md:p-6">
 
-                    {% if order.payment_method in 'mobile_banking combined' %}
-                        <div class="mt-4 bg-blue-50 p-4 rounded-lg">
-                            <h4 class="font-medium text-blue-800 mb-2">Mobile Banking Details</h4>
-                            <p class="flex justify-between"><span class="text-gray-600">Mobile Bank:</span> <span class="font-medium">{{ order.get_mobile_bank_display }}</span></p>
-                            <p class="flex justify-between"><span class="text-gray-600">Account Number:</span> <span class="font-medium">{{ order.mobile_account_number }}</span></p>
-                            <p class="flex justify-between"><span class="text-gray-600">Reference ID:</span> <span class="font-medium">{{ order.reference_id }}</span></p>
+            <!-- Order & Customer Info -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                
+                <!-- Order Information -->
+                <div class="bg-gray-50 p-5 rounded-xl">
+                    <h3 class="font-semibold text-lg text-gray-800 mb-4">Order Information</h3>
+                    <div class="space-y-3 text-sm md:text-base">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Order Reference:</span>
+                            <span class="font-medium">{{ order.order_ref }}</span>
                         </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Order Date:</span>
+                            <span class="font-medium">{{ order.created_at|date:"Y-m-d H:i" }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Status:</span>
+                            <span class="font-medium px-3 py-1 rounded-full text-xs md:text-sm 
+                                {% if order.order_status == 'completed' %}bg-green-100 text-green-700{% else %}bg-orange-100 text-orange-700{% endif %}">
+                                {{ order.get_order_status_display }}
+                            </span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Delivery Type:</span>
+                            <span class="font-medium">{{ order.get_delivery_type_display }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Payment Status:</span>
+                            <span class="font-medium px-3 py-1 rounded-full text-xs md:text-sm 
+                                {% if order.payment_status == 'paid' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                                {{ order.get_payment_status_display }}
+                            </span>
+                        </div>
+                        
+                        {% if order.payment_method %}
+                        <div class="pt-3 border-t">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Payment Method:</span>
+                                <span class="font-medium">{{ order.get_payment_method_display }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Mobile Banking / Bank Transfer Details -->
+                    {% if order.payment_method in 'mobile_banking combined' %}
+                    <div class="mt-6 bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-blue-800 mb-3">Mobile Banking Details</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-gray-600">Mobile Bank:</span> <span class="font-medium">{{ order.get_mobile_bank_display }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">Account Number:</span> <span class="font-medium">{{ order.mobile_account_number }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">Reference ID:</span> <span class="font-medium">{{ order.reference_id }}</span></div>
+                        </div>
+                    </div>
                     {% endif %}
 
                     {% if order.payment_method in 'bank_transfer combined' %}
-                        <div class="mt-4 bg-green-50 p-4 rounded-lg">
-                            <h4 class="font-medium text-green-800 mb-2">Bank Transfer Details</h4>
-                            <p class="flex justify-between"><span class="text-gray-600">Bank Name:</span> <span class="font-medium">{{ order.bank_name }}</span></p>
-                            <p class="flex justify-between"><span class="text-gray-600">Account Holder:</span> <span class="font-medium">{{ order.account_holder_name }}</span></p>
-                            <p class="flex justify-between"><span class="text-gray-600">Account Number:</span> <span class="font-medium">{{ order.bank_account_number }}</span></p>
+                    <div class="mt-6 bg-green-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-green-800 mb-3">Bank Transfer Details</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-gray-600">Bank Name:</span> <span class="font-medium">{{ order.bank_name }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">Account Holder:</span> <span class="font-medium">{{ order.account_holder_name }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">Account Number:</span> <span class="font-medium">{{ order.bank_account_number }}</span></div>
                             {% if order.receipt_image %}
-                                <p class="mt-2"><a href="{{ order.receipt_image.url }}" target="_blank" class="text-blue-600 hover:text-blue-800 underline">View Payment Receipt</a></p>
+                            <a href="{{ order.receipt_image.url }}" target="_blank" 
+                               class="text-blue-600 hover:text-blue-800 underline block mt-2">
+                                View Payment Receipt →
+                            </a>
                             {% endif %}
                         </div>
+                    </div>
                     {% endif %}
                 </div>
 
-                <!-- Customer Details -->
-                <div class="space-y-3 bg-gray-50 p-4 rounded-lg">
+                <!-- Customer Information -->
+                <div class="bg-gray-50 p-5 rounded-xl">
                     <h3 class="font-semibold text-lg text-gray-800 mb-4">Customer Information</h3>
-                    <p class="flex justify-between"><span class="text-gray-600">Full Name:</span> <span class="font-medium">{{ order.full_name }}</span></p>
-                    <p class="flex justify-between"><span class="text-gray-600">Email:</span> <span class="font-medium">{{ order.email }}</span></p>
-                    <p class="flex justify-between"><span class="text-gray-600">Phone:</span> <span class="font-medium">{{ order.phone }}</span></p>
-                    <div class="pt-3 border-t">
-                        <p class="text-gray-600 mb-2">Delivery Address:</p>
-                        <p class="font-medium">{{ order.full_address }}, {{ order.city }}, {{ order.postal_code }}</p>
-                    </div>
-                    {% if order.notes %}
-                        <div class="mt-4 bg-yellow-50 p-4 rounded-lg">
-                            <h4 class="font-medium text-yellow-800 mb-2">Order Notes</h4>
-                            <p class="text-gray-700">{{ order.notes }}</p>
+                    <div class="space-y-3 text-sm md:text-base">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Full Name:</span>
+                            <span class="font-medium text-right">{{ order.full_name }}</span>
                         </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Email:</span>
+                            <span class="font-medium text-right">{{ order.email }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Phone:</span>
+                            <span class="font-medium">{{ order.phone }}</span>
+                        </div>
+                        <div class="pt-3 border-t">
+                            <p class="text-gray-600 mb-1">Delivery Address:</p>
+                            <p class="font-medium leading-relaxed">
+                                {{ order.full_address }}, {{ order.city }}, {{ order.postal_code }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if order.notes %}
+                    <div class="mt-6 bg-yellow-50 p-4 rounded-lg">
+                        <h4 class="font-medium text-yellow-800 mb-2">Order Notes</h4>
+                        <p class="text-gray-700 text-sm">{{ order.notes }}</p>
+                    </div>
                     {% endif %}
                 </div>
             </div>
 
-            <!-- Order Items Table -->
+            <!-- Order Items -->
             <div class="mt-8">
-                <div class="bg-gray-100 rounded-t-lg">
-                    <div class="grid grid-cols-12 gap-4 p-4 text-sm font-medium text-gray-700">
-                        <div class="col-span-1">Image</div>
-                        <div class="col-span-3">Product Name</div>
-                        <div class="col-span-3">Model</div>
-                        <div class="col-span-2 text-center">Quantity</div>
-                        <div class="col-span-1 text-right">Unit Price</div>
-                        <div class="col-span-2 text-right">Total</div>
-                    </div>
-                </div>
+                <h3 class="font-semibold text-lg mb-4 text-gray-800">Order Items</h3>
+                
+                <div class="space-y-4">
+                    {% for item in order_items %}
+                    <div class="bg-white border rounded-xl p-4 flex flex-col sm:flex-row gap-4 hover:shadow-sm transition-shadow">
 
-                {% for item in order_items %}
-                    <div class="grid grid-cols-12 gap-4 p-4 border-b hover:bg-gray-50 transition-colors items-center">
-                        <div class="col-span-1">
-                            {% comment %} Product Image Display {% endcomment %}
-                            {% if item.product.content_type.model == 'device' and item.variant %}
-                                {% comment %} Device Image Logic {% endcomment %}
-                                {% with matching_stock=None %}
-                                    {% for stock in item.variant.color_stocks.all %}
-                                        {% if stock.name|lower == item.color|lower and stock.image_url and not matching_stock %}
-                                            {% with matching_stock=stock %}
-                                                <img src="{{ stock.image_url.url }}" 
-                                                    alt="{{ item.product_name }}" 
-                                                    class="w-16 h-16 object-contain rounded-lg border p-1"
-                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center" style="display:none;">
-                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                                                    </svg>
-                                                </div>
-                                            {% endwith %}
-                                        {% endif %}
-                                    {% endfor %}
-                                    {% if not matching_stock %}
-                                        {% comment %} No matching color found, use first available {% endcomment %}
-                                        {% with first_stock=item.variant.color_stocks.all|first %}
-                                            {% if first_stock and first_stock.image_url %}
-                                                <img src="{{ first_stock.image_url.url }}" 
-                                                    alt="{{ item.product_name }}" 
-                                                    class="w-16 h-16 object-contain rounded-lg border p-1"
-                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center" style="display:none;">
-                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                                                    </svg>
-                                                </div>
-                                            {% else %}
-                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center">
-                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                                                    </svg>
-                                                </div>
-                                            {% endif %}
-                                        {% endwith %}
-                                    {% endif %}
-                                {% endwith %}
-                            {% elif item.product.content_type.model == 'accessorise' %}
-                                {% comment %} Accessory Image Logic {% endcomment %}
-                                {% with matching_stock=None %}
-                                    {% for stock in item.product.color_stocks.all %}
-                                        {% if stock.name|lower == item.color|lower and stock.image_url and not matching_stock %}
-                                            {% with matching_stock=stock %}
-                                                <img src="{{ stock.image_url.url }}" 
-                                                    alt="{{ item.product_name }}" 
-                                                    class="w-16 h-16 object-contain rounded-lg border p-1"
-                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center" style="display:none;">
-                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2h4a1 1 0 110 2h-1v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6H3a1 1 0 110-2h4z"/>
-                                                    </svg>
-                                                </div>
-                                            {% endwith %}
-                                        {% endif %}
-                                    {% endfor %}
-                                    {% if not matching_stock %}
-                                        {% comment %} No matching color found, use first available {% endcomment %}
-                                        {% with first_stock=item.product.color_stocks.all|first %}
-                                            {% if first_stock and first_stock.image_url %}
-                                                <img src="{{ first_stock.image_url.url }}" 
-                                                    alt="{{ item.product_name }}" 
-                                                    class="w-16 h-16 object-contain rounded-lg border p-1"
-                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center" style="display:none;">
-                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2h4a1 1 0 110 2h-1v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6H3a1 1 0 110-2h4z"/>
-                                                    </svg>
-                                                </div>
-                                            {% else %}
-                                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center">
-                                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2h4a1 1 0 110 2h-1v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6H3a1 1 0 110-2h4z"/>
-                                                    </svg>
-                                                </div>
-                                            {% endif %}
-                                        {% endwith %}
-                                    {% endif %}
-                                {% endwith %}
-                            {% else %}
-                                {% comment %} Fallback for unknown product types or missing data {% endcomment %}
-                                <div class="w-16 h-16 bg-gray-100 rounded-lg border flex items-center justify-center">
-                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                                    </svg>
-                                </div>
-                            {% endif %}
+                        <!-- Image -->
+                        <div class="w-20 h-20 flex-shrink-0 mx-auto sm:mx-0 bg-gray-100 rounded-xl overflow-hidden border border-gray-200">
+                            <img 
+                                src="{{ item.get_display_image }}" 
+                                alt="{{ item.product_name|default:'Product' }}"
+                                class="w-full h-full object-contain p-2"
+                                onerror="this.onerror=null; this.src='https://via.placeholder.com/300x300?text=No+Image';">
                         </div>
-                        <div class="col-span-3">
-                            <span class="font-medium text-gray-800">{{ item.product_name }}</span>
-                            <p class="text-sm mt-1">
-                                {% if item.is_preorder %}
-                                    <span class="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">Pre Order</span>
+
+                        <!-- Product Details -->
+                        <div class="flex-1 text-center sm:text-left">
+                            <div class="font-medium text-gray-800">{{ item.product_name }}</div>
+                            
+                            <div class="text-sm text-gray-600 mt-1">
+                                {% if item.variant %}
+                                    {{ item.variant.ram }} / {{ item.variant.storage }} • {{ item.color|capfirst|default:"N/A" }}
                                 {% else %}
-                                    <span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">In Stock</span>
+                                    {{ item.color|capfirst|default:"N/A" }}
                                 {% endif %}
-                            </p>
-                        </div>
-                        <div class="col-span-3">
-                            <div class="text-sm">
-                                <span class="text-gray-600">Brand:</span> 
-                                <span class="text-orange-500 font-medium">{{ item.brand }}</span>
                             </div>
-                            {% if item.variant %}
-                                <div class="text-sm mt-1 text-gray-600">
-                                    {{ item.variant.ram }} / {{ item.variant.storage }}, {{ item.color|capfirst }}
-                                </div>
-                            {% else %}
-                                <div class="text-sm mt-1 text-gray-600">
-                                    {{ item.color|capfirst }}
-                                </div>
-                            {% endif %}
+
+                            <div class="flex items-center justify-center sm:justify-start gap-2 mt-2">
+                                <span class="text-xs px-3 py-1 rounded-full 
+                                    {% if item.is_preorder %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+                                    {% if item.is_preorder %}Pre Order{% else %}In Stock{% endif %}
+                                </span>
+                                <span class="text-xs text-gray-500">
+                                    Brand: <span class="text-orange-500 font-medium">{{ item.brand|default:"Unknown" }}</span>
+                                </span>
+                            </div>
                         </div>
-                        <div class="col-span-2 text-center font-medium">{{ item.quantity }}</div>
-                        <div class="col-span-1 text-right font-medium">{{ item.unit_price|floatformat:2 }}</div>
-                        <div class="col-span-2 text-right font-medium text-orange-600">{{ item.total_price|floatformat:2 }}</div>
+
+                        <!-- Quantity, Price, Total -->
+                        <div class="flex flex-col sm:items-end text-sm font-medium w-full sm:w-auto">
+                            <div class="flex justify-between sm:justify-end w-full sm:w-auto gap-8 sm:gap-12">
+                                <span>Qty: <span class="font-semibold">{{ item.quantity }}</span></span>
+                                <span class="text-right">৳{{ item.unit_price|floatformat:2 }}</span>
+                            </div>
+                            <div class="mt-3 pt-3 border-t w-full sm:text-right text-orange-600 font-semibold">
+                                Total: ৳{{ item.total_price|floatformat:2 }}
+                            </div>
+                        </div>
                     </div>
-                {% empty %}
-                    <div class="p-8 text-center text-gray-500 bg-gray-50 rounded-lg">
+                    {% empty %}
+                    <div class="p-8 text-center text-gray-500 bg-gray-50 rounded-xl">
                         No items in this order.
                     </div>
-                {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
 
-                <!-- Order Summary -->
-                <div class="mt-6 bg-gray-50 p-6 rounded-lg space-y-4">
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-600">Sub-Total:</span>
-                        <span class="font-medium">BDT {{ order.total_price|floatformat:2 }}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-600">Delivery Charge:</span>
-                        <span class="text-gray-500 italic">(included in total)</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-600">Total Discount:</span>
-                        <span class="text-red-600 font-medium">- BDT {{ order.discount_amount|floatformat:2 }}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-600">Amount Paid:</span>
-                        <span class="text-green-600 font-medium">BDT {{ order.amount_paid|floatformat:2 }}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-600">Amount Due:</span>
-                        <span class="text-red-600 font-medium">BDT {{ order.amount_due|floatformat:2 }}</span>
-                    </div>
-                    <div class="flex justify-between items-center pt-4 border-t">
-                        <span class="text-lg font-bold">Total:</span>
-                        <span class="text-lg text-orange-600 font-bold">BDT {{ order.final_price|floatformat:2 }}</span>
-                    </div>
-                    <div class="flex justify-between items-center pt-2">
-                        <span class="text-gray-600">Available Wallet Balance:</span>
-                        <span class="font-medium">BDT {{ wallet_balance|floatformat:2 }}</span>
-                    </div>
+            <!-- Final Summary -->
+            <div class="mt-8 bg-gray-50 p-5 md:p-6 rounded-xl space-y-3 text-sm md:text-base">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Sub-Total:</span>
+                    <span>BDT {{ order.total_price|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Total Discount:</span>
+                    <span class="text-red-600">- BDT {{ order.discount_amount|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Amount Paid:</span>
+                    <span class="text-green-600">BDT {{ order.amount_paid|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Amount Due:</span>
+                    <span class="text-red-600">BDT {{ order.amount_due|floatformat:2 }}</span>
+                </div>
+                <div class="pt-4 border-t flex justify-between text-lg font-bold">
+                    <span>Total:</span>
+                    <span class="text-orange-600">BDT {{ order.final_price|floatformat:2 }}</span>
+                </div>
+                <div class="flex justify-between pt-2">
+                    <span class="text-gray-600">Wallet Balance:</span>
+                    <span>BDT {{ wallet_balance|floatformat:2 }}</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Action Buttons -->
-    <div class="flex space-x-4">
+    <!-- Action Button -->
+    <div class="flex justify-center md:justify-start">
         <a href="{% url 'home' %}" 
-           class="inline-flex items-center px-6 py-3 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors duration-300 shadow-md hover:shadow-lg">
+           class="inline-flex items-center justify-center w-full sm:w-auto px-8 py-4 bg-orange-500 hover:bg-orange-600 text-white font-medium rounded-xl transition-all duration-300 shadow-md hover:shadow-lg">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
             </svg>
             Continue Shopping
         </a>
     </div>
+
 </div>
 {% endblock %}

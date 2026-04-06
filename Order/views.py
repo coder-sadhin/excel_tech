@@ -743,39 +743,25 @@ class CheckoutView2(View):
         return render(self.request, self.template_name, context, **response_kwargs)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class OrderView(View):
     template_name = 'order/order_detail.html'
 
     def get(self, request, order_ref, *args, **kwargs):
-        logger.info("OrderView GET request initiated for order_ref: %s by user: %s", order_ref, request.user.username if request.user.is_authenticated else "Anonymous")
-        
+        logger.info("OrderView GET request initiated for order_ref: %s by user: %s", 
+                    order_ref, request.user.username if request.user.is_authenticated else "Anonymous")
+
         if not request.user.is_authenticated:
             messages.error(request, "Please log in to view your order.")
-            logger.warning("OrderView: GET request for order_ref=%s, user=%s, error: Please log in to view your order.", order_ref, request.user.username)
+            logger.warning("OrderView: GET request for order_ref=%s, user not authenticated", order_ref)
             return redirect('login')
-        
-        
-        order = get_object_or_404(Order, order_ref=order_ref, user=request.user)
-        logger.info("Order retrieved successfully for order_ref: %s by user: %s", order_ref, request.user.username)
-        
-        order_items = order.items.all()
 
+        # Get the order
+        order = get_object_or_404(Order, order_ref=order_ref, user=request.user)
+        logger.info("Order retrieved successfully for order_ref: %s", order_ref)
+
+        order_items = order.items.select_related('variant').all()
+
+        # Wallet balance
         try:
             wallet = Wallet.objects.get(user=request.user)
             wallet_balance = wallet.balance
@@ -785,9 +771,9 @@ class OrderView(View):
         context = {
             'order': order,
             'order_items': order_items,
-            'wallet_balance': wallet_balance
+            'wallet_balance': wallet_balance,
         }
-        # print(f"OrderView: order_ref={order_ref}, user={request.user.username}")
+
         return render(request, self.template_name, context)
 
 class CustomerOrdersView(View):
