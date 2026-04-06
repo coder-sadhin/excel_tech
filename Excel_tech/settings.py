@@ -101,10 +101,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'Excel_tech.wsgi.application'
 
-
-# Database
-# https://docs.djangoproject.com/en/5.1/ref/settings/#databases
-
 # Database
 DATABASES = {
     'default': DB_CONFIG
@@ -112,7 +108,6 @@ DATABASES = {
 
 
 # Password validation
-# https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -131,19 +126,11 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/5.1/topics/i18n/
-
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
 
-
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.1/howto/static-files/
 
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = '/static/'
@@ -187,8 +174,6 @@ ADMINS = [
 ]
 
 SITE_URL = '127.0.0.1'  # Update with your actual domain
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 SITE_ID = 1
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -209,10 +194,7 @@ ACCOUNT_RATE_LIMITS = {
 }
 
 # This tells Allauth to automatically link the Google account 
-# to the existing local account if the emails match.
-#SOCIALACCOUNT_ADAPTER = 'allauth.socialaccount.adapter.DefaultSocialAccountAdapter'
 SOCIALACCOUNT_ADAPTER = 'accounts.adapters.MySocialAccountAdapter'
-# Crucial settings for email matching:
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
@@ -227,8 +209,6 @@ ACCOUNT_EMAIL_VERIFICATION = "none"  # Disable email verification for social acc
 
 # Ensure that the session cookie is renewed on every login
 SESSION_SAVE_EVERY_REQUEST = True
-
-# If you want the cookie to disappear when the browser closes
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True 
 
 # This is the name of the cookie. If you change this, 
@@ -276,15 +256,14 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://exceltech.com.bd',
+    'https://www.exceltech.com.bd',
+]
 
-# Messages framework (for success/error messages)
-# MESSAGE_TAGS = {
-#     messages.DEBUG: 'alert-info',
-#     messages.INFO: 'alert-info',
-#     messages.SUCCESS: 'alert-success',
-#     messages.WARNING: 'alert-warning',
-#     messages.ERROR: 'alert-danger',
-# }
+# Also recommended for production
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
 
 # Logging Configuration
 if os.getenv('DISABLE_LOGGING', False):  # for celery in jenkins ci only
