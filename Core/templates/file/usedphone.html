@@ -21,19 +21,19 @@
             </div>
             
             <!-- Product Info -->
-            <div class="p-2 xs:p-3 sm:p-4 lg:p-6">
+            <div class="p-2 xs:p-3 sm:p-5 lg:p-6">
               <!-- Brand & Model -->
               <div class="flex items-center justify-between">
                 <span class="text-xs sm:text-sm font-medium text-orange-500 uppercase tracking-wide">{{ device.brand }}</span>
                 {% if device.total_stock > 0 %}
-                  <span class="text-[10px] hidden sm:block sm:text-base font-semibold text-green-600">
+                  <span class="text-[12px] hidden sm:block sm:text-base font-semibold text-green-600">
                     Available: {{ device.total_stock }}
                   </span>
-                  <span class="text-[10px] block sm:hidden sm:text-base font-semibold text-green-600">
+                  <span class="text-[12px] block sm:hidden sm:text-base font-semibold text-green-600">
                     Stock: {{ device.total_stock }}
                   </span>
                 {% else %}
-                  <span class="text-sm sm:text-base font-semibold text-red-500">
+                  <span class="text-[12px] sm:text-base font-semibold text-red-500">
                     Sold Out
                   </span>
                 {% endif %}
