@@ -6,6 +6,7 @@ from django.shortcuts import redirect
 from django.db.models import Prefetch
 from django.core.exceptions import ValidationError
 from decimal import Decimal
+from django.conf import settings
 from Accessories.models import Accessorise
 from Cart.models import Cart, CartItem
 from Core.models import Coupon
@@ -14,11 +15,20 @@ from .models import Order, OrderItem
 from products.models import Device, DeviceVariant
 from django.core.paginator import Paginator
 from django.db.models.signals import pre_save, post_save
+from django.http import HttpResponse
+from django.template.loader import render_to_string
+from weasyprint import HTML
+from weasyprint.text.fonts import FontConfiguration
+
+
 
 
 import logging
 
 logger = logging.getLogger(__name__)
+
+from .utils.qr_generator import generate_order_qr
+
 
 # Create your views here.
 def safe_float(value):
@@ -805,4 +815,37 @@ class CustomerOrdersView(View):
         logger.info("CustomerOrdersView rendered successfully for user: %s, orders_count: %s", request.user.username, page_obj.paginator.count)
         return render(request, self.template_name, context)
 
+
+
+
+def download_invoice_pdf(request, order_ref):
+    order = get_object_or_404(Order, order_ref=order_ref)
+
+    # Security: Only allow the owner or admin to download
+    if not request.user.is_staff and order.user != request.user:
+        return HttpResponse("Not authorized", status=403)
+
+    # Generate local QR code
+    qr_bytes = generate_order_qr(order.order_ref, getattr(settings, "SITE_DOMAIN", "exceltech.com.bd"))
+
+    context = {
+        "order": order,
+        "order_items": list(order.items.all()),
+        "site_domain": getattr(settings, "SITE_DOMAIN", "exceltech.com.bd"),
+        "qr_code": qr_bytes,
+    }
+
+    # Render the HTML template
+    html_string = render_to_string('order/order_invoice.html', context)
+
+    # Generate PDF
+    font_config = FontConfiguration()
+    html = HTML(string=html_string)
+    pdf_bytes = html.write_pdf(font_config=font_config)
+
+    # Create response for download
+    response = HttpResponse(pdf_bytes, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="Invoice_{order.order_ref}.pdf"'
+    
+    return response
 

@@ -2,7 +2,25 @@
 """Django's command-line utility for administrative tasks."""
 import os
 import sys
+import warnings
 
+# === Suppress annoying GLib-GIO warnings on Windows ===
+if os.name == 'nt':
+    os.environ['G_MESSAGES_DEBUG'] = 'none'
+    os.environ['GIO_EXTRA_MODULES'] = ''
+    os.environ['G_DEBUG'] = 'fatal-criticals'
+    
+    # Suppress this specific warning
+    warnings.filterwarnings("ignore", message=".*UWP app.*supports.*extensions but has no verbs")
+    warnings.filterwarnings("ignore", category=UserWarning)
+
+    # Optional: Redirect GLib warnings to null (strongest method)
+    if hasattr(os, 'dup2'):
+        try:
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(devnull, sys.stderr.fileno())
+        except:
+            pass
 
 def main():
     """Run administrative tasks."""

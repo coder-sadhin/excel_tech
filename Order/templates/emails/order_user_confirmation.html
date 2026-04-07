@@ -1,10 +1,12 @@
+{% load base64_filter %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Order Confirmation - {{ order.order_ref }}</title>
+    <title>Order Confirmation & Invoice - {{ order.order_ref }}</title>
     <!--[if mso]>
     <noscript>
         <xml>
@@ -20,8 +22,8 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; 
             line-height: 1.6; 
             color: #2d3748; 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 20px 0; 
+            background: #f4f4f4;
+            padding: 20px 10px; 
             -webkit-text-size-adjust: 100%;
             -ms-text-size-adjust: 100%;
         }
@@ -32,299 +34,391 @@
             background: #ffffff;
             border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
         }
-        
+
+        /* HEADER */
         .header { 
-            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            background: linear-gradient(135deg, #111827 0%, #1e2937 100%);
             color: white; 
-            padding: 40px 32px 32px;
+            padding: 35px 25px 28px;
             text-align: center;
-            position: relative;
+        }
+        .logo {
+            background: #f59e0b;
+            color: #111827;
+            font-size: 26px;
+            font-weight: 900;
+            padding: 8px 24px;
+            border: 5px solid #111827;
+            display: inline-block;
+            letter-spacing: -1px;
+            border-radius: 4px;
+            margin-bottom: 12px;
         }
         .header h1 { 
-            margin: 0 0 8px; 
-            font-size: 28px; 
+            font-size: 26px; 
             font-weight: 700;
-            letter-spacing: -0.5px;
+            margin: 8px 0 4px;
         }
         .header .subhead { 
-            margin: 0; 
             font-size: 16px; 
             opacity: 0.95; 
-            font-weight: 400;
         }
-        .header .order-badge {
+        .order-badge {
             display: inline-block;
-            background: rgba(255,255,255,0.2);
-            padding: 8px 16px;
-            border-radius: 20px;
+            background: rgba(245, 158, 11, 0.25);
+            color: #f59e0b;
+            padding: 6px 18px;
+            border-radius: 50px;
             margin-top: 12px;
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 15px;
+            font-weight: 700;
         }
-        
-        .content { padding: 40px 32px; }
-        .greeting { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
-        .intro-text { color: #4a5568; margin-bottom: 32px; font-size: 16px; }
-        
+
+        .content { padding: 35px 25px; }
+
+        .greeting { 
+            font-size: 19px; 
+            font-weight: 600; 
+            margin-bottom: 12px; 
+        }
+        .intro-text { 
+            color: #4a5568; 
+            margin-bottom: 30px; 
+            font-size: 16px; 
+        }
+
+        /* Info Section */
         .info-section { 
-            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            background: #f8fafc;
             padding: 24px; 
             border-radius: 12px; 
-            margin: 24px 0;
-            border: 1px solid #e2e8f0;
+            border-left: 6px solid #f59e0b;
+            margin-bottom: 30px;
         }
         .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            gap: 18px;
         }
-        
+        .info-item .label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+        .info-item .value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        /* Items Table */
         .items-section { margin: 32px 0; }
         .section-title {
-            font-size: 20px;
+            font-size: 21px;
             font-weight: 700;
-            color: #2d3748;
+            color: #111827;
             margin-bottom: 16px;
+            border-bottom: 3px solid #f59e0b;
             padding-bottom: 8px;
-            border-bottom: 2px solid #ff6b35;
         }
         .items-table {
+            width: 100%;
+            border-collapse: collapse;
             background: white;
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
         }
-        .item-header { 
-            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        .item-header {
+            background: #111827;
             color: white;
-            padding: 16px 20px;
-            display: grid; 
-            grid-template-columns: 2fr 80px 100px 100px; 
-            gap: 16px;
-            font-weight: 600;
             font-size: 14px;
+            font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        .item-row { 
-            display: grid; 
-            grid-template-columns: 2fr 80px 100px 100px; 
-            gap: 16px; 
-            padding: 20px; 
+        .item-header td { padding: 16px 20px; }
+        .item-row td {
+            padding: 18px 20px;
             border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
         }
-        .item-row:last-child { border-bottom: none; }
-        .item-details .item-name { font-weight: 600; color: #2d3748; margin-bottom: 4px; font-size: 15px; }
-        .item-details .item-specs { color: #718096; font-size: 13px; line-height: 1.4; }
-        .item-qty, .item-price, .item-total {
-            text-align: right;
-            font-weight: 600;
-            color: #2d3748;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-        }
-        
+        .item-row:last-child td { border-bottom: none; }
+        .product-name { font-weight: 600; font-size: 15px; }
+        .product-specs { color: #64748b; font-size: 13.5px; margin-top: 4px; }
+
+        /* Totals */
         .totals-section { 
-            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            background: #f8fafc;
             padding: 24px; 
             border-radius: 12px;
             margin: 32px 0;
-            border: 1px solid #e2e8f0;
         }
         .total-row { 
             display: flex; 
             justify-content: space-between; 
-            padding: 12px 0; 
-            font-size: 15px;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 0; 
+            font-size: 15.5px;
         }
-        .total-row:last-child { border-bottom: none; }
-        .total-row.final-total { 
-            font-weight: 700; 
-            color: #ff6b35; 
-            font-size: 20px;
-            background: white;
-            margin: 16px -24px -24px;
-            padding: 20px 24px;
-            border-radius: 0 0 12px 12px;
-        }
-        
-        .cta-section {
-            text-align: center;
-            margin: 40px 0;
-            padding: 32px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 12px;
-            color: white;
-        }
-        .cta-button { 
-            display: inline-block; 
-            background: white;
-            color: #667eea !important; 
-            padding: 16px 32px; 
-            border-radius: 50px; 
-            text-decoration: none; 
+        .total-row.final {
+            font-size: 22px;
             font-weight: 700;
-            font-size: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            color: #f59e0b;
+            border-top: 3px solid #f59e0b;
+            padding-top: 16px;
+            margin-top: 12px;
         }
-        
-        .footer { 
-            text-align: center; 
-            padding: 32px; 
-            background: #2d3748;
-            color: #a0aec0;
-            font-size: 13px;
+
+        /* CTA Button - Fully Responsive */
+        .cta-container {
+            text-align: center;
+            margin: 30px 0 20px;
         }
-        
-        /* ==================== MOBILE FIX ==================== */
+        .cta-button {
+            display: inline-block;
+            background: #f59e0b;
+            color: #111827 !important;
+            font-weight: 700;
+            font-size: 16.5px;
+            padding: 16px 34px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        /* Footer */
+        .footer-invoice {
+            background: #111827;
+            color: white;
+            padding: 30px 25px 25px;
+        }
+        .signatures {
+            display: table;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+        .sign-box {
+            display: table-cell;
+            text-align: center;
+            width: 33.33%;
+        }
+        .sign-line {
+            border-top: 2px solid #ffffff;
+            width: 110px;
+            margin: 12px auto 8px;
+        }
+        .qr-box img {
+            width: 105px;
+            height: 105px;
+            background: white;
+            padding: 4px;
+            border: 3px solid #f59e0b;
+            border-radius: 8px;
+        }
+
+        /* ==================== MOBILE RESPONSIVE ==================== */
         @media only screen and (max-width: 600px) {
-            .email-wrapper { margin: 0 10px; border-radius: 12px; }
-            .header, .content, .footer { padding-left: 20px; padding-right: 20px; }
-            .header { padding-top: 30px; padding-bottom: 24px; }
-            .header h1 { font-size: 24px; }
-            .content { padding: 30px 20px; }
-            
-            .info-grid { grid-template-columns: 1fr; gap: 12px; }
-            
-            .item-header, .item-row {
-                grid-template-columns: 1fr !important;
-                gap: 8px;
-                text-align: left;
+            body { padding: 12px 8px; }
+            .email-wrapper { border-radius: 12px; }
+            .header, .content, .footer-invoice { 
+                padding-left: 20px !important; 
+                padding-right: 20px !important; 
             }
+            .header h1 { font-size: 23px !important; }
+            .logo { font-size: 22px !important; padding: 6px 20px !important; }
+
+            .info-grid { grid-template-columns: 1fr !important; gap: 14px; }
+
+            /* Make items stack cleanly */
             .item-header { display: none !important; }
-            .item-row {
-                padding: 16px !important;
-                border-radius: 8px;
-                margin-bottom: 12px;
-                background: white;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            .item-row td {
+                display: block !important;
+                padding: 12px 18px !important;
+                border-bottom: 1px solid #e2e8f0;
+                text-align: left !important;
             }
-            .item-qty, .item-price, .item-total {
-                justify-content: flex-start !important;
+            .item-row td:last-child { border-bottom: none; }
+
+            /* Fully Responsive Button for Mobile */
+            .cta-container {
+                margin: 25px 0 15px;
             }
-            .item-qty::before { content: "Qty: "; color: #718096; font-weight: 600; }
-            .item-price::before { content: "Unit Price: "; color: #718096; font-weight: 600; }
-            .item-total::before { content: "Total: "; color: #718096; font-weight: 600; }
-            
-            .cta-section { padding: 24px 20px; }
             .cta-button {
-                display: block;
-                width: 100%;
-                text-align: center;
-                padding: 16px;
-                font-size: 16px;
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 18px 20px !important;
+                font-size: 17px !important;
+                border-radius: 12px !important;
+                box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
             }
+
+            .signatures .sign-box { 
+                display: block !important; 
+                width: 100% !important; 
+                margin-bottom: 25px; 
+            }
+            .sign-line { width: 90px !important; }
+        }
+
+        @media only screen and (max-width: 480px) {
+            .content { padding: 28px 18px !important; }
+            .total-row { font-size: 15px !important; }
+            .total-row.final { font-size: 20px !important; }
         }
     </style>
 </head>
 <body>
     <div class="email-wrapper">
+
+        <!-- HEADER -->
         <div class="header">
-            <h1>{{ site_name }}</h1>
-            <p class="subhead">Thank you for your order!</p>
-            <div class="order-badge">Order #{{ order.order_ref }}</div>
+            <div class="logo">EXCEL TECH</div>
+            <h1>Order Confirmed</h1>
+            <p class="subhead">Thank you for shopping with us!</p>
+            <div class="order-badge">Invoice #{{ order.order_ref }}</div>
         </div>
 
         <div class="content">
-            <p class="greeting">Hello {{ order.full_name }},</p>
-            <p class="intro-text">We're excited to confirm that we've received your order and it's now being processed with care. You'll receive updates as your order progresses.</p>
 
+            <p class="greeting">Hello {{ order.full_name }},</p>
+            <p class="intro-text">We've received your order and it's being processed. Below is your official invoice.</p>
+
+            <!-- Order Info -->
             <div class="info-section">
                 <div class="info-grid">
                     <div class="info-item">
                         <div class="label">Order Reference</div>
-                        <div class="value">{{ order.order_ref }}</div>
+                        <div class="value">#{{ order.order_ref }}</div>
                     </div>
                     <div class="info-item">
                         <div class="label">Order Date</div>
-                        <div class="value">{{ order.created_at|date:"F d, Y g:i A" }}</div>
+                        <div class="value">{{ order.created_at|date:"d F, Y • g:i A" }}</div>
                     </div>
                     <div class="info-item">
-                        <div class="label">Delivery Type</div>
-                        <div class="value">{{ order.get_delivery_type_display }}</div>
+                        <div class="label">Payment Method</div>
+                        <div class="value">{{ order.get_payment_method_display|default:"N/A" }}</div>
                     </div>
                     <div class="info-item">
                         <div class="label">Payment Status</div>
-                        <div class="value">
-                            <span class="status-badge {% if order.payment_status == 'confirmed' %}status-confirmed{% elif order.payment_status == 'processing' %}status-processing{% else %}status-pending{% endif %}">
-                                {{ order.get_payment_status_display }}
-                            </span>
-                        </div>
+                        <div class="value">{{ order.get_payment_status_display }}</div>
                     </div>
-                    {% if order.payment_method %}
-                    <div class="info-item">
-                        <div class="label">Payment Method</div>
-                        <div class="value">{{ order.get_payment_method_display }}</div>
-                    </div>
-                    {% endif %}
+                </div>
+
+                <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+                    <strong style="color:#f59e0b;">BILL TO</strong><br>
+                    <strong>{{ order.full_name }}</strong><br>
+                    {{ order.full_address }}<br>
+                    Phone: {{ order.phone }}<br>
+                    Email: {{ order.email }}
                 </div>
             </div>
 
+            <!-- Order Items -->
             <div class="items-section">
                 <h2 class="section-title">Order Items</h2>
-                <div class="items-table">
-                    <div class="item-header">
-                        <div>Product Details</div>
-                        <div style="text-align:right;">Qty</div>
-                        <div style="text-align:right;">Unit Price</div>
-                        <div style="text-align:right;">Total</div>
-                    </div>
-                    {% for item in order_items %}
-                    <div class="item-row">
-                        <div class="item-details">
-                            <div class="item-name">{{ item.product_name }}</div>
-                            <div class="item-specs">
-                                {{ item.brand }} {{ item.model_name }}
-                                {% if item.variant %} • {{ item.variant.ram }}/{{ item.variant.storage }}{% endif %}
-                                {% if item.color %} • {{ item.color|capfirst }}{% endif %}
-                            </div>
-                        </div>
-                        <div class="item-qty">{{ item.quantity }}</div>
-                        <div class="item-price">৳{{ item.unit_price|floatformat:2 }}</div>
-                        <div class="item-total">৳{{ item.total_price|floatformat:2 }}</div>
-                    </div>
-                    {% endfor %}
-                </div>
+                <table class="items-table" width="100%" role="presentation">
+                    <thead class="item-header">
+                        <tr>
+                            <td>PRODUCT DESCRIPTION</td>
+                            <td align="center">QTY</td>
+                            <td align="right">UNIT PRICE</td>
+                            <td align="right">TOTAL</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order_items %}
+                        <tr class="item-row">
+                            <td>
+                                <div class="product-name">{{ item.product_name }}</div>
+                                <div class="product-specs">
+                                    {{ item.brand }} {{ item.model_name }}
+                                    {% if item.variant %} • {{ item.variant.ram }}/{{ item.variant.storage }}{% endif %}
+                                    {% if item.color %} • {{ item.color|capfirst }}{% endif %}
+                                </div>
+                            </td>
+                            <td class="item-qty" align="center">{{ item.quantity }}</td>
+                            <td class="item-price" align="right">৳{{ item.unit_price|floatformat:2 }}</td>
+                            <td class="item-total" align="right">৳{{ item.total_price|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
 
+            <!-- Totals -->
             <div class="totals-section">
                 <div class="total-row">
-                    <span class="total-label">Subtotal</span>
-                    <span class="total-value">৳{{ order.total_price|floatformat:2 }}</span>
+                    <span>Subtotal</span>
+                    <span>৳{{ order.total_price|floatformat:2 }}</span>
                 </div>
                 <div class="total-row">
-                    <span class="total-label">Delivery Charge</span>
-                    <span class="total-value">৳{{ order.delivery_charge|floatformat:2 }}</span>
+                    <span>Delivery Charge</span>
+                    <span>৳{{ order.delivery_charge|floatformat:2 }}</span>
                 </div>
-                {% if order.discount_amount and order.discount_amount|floatformat:2 != "0.00" %}
+                {% if order.cod_charge %}
                 <div class="total-row">
-                    <span class="total-label">Discount Applied</span>
-                    <span class="total-value" style="color: #38a169;">-৳{{ order.discount_amount|floatformat:2 }}</span>
+                    <span>COD Charge</span>
+                    <span>৳{{ order.cod_charge|floatformat:2 }}</span>
                 </div>
                 {% endif %}
-                <div class="total-row final-total">
-                    <span class="total-label">Total Amount</span>
-                    <span class="total-value">৳{{ order.final_price|floatformat:2 }}</span>
+                {% if order.discount_amount and order.discount_amount > 0 %}
+                <div class="total-row">
+                    <span>Discount</span>
+                    <span style="color:#10b981;">-৳{{ order.discount_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                <div class="total-row final">
+                    <span>Total Amount</span>
+                    <span>৳{{ order.final_price|floatformat:2 }}</span>
+                </div>
+                <div class="total-row">
+                    <span>Amount Paid</span>
+                    <span style="color:#10b981;">৳{{ order.amount_paid|floatformat:2 }}</span>
+                </div>
+                <div class="total-row final" style="color:#f59e0b;">
+                    <span>Amount Due</span>
+                    <span>৳{{ order.amount_due|floatformat:2 }}</span>
                 </div>
             </div>
 
-            <div class="cta-section">
-                <p class="cta-text">Track your order status and view complete details</p>
-                <a class="cta-button" href="http://{{ site_domain }}{% url 'order_detail' order_ref=order.order_ref %}">View Order Details</a>
+            <!-- Responsive View Details Button -->
+            <div class="cta-container">
+                <a href="https://{{ site_domain }}{% url 'order_detail' order_ref=order.order_ref %}" 
+                   class="cta-button" 
+                   target="_blank">
+                    View Order Details
+                </a>
             </div>
 
-            <p style="color: #4a5568; margin-bottom: 8px;">Need help? We're here for you! Simply reply to this email with any questions.</p>
-            <p style="color: #2d3748; font-weight: 600;">Best regards,<br>The {{ site_name }} Team</p>
+            <p style="text-align:center; color:#64748b; margin: 15px 0 10px;">
+                Need help? Simply reply to this email.
+            </p>
         </div>
 
-        <div class="footer">
-            <p>This is an automated confirmation email. Please do not reply directly to this message.</p>
-            <p class="copyright">© {{ now|date:"Y" }} {{ site_name }}. All rights reserved.</p>
+        <!-- FOOTER WITH CLICKABLE QR -->
+        <div class="footer-invoice">
+            <div class="signatures">
+                <div class="sign-box">
+                    <small>{{ order.full_name }}</small>
+                    <div class="sign-line"></div>
+                    <div style="font-size:12.5px;">Customer Signature</div>
+                </div>
+
+                <div class="sign-box">
+                    <small>EXCEL TECH</small>
+                    <div class="sign-line"></div>
+                    <div style="font-size:12.5px;">Authorised Signatory</div>
+                </div>
+            </div>
+
+            <div style="text-align:center; font-size:12px; opacity:0.9;">
+                © {% now "Y" %} EXCEL TECH • Shop No 515 &amp; 516, Level 5, Shyamoli Square, Dhaka 1207
+            </div>
         </div>
     </div>
 </body>

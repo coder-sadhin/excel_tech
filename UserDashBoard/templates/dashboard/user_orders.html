@@ -174,7 +174,7 @@
                         </button>
                         {% endif %}
 
-                        <a href="#"
+                        <a href="{% url 'download_invoice' order_ref=order.order_ref %}"
                            class="flex-1 flex items-center justify-center gap-2 px-5 py-3 border border-gray-300 rounded-xl hover:bg-gray-50">
                             📄 Download Invoice
                         </a>

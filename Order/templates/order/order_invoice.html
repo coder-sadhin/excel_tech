@@ -1,0 +1,328 @@
+{% load base64_filter %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Invoice - {{ order.order_ref }}</title>
+    <style>
+        @page { size: A4 portrait; margin: 0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f4f4;
+            padding: 0 0;
+        }
+
+        .invoice {
+            min-width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* ==================== HEADER - EXACT MATCH TO YOUR ORIGINAL IMAGE ==================== */
+        .header-top {
+            background: #111827;
+            color: white;
+            padding: 4px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            background: #f59e0b;
+            color: #111827;
+            font-size: 20px;
+            font-weight: 900;
+            padding: 6px 22px;
+            border: 5px solid #111827;
+            letter-spacing: -1px;
+        }
+        .phone {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .header-middle {
+            background: #f59e0b;
+            color: white;
+            padding: 5px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .contact-info {
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+        .contact-info a {
+            color: white;
+            text-decoration: none;
+            margin-right: 28px;
+        }
+        .invoice-title {
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: white;
+        }
+
+        .header-bottom {
+            background: #111827;
+            color: white;
+            padding: 11px 28px;
+            font-size: 14px;
+        }
+
+        /* ==================== BODY ==================== */
+        .content {
+            padding: 35px 28px 40px;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 10px;
+        }
+
+        .bill-to {
+            background: #f8fafc;
+            padding: 22px;
+            border-left: 8px solid #f59e0b;
+        }
+        .bill-to h3 {
+            color: #f59e0b;
+            margin-bottom: 12px;
+        }
+
+        .invoice-info {
+            background: #f8fafc;
+            padding: 22px;
+        }
+
+        table.items {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+        }
+        table.items thead {
+            background: #111827;
+            color: white;
+        }
+        table.items th, table.items td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .totals {
+            width: 480px;
+            margin-left: auto;
+            border: 2px solid #f59e0b;
+            padding: 20px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 16px;
+        }
+        .total-row.final {
+            font-size: 23px;
+            font-weight: 900;
+            color: #f59e0b;
+            border-top: 4px solid #f59e0b;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+        .total-row.final_1 {
+            font-size: 16px;
+            font-weight: 900;
+            color: #f59e0b;
+            border-top: 4px solid #f59e0b;
+            padding-top: 15px;
+            margin-top: 10px;
+        }
+
+        /* ==================== FOOTER - EXACT MATCH TO YOUR ORIGINAL IMAGE ==================== */
+        .footer {
+            background: #111827;
+            color: white;
+            padding: 25px 28px 15px;
+            position: relative;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .sign-box {
+            text-align: center;
+            width: 210px;
+        }
+        .sign-line {
+            border-top: 2px solid white;
+            width: 170px;
+            margin: 12px auto 6px;
+        }
+        .qr-box {
+            background: white;
+            padding: 3px;
+            border: 2px solid #f59e0b;
+        }
+        .footer-text {
+            text-align: center;
+            font-size: 12.5px;
+            margin-top: 20px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice">
+
+        <!-- HEADER -->
+        <div class="header-top">
+            <div class="logo">EXCEL TECH</div>
+            <div class="phone">☎ 01715894999, 01303039457</div>
+        </div>
+
+        <div class="header-middle">
+            <div class="contact-info">
+                <a href="mailto:theexceltechbd@gmail.com">theexceltechbd@gmail.com</a>
+                <a href="https://www.exceltech.com.bd">www.exceltech.com.bd</a>
+            </div>
+            <div class="invoice-title">INVOICE</div>
+        </div>
+
+        <div class="header-bottom">
+            📍 Shop No 515 &amp; 516, Level 5, Shyamoli Square, Dhaka.1207
+        </div>
+
+        <!-- BODY -->
+        <div class="content">
+            <div class="meta">
+                <div class="bill-to">
+                    <h3>BILL TO</h3>
+                    <p><strong>{{ order.full_name }}</strong></p>
+                    <p>{{ order.full_address }}</p>
+                    <p>Phone: {{ order.phone }}</p>
+                    <p>Email: {{ order.email }}</p>
+                </div>
+
+                <div class="invoice-info">
+                    <table>
+                        <tr><td><strong>Invoice No:</strong></td><td>#{{ order.order_ref }}</td></tr>
+                        <tr><td><strong>Date:</strong></td><td>{{ order.created_at|date:"d F, Y" }}</td></tr>
+                        <tr><td><strong>Order Ref:</strong></td><td>{{ order.order_ref }}</td></tr>
+                        <tr><td><strong>Payment Method:</strong></td><td>{{ order.get_payment_method_display|default:"N/A" }}</td></tr>
+                        <tr><td><strong>Payment Status:</strong></td><td>{{ order.get_payment_status_display }}</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <table class="items">
+                <thead>
+                    <tr>
+                        <th style="width:48%">PRODUCT DESCRIPTION</th>
+                        <th style="width:10%; text-align:center">QTY</th>
+                        <th style="width:20%; text-align:right">UNIT PRICE</th>
+                        <th style="width:22%; text-align:right">TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order_items %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.product_name }}</strong><br>
+                            <small>{{ item.brand }} {{ item.model_name }}
+                                {% if item.variant %} • {{ item.variant.ram }}/{{ item.variant.storage }}{% endif %}
+                                {% if item.color %} • {{ item.color|capfirst }}{% endif %}
+                            </small>
+                        </td>
+                        <td style="text-align:center">{{ item.quantity }}</td>
+                        <td style="text-align:right">৳{{ item.unit_price|floatformat:2 }}</td>
+                        <td style="text-align:right">৳{{ item.total_price|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Totals -->
+            <div class="totals">
+                <div class="total-row">
+                    <span>Sub-Total</span>
+                    <span>৳{{ order.total_price|floatformat:2 }}</span>
+                </div>
+
+                <div class="total-row">
+                    <span>Delivery Charge</span>
+                    <span>৳{{ order.delivery_charge|floatformat:2 }}</span>
+                </div>
+
+                {% if order.cod_charge %}
+                <div class="total-row">
+                    <span>COD Charge</span>
+                    <span>৳{{ order.cod_charge|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+
+                {% if order.discount_amount and order.discount_amount > 0 %}
+                <div class="total-row">
+                    <span>Total Discount</span>
+                    <span style="color:#ef4444">-৳{{ order.discount_amount|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+
+                <div class="total-row final_1">
+                    <span>Total</span>
+                    <span>৳{{ order.final_price|floatformat:2 }}</span>
+                </div>
+
+                <div class="total-row">
+                    <span>Amount Paid</span>
+                    <span style="color:#10b981">৳{{ order.amount_paid|floatformat:2 }}</span>
+                </div>
+
+                <div class="total-row final">
+                    <span>Amount Due</span>
+                    <span style="color:#f97316">৳{{ order.amount_due|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER - MATCHING ORIGINAL IMAGE -->
+        <div class="footer">
+            <div class="footer-content">
+                <div class="sign-box">
+                    <small>{{ order.full_name }}</small>
+                    <div class="sign-line"></div>
+                    <div>Customer Sign</div>
+                </div>
+
+                <div class="qr-box">
+                    {% if qr_code %}
+                        <img src="data:image/png;base64,{{ qr_code|base64 }}" style="width: 100px !important; height: 100px !important;" alt="QR Code">
+                    {% endif %}
+                </div>
+
+                <div class="sign-box">
+                    <small>EXCEL TECH</small>
+                    <div class="sign-line"></div>
+                    <div>AUTHORISED SIGN</div>
+                </div>
+            </div>
+
+            <div class="footer-text">
+                © {% now "Y" %} EXCEL TECH • All Rights Reserved
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,8 +1,16 @@
 import os
+import platform
+
+if platform.system() == "Windows":
+    gtk_path = r"C:\Program Files\GTK3-Runtime Win64\bin"
+    if os.path.exists(gtk_path):
+        os.environ['PATH'] = gtk_path + os.pathsep + os.environ.get('PATH', '')
+        os.environ['WEASYPRINT_DLL_DIRECTORIES'] = gtk_path
 
 from .local_settings import (
     SECRET_KEY, DEBUG, ALLOWED_HOSTS, DB_CONFIG, STEADFAST_API, MAINTENANCE, MAINTENANCE_END,
     TEMPLATES_DIR, STATICFILES_DIR, STATIC_DIR, MEDIA_DIR, LOGS_DIR, EMAIL_USER, EMAIL_PASSWORD, DEFAULT_EMAIL, 
+    SITE_DOMAIN, SITE_URL,
 )
 from Excel_tech.logging import LOGGING
 
@@ -190,11 +198,11 @@ ADMINS = [
     # Add more admin emails as needed
 ]
 
-SITE_URL = '127.0.0.1'  # Update with your actual domain
+SITE_URL = SITE_URL
 SITE_ID = 1
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-SITE_DOMAIN = '127.0.0.1'  # Update to your actual domain
+SITE_DOMAIN = SITE_DOMAIN
 SITE_NAME = 'Excel Tech'
 
 
