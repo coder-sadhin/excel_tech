@@ -1,5 +1,5 @@
 import os
-import platform
+# import platform
 
 # if platform.system() == "Windows":
 #     gtk_path = r"C:\Program Files\GTK3-Runtime Win64\bin"
