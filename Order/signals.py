@@ -210,7 +210,7 @@ def send_order_created_emails(sender, instance: Order, created, **kwargs):
             "order": instance,
             "order_items": list(instance.items.all()),
             "site_name": getattr(settings, "SITE_NAME", "Excel Tech"),
-            "site_domain": getattr(settings, "SITE_DOMAIN", "127.0.0.1"),
+            "site_domain": getattr(settings, "SITE_DOMAIN", "exceltech.com.bd"),
         }
 
         # Send to customer
