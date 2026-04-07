@@ -195,7 +195,6 @@
                                 <input type="email" 
                                        name="{{ form.email.name }}" 
                                        id="{{ form.email.id_for_label }}"
-                                       disabled
                                        value="{{ form.email.value|default:'' }}"
                                        class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus {% if form.email.errors %}border-red-400{% endif %} transition-all duration-200"
                                        {% if form.email.field.required %}required{% endif %}
@@ -242,7 +241,8 @@
                                           id="{{ form.full_address.id_for_label }}"
                                           class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent input-focus {% if form.full_address.errors %}border-red-400{% endif %} transition-all duration-200"
                                           {% if form.full_address.field.required %}required{% endif %}
-                                          placeholder="Enter your full address" rows="4">{{ form.full_address.value|default:'' }}</textarea>
+                                          placeholder="Enter your full address" rows="4">{{ form.full_address.value|default:'' }}
+                                </textarea>
                                 {% if form.full_address.errors %}
                                     <div class="mt-2 text-sm text-red-600 flex items-center">
                                         <i class="fas fa-exclamation-circle mr-2"></i>
