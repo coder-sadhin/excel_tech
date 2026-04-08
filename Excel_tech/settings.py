@@ -91,8 +91,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'Excel_tech.middleware.MaintenanceModeMiddleware',  # Custom maintenance mode middleware
     'allauth.account.middleware.AccountMiddleware',
+    'Excel_tech.middleware.MaintenanceModeMiddleware',  # Custom maintenance mode middleware
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -276,6 +276,7 @@ SOCIALACCOUNT_PROVIDERS = {
 CSRF_TRUSTED_ORIGINS = [
     'https://exceltech.com.bd',
     'https://www.exceltech.com.bd',
+    'https://*.exceltech.com.bd',
     'http://localhost',
     'http://127.0.0.1',
     'http://localhost:8000',
