@@ -4,8 +4,8 @@
 
 {% block content %}
 <div class="min-h-screen bg-gradient-to-br from-gray-50 to-orange-50" 
-<div 
-    x-data="{
+    <div 
+        x-data="{
         deliveryType: {% if all_preorder %}'preorder'{% else %}''{% endif %},
         paymentMethod: '',
         combinedPaymentType: '',
@@ -30,28 +30,18 @@
 
         updateAgentNumber() {
             const bank = (this.selectedMobileBank || '').toString().toLowerCase().trim();
-            this.agentNumber = (bank.includes('bkash') || bank.includes('nagad') || bank.includes('nogod')) ? '+8801846311646' : '';
+            this.agentNumber = (bank.includes('bkash') || bank.includes('nagad') || bank.includes('nogod')) 
+                            ? '+8801846311646' : '';
         },
 
         updatePaymentFields() {
             this.showMobileBanking = (this.paymentMethod === 'mobile_banking' ||
-                (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) 
+                (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking'))
                 && this.deliveryType !== 'incash';
 
             this.showBankTransfer = (this.paymentMethod === 'bank_transfer' ||
-                (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) 
+                (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer'))
                 && this.deliveryType !== 'incash';
-        },
-
-        handleSubmit() {
-            this.isLoading = true;
-            // Let the browser submit normally - no .prevent
-            document.getElementById('checkout-form').submit();
-        },
-
-        openReceiptModal(type) {
-            this.modalType = type;
-            this.showReceiptModal = true;
         },
 
         init() {
@@ -60,7 +50,7 @@
     }"
     x-init="init"
     @resize.window="isMobile = window.innerWidth < 768"
->
+    >
     <!-- Mobile Header -->
     <div class="lg:hidden bg-white shadow-sm border-b border-gray-200 sticky top-0 z-10">
         <div class="px-4 py-3">
@@ -293,7 +283,8 @@
                     enctype="multipart/form-data" 
                     class="space-y-6 lg:space-y-8"
                     @change="updatePaymentFields()"
-                    @submit="handleSubmit">
+                    @submit="isLoading = true"
+                >
 
                     {% csrf_token %}
 
