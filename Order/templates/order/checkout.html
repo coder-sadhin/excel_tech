@@ -43,10 +43,10 @@
                 && this.deliveryType !== 'incash';
         },
 
-        handleSubmit(e) {
+        handleSubmit() {
             this.isLoading = true;
-            // Do NOT use .prevent → normal Django form submission happens
-            // Page will reload or redirect after server response
+            // Let the browser submit normally - no .prevent
+            document.getElementById('checkout-form').submit();
         },
 
         openReceiptModal(type) {
@@ -293,7 +293,7 @@
                     enctype="multipart/form-data" 
                     class="space-y-6 lg:space-y-8"
                     @change="updatePaymentFields()"
-                    @submit="handleSubmit($event)">
+                    @submit="handleSubmit">
 
                     {% csrf_token %}
 
