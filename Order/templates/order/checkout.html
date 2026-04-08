@@ -11,46 +11,42 @@
         combinedPaymentType: '',
         showMobileBanking: false,
         showBankTransfer: false,
-        walletBalance: {{ wallet_balance|floatformat:2 }},
-        total: {{ final_amount|floatformat:2 }},
-        advancePayment: {{ advance_payment|floatformat:2 }},
-        allPreorder: {{ all_preorder|yesno:'true,false' }},
-        isSuperuser: {{ user.is_superuser|yesno:'true,false' }},
+        walletBalance: {{ wallet_balance|floatformat:2|default:0 }},
+        total: {{ final_amount|floatformat:2|default:0 }},
+        advancePayment: {{ advance_payment|floatformat:2|default:0 }},
         isLoading: false,
 
         selectedMobileBank: '',
         agentNumber: '',
         showReceiptModal: false,
-        modalType: 'mobile',        // 'mobile' or 'bank'
+        modalType: 'mobile',
 
         get payableNow() {
             if (this.deliveryType === 'cod' || this.deliveryType === 'preorder') {
-                return parseFloat(this.advancePayment).toFixed(2);
+                return parseFloat(this.advancePayment || 0).toFixed(2);
             }
-            return parseFloat(this.total).toFixed(2);
+            return parseFloat(this.total || 0).toFixed(2);
         },
 
         updateAgentNumber() {
             const bank = (this.selectedMobileBank || '').toString().toLowerCase().trim();
-            if (bank.includes('bkash') || bank.includes('nagad') || bank.includes('nogod')) {
-                this.agentNumber = '+8801846311646';
-            } else {
-                this.agentNumber = '';
-            }
+            this.agentNumber = (bank.includes('bkash') || bank.includes('nagad') || bank.includes('nogod')) ? '+8801846311646' : '';
         },
 
         updatePaymentFields() {
-            if (!this.isSuperuser && this.deliveryType === 'incash') {
-                this.deliveryType = 'cod';
-            }
-
             this.showMobileBanking = (this.paymentMethod === 'mobile_banking' ||
-                                    (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking'))
-                                    && this.deliveryType !== 'incash';
+                (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')) 
+                && this.deliveryType !== 'incash';
 
             this.showBankTransfer = (this.paymentMethod === 'bank_transfer' ||
-                                    (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer'))
-                                    && this.deliveryType !== 'incash';
+                (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')) 
+                && this.deliveryType !== 'incash';
+        },
+
+        handleSubmit(e) {
+            this.isLoading = true;
+            // Do NOT use .prevent → normal Django form submission happens
+            // Page will reload or redirect after server response
         },
 
         openReceiptModal(type) {
@@ -59,7 +55,7 @@
         },
 
         init() {
-            this.agentNumber = '';
+            this.updatePaymentFields();
         }
     }"
     x-init="init"
@@ -292,10 +288,13 @@
 
             <!-- Checkout Form - Mobile: Full width, Desktop: Left main content -->
             <div class="lg:col-span-7 xl:col-span-8 order-2 lg:order-1">
-                <form method="POST" action="{% url 'checkout' %}" enctype="multipart/form-data" 
+                <form method="POST" 
+                    action="{% url 'checkout' %}" 
+                    enctype="multipart/form-data" 
                     class="space-y-6 lg:space-y-8"
                     @change="updatePaymentFields()"
-                    @submit="submitOrder()">
+                    @submit="handleSubmit($event)">
+
                     {% csrf_token %}
 
                     <!-- Customer Information -->
@@ -314,46 +313,52 @@
                                 <div class="sm:col-span-2 lg:col-span-1">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
                                     <input type="text" 
-                                           name="full_name" 
-                                           value="{{ user.first_name }} {{ user.last_name }}" 
-                                           required 
-                                           class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
+                                        name="full_name" 
+                                        value="{{ user.first_name }} {{ user.last_name }}" 
+                                        required 
+                                        class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
                                 </div>
                                 <div class="sm:col-span-2 lg:col-span-1">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Email *</label>
                                     <input type="email" 
-                                           name="email" 
-                                           value="{{ user.email }}" 
-                                           required 
-                                           class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
+                                        name="email" 
+                                        value="{{ user.email }}" 
+                                        required 
+                                        class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
                                 </div>
                                 <div class="sm:col-span-2 lg:col-span-1">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Phone *</label>
                                     <input type="tel" 
-                                           name="phone" 
-                                           required 
-                                           value="{{ user.phone_number }}" 
-                                           placeholder="+880 1XXX XXXXXX"
-                                           class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
+                                        name="phone" 
+                                        required 
+                                        value="{{ user.phone_number }}" 
+                                        placeholder="+880 1XXX XXXXXX"
+                                        class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
                                 </div>
                                 <div class="sm:col-span-2 lg:col-span-1">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Full Address *</label>
                                     
-                                    <!-- Very small screens: Textarea (no leading space) -->
-                                    <textarea name="full_address" required rows="3" placeholder="House, Road, Area, City"
-                                        class="w-full px-2.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm resize-y min-h-[78px] block sm:hidden">{{ user.full_address|default:'' }}</textarea>
+                                    <!-- Very small screens: Textarea -->
+                                    <textarea name="full_address" 
+                                            required 
+                                            rows="3" 
+                                            placeholder="House, Road, Area, City"
+                                            class="w-full px-2.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm resize-y min-h-[78px] block sm:hidden">{{ user.full_address|default:'' }}</textarea>
 
-                                    <!-- sm and larger screens: Original single-line input -->
-                                    <input type="text" name="full_address" value="{{ user.full_address|default:'' }}" required placeholder="House, Road, Area, City"
+                                    <!-- sm and larger: Input -->
+                                    <input type="text" 
+                                        name="full_address" 
+                                        value="{{ user.full_address|default:'' }}" 
+                                        required 
+                                        placeholder="House, Road, Area, City"
                                         class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base hidden sm:block">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>
                                     <textarea name="notes" 
-                                              placeholder="Any special instructions for delivery..."
-                                              class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base"
-                                              rows="3">
-                                    </textarea>
+                                            placeholder="Any special instructions for delivery..."
+                                            class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base"
+                                            rows="3"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -384,7 +389,7 @@
 
                             <!-- Preorder Advance Notice -->
                             <div x-show="deliveryType === 'preorder'" 
-                                 class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 text-sm text-blue-700 border border-blue-200">
+                                class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 text-sm text-blue-700 border border-blue-200">
                                 <div class="flex">
                                     <svg class="h-5 w-5 text-blue-400 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -408,7 +413,9 @@
                                 </div>
                             </div>
 
-                            <div class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+
+                                <!-- ====================== Delivery Type ====================== -->
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Delivery Type *</label>
                                     <select name="delivery_type" 
@@ -416,46 +423,75 @@
                                             @change="updatePaymentFields()" 
                                             class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base"
                                             {% if all_preorder %}disabled{% endif %}>
+                                        
+                                        <option value="" selected>Select Delivery Type</option>
+                                        
                                         {% for value, label in delivery_types %}
                                             {% if value != 'cash' or user.is_superuser %}
-                                                <option value="{{ value }}" {% if all_preorder and value == "preorder" %}selected{% endif %}>{{ label }}</option>
+                                                <option value="{{ value }}" 
+                                                        {% if all_preorder and value == "preorder" %}selected{% endif %}>
+                                                    {{ label }}
+                                                </option>
                                             {% endif %}
                                         {% endfor %}
                                     </select>
+
                                     {% if all_preorder %}
                                         <input type="hidden" name="delivery_type" value="preorder">
                                     {% endif %}
                                 </div>
 
-                                <div x-show="deliveryType !== 'incash'">
+                                <!-- Note for COD -->
+                                <div x-show="deliveryType === 'cod'" class="sm:col-span-2">
+                                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800 flex items-start gap-2">
+                                        <span class="text-yellow-600">ℹ️</span>
+                                        <div>
+                                            <strong>Note for COD:</strong> You will pay the advance amount now. Remaining amount will be collected on delivery.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Note for Prepaid / Pay Now -->
+                                <div x-show="deliveryType === 'prepaid'" class="sm:col-span-2">
+                                    <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-sm text-green-800 flex items-start gap-2">
+                                        <span class="text-green-600">ℹ️</span>
+                                        <div>
+                                            <strong>Note for Pay Now:</strong> Full amount will be paid now. You are choosing prepaid delivery.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ====================== Payment Method ====================== -->
+                                <div x-show="deliveryType !== '' && deliveryType !== 'incash'">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Payment Method *</label>
                                     <select name="payment_method" 
                                             x-model="paymentMethod" 
                                             @change="updatePaymentFields()" 
-                                            x-bind:required="deliveryType === 'cod'"
+                                            :required="deliveryType !== '' && deliveryType !== 'incash'"
                                             class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
+                                        
                                         <option value="">Select Payment Method</option>
+                                        
                                         {% for value, label in payment_methods %}
                                             {% if value != 'cash' or user.is_superuser %}
                                                 <option 
                                                     value="{{ value }}" 
-                                                    x-bind:disabled="{% if value == 'wallet' %}true{% else %}false{% endif %} && walletBalance < effectiveTotal"
+                                                    :disabled="{% if value == 'wallet' %}true{% else %}false{% endif %} && walletBalance < total"
                                                 >
                                                     {{ label }}
                                                 </option>
                                             {% endif %}
                                         {% endfor %}
-                                        {% comment %} {% for value, label in payment_methods %}
-                                            <option value="{{ value }}" {% if value == "wallet" and wallet_balance < effectiveTotal %}disabled{% endif %}>{{ label }}</option>
-                                        {% endfor %} {% endcomment %}
                                     </select>
                                 </div>
 
-                                <div x-show="paymentMethod === 'combined' && deliveryType !== 'incash'" class="sm:col-span-2">
+                                <!-- ====================== Combined Payment Type ====================== -->
+                                <div x-show="paymentMethod === 'combined' && deliveryType !== '' && deliveryType !== 'incash'" class="sm:col-span-2">
                                     <label class="block text-sm font-medium text-gray-700 mb-2">Combined Payment Type *</label>
                                     <select name="combined_payment_type" 
                                             x-model="combinedPaymentType" 
                                             @change="updatePaymentFields()" 
+                                            :required="paymentMethod === 'combined'"
                                             class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
                                         <option value="">Select Combined Payment Type</option>
                                         <option value="mobile_banking">Mobile Banking</option>
@@ -463,8 +499,8 @@
                                     </select>
                                 </div>
 
-                                <!-- Mobile Banking Fields -->
-                                <template x-if="showMobileBanking && deliveryType !== 'cod'">
+                                <!-- ====================== Mobile Banking Fields (non-COD) ====================== -->
+                                <template x-if="showMobileBanking && deliveryType !== '' && deliveryType !== 'cod'">
                                     <div class="sm:col-span-2 space-y-4 sm:space-y-6">
                                         <div class="bg-orange-50 rounded-lg p-4 border border-orange-200">
                                             <h3 class="text-sm font-medium text-orange-800 mb-3 flex items-center">
@@ -477,6 +513,9 @@
                                                 <div>
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Bank *</label>
                                                     <select name="mobile_bank" 
+                                                            x-model="selectedMobileBank"
+                                                            @change="updateAgentNumber()"
+                                                            :required="true"
                                                             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                         <option value="">Select Mobile Bank</option>
                                                         {% for value, label in mobile_banks %}
@@ -484,72 +523,65 @@
                                                         {% endfor %}
                                                     </select>
                                                 </div>
-                                                <div
-                                                    x-data="{
-                                                        deliveryType: deliveryType,
-                                                        paymentMethod: 'mobile_banking',
-                                                        combinedPaymentType: 'mobile_banking',
-                                                        walletBalance: 0,
-                                                        finalAmount: {{ final_amount|floatformat:2 }},
-                                                        advancePayment: {{ advance_payment|floatformat:2 }},
-                                                        get payAmount() {
-                                                            if (this.deliveryType === 'prepaid') {
-                                                                return this.finalAmount;
-                                                            } else if (
-                                                                this.deliveryType === 'preorder' ||
-                                                                (this.deliveryType === 'cod' && this.paymentMethod === 'mobile_banking')
-                                                            ) {
-                                                                return this.advancePayment;
-                                                            } else if (
-                                                                this.paymentMethod === 'combined' &&
-                                                                this.combinedPaymentType === 'mobile_banking'
-                                                            ) {
-                                                                return Math.max(0, this.advancePayment - this.walletBalance);
-                                                            }
-                                                            return '';
-                                                        }
-                                                    }"
-                                                >
+
+                                                <!-- Agent Number -->
+                                                <div x-show="agentNumber !== ''" class="bg-white border border-orange-200 rounded-lg p-4">
+                                                    <p class="text-xs font-medium text-orange-700 mb-1">Agent Cashout Number</p>
+                                                    <p class="font-semibold text-orange-900 text-xl">+8801846311646</p>
+                                                    <p class="text-xs text-orange-600">Send money to this number</p>
+                                                </div>
+
+                                                <div>
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Amount *</label>
                                                     <input type="number" 
-                                                           name="pay_amount" 
-                                                           :value="payAmount"
-                                                           placeholder="0.00"
-                                                           readonly
-                                                           class="w-full  px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="pay_amount" 
+                                                        :value="payableNow"
+                                                        placeholder="0.00"
+                                                        readonly
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
-                                                <div class="hidden">
-                                                    <input type="text" name="pay_from_wallet" value="{{ wallet_balance }}">
-                                                </div>
+
                                                 <div>
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Account Number *</label>
                                                     <input type="tel" 
-                                                           name="mobile_account_number" 
-                                                           placeholder="01XXXXXXXXX"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="mobile_account_number" 
+                                                        placeholder="01XXXXXXXXX"
+                                                        :required="true"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
+
                                                 <div>
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Reference ID *</label>
                                                     <input type="text" 
-                                                           name="reference_id" 
-                                                           placeholder="Transaction ID"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="reference_id" 
+                                                        placeholder="Transaction ID"
+                                                        :required="true"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
+
+                                                <!-- Payment Receipt -->
                                                 <div class="sm:col-span-2">
-                                                    <label class="block text-sm font-medium text-gray-700 mb-2">Payment Receipt</label>
+                                                    <div class="flex items-center justify-between mb-2">
+                                                        <label class="block text-sm font-medium text-gray-700">Payment Receipt *</label>
+                                                        <button type="button" 
+                                                                @click="openReceiptModal('mobile')"
+                                                                class="text-orange-600 hover:text-orange-700 text-xs font-medium flex items-center gap-1">
+                                                            👁 See Example
+                                                        </button>
+                                                    </div>
                                                     <input type="file" 
-                                                           name="receipt_image" 
-                                                           required
-                                                           accept="image/*" 
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
+                                                        name="receipt_image" 
+                                                        :required="true"
+                                                        accept="image/*" 
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </template>
 
-                                <!-- Bank Transfer Fields -->
-                                <template x-if="showBankTransfer && deliveryType !== 'cod'">
+                                <!-- ====================== Bank Transfer Fields (non-COD) ====================== -->
+                                <template x-if="showBankTransfer && deliveryType !== '' && deliveryType !== 'cod'">
                                     <div class="sm:col-span-2 space-y-4 sm:space-y-6">
                                         <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
                                             <h3 class="text-sm font-medium text-blue-800 mb-3 flex items-center">
@@ -559,77 +591,61 @@
                                                 Bank Transfer Details
                                             </h3>
                                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                <div
-                                                    x-data="{
-                                                        deliveryType: 'prepaid',
-                                                        paymentMethod: 'bank_transfer',
-                                                        combinedPaymentType: 'bank_transfer',
-                                                        walletBalance: 0,
-                                                        finalAmount: {{ final_amount|floatformat:2 }},
-                                                        final_amount_with_cod: {{ final_amount_with_cod|floatformat:2 }},
-                                                        advancePayment: {{ advance_payment|floatformat:2 }},
-                                                        get payAmount() {
-                                                            if (this.deliveryType === 'prepaid') {
-                                                                return this.finalAmount;
-                                                            } else if (
-                                                                this.deliveryType === 'preorder' ||
-                                                                (this.deliveryType === 'cod' && this.paymentMethod === 'bank_transfer')
-                                                            ) {
-                                                                return this.advancePayment;
-                                                            } else if (
-                                                                this.paymentMethod === 'combined' &&
-                                                                this.combinedPaymentType === 'bank_transfer'
-                                                            ) {
-                                                                return Math.max(0, this.advancePayment - this.walletBalance);
-                                                            }
-                                                            return '';
-                                                        }
-                                                    }"
-                                                >
+                                                <div>
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Amount *</label>
                                                     <input type="number" 
-                                                           name="given_amount" 
-                                                           :value="payAmount"
-                                                           disabled
-                                                           placeholder="0.00"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="given_amount" 
+                                                        :value="payableNow"
+                                                        readonly
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
                                                 <div>
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Bank Name *</label>
                                                     <input type="text" 
-                                                           name="bank_name" 
-                                                           placeholder="e.g., Dutch Bangla Bank"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="bank_name" 
+                                                        placeholder="e.g., Dutch Bangla Bank"
+                                                        :required="true"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
                                                 <div>
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Account Holder Name *</label>
                                                     <input type="text" 
-                                                           name="account_holder_name" 
-                                                           placeholder="Full name as per bank account"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="account_holder_name" 
+                                                        placeholder="Full name as per bank account"
+                                                        :required="true"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
                                                 <div>
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Bank Account Number *</label>
                                                     <input type="text" 
-                                                           name="bank_account_number" 
-                                                           placeholder="Account number"
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
+                                                        name="bank_account_number" 
+                                                        placeholder="Account number"
+                                                        :required="true"
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
+
+                                                <!-- Payment Receipt -->
                                                 <div class="sm:col-span-2">
-                                                    <label class="block text-sm font-medium text-gray-700 mb-2">Payment Receipt *</label>
+                                                    <div class="flex items-center justify-between mb-2">
+                                                        <label class="block text-sm font-medium text-gray-700">Payment Receipt *</label>
+                                                        <button type="button" 
+                                                                @click="openReceiptModal('bank')"
+                                                                class="text-blue-600 hover:text-blue-700 text-xs font-medium flex items-center gap-1">
+                                                            👁 See Example
+                                                        </button>
+                                                    </div>
                                                     <input type="file" 
-                                                           name="receipt_image" 
-                                                           accept="image/*" 
-                                                           required
-                                                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                                        name="receipt_image" 
+                                                        :required="true"
+                                                        accept="image/*" 
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </template>
 
-                                <!-- COD Advance Payment Fields -->
-                                <!-- ==================== COD ADVANCE PAYMENT FIELDS ==================== -->
+                                <!-- ====================== COD Advance Payment Fields ====================== -->
                                 <template x-if="deliveryType === 'cod' && (paymentMethod === 'mobile_banking' || paymentMethod === 'bank_transfer' || 
                                                 (paymentMethod === 'combined' && (combinedPaymentType === 'mobile_banking' || combinedPaymentType === 'bank_transfer')))">
                                     
@@ -643,16 +659,26 @@
                                             </h3>
                                             
                                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                <!-- Mobile Bank (only show for mobile banking or combined mobile) -->
+
+                                                <!-- Mobile Bank + Agent Number -->
                                                 <div x-show="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Bank *</label>
                                                     <select name="mobile_bank" 
+                                                            x-model="selectedMobileBank"
+                                                            @change="updateAgentNumber()"
+                                                            :required="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')"
                                                             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                         <option value="">Select Mobile Bank</option>
                                                         {% for value, label in mobile_banks %}
                                                             <option value="{{ value }}">{{ label }}</option>
                                                         {% endfor %}
                                                     </select>
+
+                                                    <div x-show="agentNumber !== ''" class="mt-3 bg-white border border-orange-200 rounded-lg p-4">
+                                                        <p class="text-xs font-medium text-orange-700 mb-1">Agent Cashout Number</p>
+                                                        <p class="font-semibold text-orange-900 text-xl">+8801846311646</p>
+                                                        <p class="text-xs text-orange-600">Send advance to this number</p>
+                                                    </div>
                                                 </div>
 
                                                 <!-- Amount -->
@@ -666,26 +692,23 @@
                                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm font-medium">
                                                 </div>
 
-                                                <!-- Hidden wallet field -->
-                                                <div class="hidden">
-                                                    <input type="text" name="pay_from_wallet" value="{{ wallet_balance }}">
-                                                </div>
-
-                                                <!-- Mobile Account Number -->
+                                                <!-- Mobile Account Number (only when mobile) -->
                                                 <div x-show="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Account Number *</label>
                                                     <input type="tel" 
                                                         name="mobile_account_number" 
                                                         placeholder="01XXXXXXXXX"
+                                                        :required="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')"
                                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
 
-                                                <!-- Bank Fields -->
+                                                <!-- Bank Fields (only when bank) -->
                                                 <div x-show="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Bank Name *</label>
                                                     <input type="text" 
                                                         name="bank_name" 
                                                         placeholder="e.g., Dutch Bangla Bank"
+                                                        :required="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')"
                                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
 
@@ -694,6 +717,7 @@
                                                     <input type="text" 
                                                         name="account_holder_name" 
                                                         placeholder="Full name as per bank account"
+                                                        :required="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')"
                                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
 
@@ -702,25 +726,34 @@
                                                     <input type="text" 
                                                         name="bank_account_number" 
                                                         placeholder="Account number"
+                                                        :required="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')"
                                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
 
-                                                <!-- Reference ID (for mobile) -->
+                                                <!-- Reference ID (only when mobile) -->
                                                 <div x-show="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')">
                                                     <label class="block text-sm font-medium text-gray-700 mb-2">Reference ID *</label>
                                                     <input type="text" 
                                                         name="reference_id" 
                                                         placeholder="Transaction ID"
+                                                        :required="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')"
                                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
                                                 </div>
 
-                                                <!-- Payment Receipt -->
+                                                <!-- Payment Receipt (always required for COD advance) -->
                                                 <div class="sm:col-span-2">
-                                                    <label class="block text-sm font-medium text-gray-700 mb-2">Payment Receipt (Required)</label>
+                                                    <div class="flex items-center justify-between mb-2">
+                                                        <label class="block text-sm font-medium text-gray-700">Payment Receipt (Required) *</label>
+                                                        <button type="button" 
+                                                                @click="openReceiptModal( (paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')) ? 'bank' : 'mobile' )"
+                                                                class="flex items-center gap-1 text-orange-600 hover:text-orange-700 text-xs font-medium">
+                                                            👁 See Example
+                                                        </button>
+                                                    </div>
                                                     <input type="file" 
                                                         name="receipt_image" 
+                                                        :required="true"
                                                         accept="image/*" 
-                                                        required
                                                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
                                                 </div>
                                             </div>
@@ -728,479 +761,60 @@
                                     </div>
                                 </template>
 
-                                <!-- Backend receives COD upfront amount when COD is selected -->
+                                <!-- Hidden fields (always present once) -->
+                                <input type="hidden" name="pay_from_wallet" value="{{ wallet_balance }}">
                                 <input type="hidden" name="cod_upfront_amount" value="100" x-show="deliveryType === 'cod'">
 
-                                
                             </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-
-        <!-- ====================== Delivery Type ====================== -->
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Delivery Type *</label>
-            <select name="delivery_type" 
-                    x-model="deliveryType" 
-                    @change="updatePaymentFields()" 
-                    class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base"
-                    {% if all_preorder %}disabled{% endif %}>
-                
-                <option value="" selected>Select Delivery Type</option>
-                
-                {% for value, label in delivery_types %}
-                    {% if value != 'cash' or user.is_superuser %}
-                        <option value="{{ value }}" 
-                                {% if all_preorder and value == "preorder" %}selected{% endif %}>
-                            {{ label }}
-                        </option>
-                    {% endif %}
-                {% endfor %}
-            </select>
-
-            {% if all_preorder %}
-                <input type="hidden" name="delivery_type" value="preorder">
-            {% endif %}
-        </div>
-
-        <!-- Note for COD -->
-        <div x-show="deliveryType === 'cod'" class="sm:col-span-2">
-            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800 flex items-start gap-2">
-                <span class="text-yellow-600">ℹ️</span>
-                <div>
-                    <strong>Note for COD:</strong> You will pay the advance amount now. Remaining amount will be collected on delivery.
-                </div>
-            </div>
-        </div>
-
-        <!-- Note for Prepaid / Pay Now -->
-        <div x-show="deliveryType === 'prepaid'" class="sm:col-span-2">
-            <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-sm text-green-800 flex items-start gap-2">
-                <span class="text-green-600">ℹ️</span>
-                <div>
-                    <strong>Note for Pay Now:</strong> Full amount will be paid now. You are choosing prepaid delivery.
-                </div>
-            </div>
-        </div>
-
-        <!-- ====================== Payment Method ====================== -->
-        <div x-show="deliveryType !== '' && deliveryType !== 'incash'">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Payment Method *</label>
-            <select name="payment_method" 
-                    x-model="paymentMethod" 
-                    @change="updatePaymentFields()" 
-                    x-bind:required="deliveryType === 'cod'"
-                    class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
-                
-                <option value="">Select Payment Method</option>
-                
-                {% for value, label in payment_methods %}
-                    {% if value != 'cash' or user.is_superuser %}
-                        <option 
-                            value="{{ value }}" 
-                            x-bind:disabled="{% if value == 'wallet' %}true{% else %}false{% endif %} && walletBalance < total"
-                        >
-                            {{ label }}
-                        </option>
-                    {% endif %}
-                {% endfor %}
-            </select>
-        </div>
-
-        <!-- ====================== Combined Payment Type ====================== -->
-        <div x-show="paymentMethod === 'combined' && deliveryType !== '' && deliveryType !== 'incash'" class="sm:col-span-2">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Combined Payment Type *</label>
-            <select name="combined_payment_type" 
-                    x-model="combinedPaymentType" 
-                    @change="updatePaymentFields()" 
-                    class="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm sm:text-base">
-                <option value="">Select Combined Payment Type</option>
-                <option value="mobile_banking">Mobile Banking</option>
-                <option value="bank_transfer">Bank Transfer</option>
-            </select>
-        </div>
-
-        <!-- ====================== Mobile Banking Fields (with Agent Number + Example Button) ====================== -->
-        <template x-if="showMobileBanking && deliveryType !== '' && deliveryType !== 'cod'">
-            <div class="sm:col-span-2 space-y-4 sm:space-y-6">
-                <div class="bg-orange-50 rounded-lg p-4 border border-orange-200">
-                    <h3 class="text-sm font-medium text-orange-800 mb-3 flex items-center">
-                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
-                        </svg>
-                        Mobile Banking Details
-                    </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Bank *</label>
-                            <select name="mobile_bank" 
-                                    x-model="selectedMobileBank"
-                                    @change="updateAgentNumber()"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                                <option value="">Select Mobile Bank</option>
-                                {% for value, label in mobile_banks %}
-                                    <option value="{{ value }}">{{ label }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <!-- Agent Number -->
-                        <div x-show="agentNumber !== ''" class="bg-white border border-orange-200 rounded-lg p-4">
-                            <p class="text-xs font-medium text-orange-700 mb-1">Agent Cashout Number</p>
-                            <p class="font-semibold text-orange-900 text-xl">+8801846311646</p>
-                            <p class="text-xs text-orange-600">Send money to this number</p>
-                        </div>
-
-                        <div x-data="{
-                            deliveryType: deliveryType,
-                            paymentMethod: 'mobile_banking',
-                            combinedPaymentType: 'mobile_banking',
-                            walletBalance: 0,
-                            finalAmount: {{ final_amount|floatformat:2 }},
-                            advancePayment: {{ advance_payment|floatformat:2 }},
-                            get payAmount() {
-                                if (this.deliveryType === 'prepaid') return this.finalAmount;
-                                else if (this.deliveryType === 'preorder' || 
-                                        (this.deliveryType === 'cod' && this.paymentMethod === 'mobile_banking')) 
-                                    return this.advancePayment;
-                                else if (this.paymentMethod === 'combined' && this.combinedPaymentType === 'mobile_banking')
-                                    return Math.max(0, this.advancePayment - this.walletBalance);
-                                return '';
-                            }
-                        }">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Amount *</label>
-                            <input type="number" 
-                                   name="pay_amount" 
-                                   :value="payAmount"
-                                   placeholder="0.00"
-                                   readonly
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-
-                        <div class="hidden">
-                            <input type="text" name="pay_from_wallet" value="{{ wallet_balance }}">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Account Number *</label>
-                            <input type="tel" 
-                                   name="mobile_account_number" 
-                                   placeholder="01XXXXXXXXX"
-                                   required
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Reference ID *</label>
-                            <input type="text" 
-                                   name="reference_id" 
-                                   placeholder="Transaction ID"
-                                   required
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-
-                        <!-- Payment Receipt with Example Button -->
-                        <div class="sm:col-span-2">
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="block text-sm font-medium text-gray-700">Payment Receipt *</label>
-                                <button type="button" 
-                                        @click="openReceiptModal('mobile')"
-                                        class="text-orange-600 hover:text-orange-700 text-xs font-medium flex items-center gap-1">
-                                    👁 See Example
-                                </button>
-                            </div>
-                            <input type="file" 
-                                   name="receipt_image" 
-                                   required
-                                   accept="image/*" 
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
                         </div>
                     </div>
-                </div>
-            </div>
-        </template>
 
-        <!-- ====================== Bank Transfer Fields ====================== -->
-        <template x-if="showBankTransfer && deliveryType !== '' && deliveryType !== 'cod'">
-            <div class="sm:col-span-2 space-y-4 sm:space-y-6">
-                <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
-                    <h3 class="text-sm font-medium text-blue-800 mb-3 flex items-center">
-                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zM18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"></path>
-                        </svg>
-                        Bank Transfer Details
-                    </h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div x-data="{
-                            deliveryType: 'prepaid',
-                            paymentMethod: 'bank_transfer',
-                            combinedPaymentType: 'bank_transfer',
-                            walletBalance: 0,
-                            finalAmount: {{ final_amount|floatformat:2 }},
-                            advancePayment: {{ advance_payment|floatformat:2 }},
-                            get payAmount() {
-                                if (this.deliveryType === 'prepaid') return this.finalAmount;
-                                else if (this.deliveryType === 'preorder' || 
-                                        (this.deliveryType === 'cod' && this.paymentMethod === 'bank_transfer')) 
-                                    return this.advancePayment;
-                                else if (this.paymentMethod === 'combined' && this.combinedPaymentType === 'bank_transfer')
-                                    return Math.max(0, this.advancePayment - this.walletBalance);
-                                return '';
-                            }
-                        }">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Amount *</label>
-                            <input type="number" 
-                                name="given_amount" 
-                                :value="payAmount"
-                                disabled
-                                placeholder="0.00"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Bank Name *</label>
-                            <input type="text" 
-                                name="bank_name" 
-                                placeholder="e.g., Dutch Bangla Bank"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Account Holder Name *</label>
-                            <input type="text" 
-                                name="account_holder_name" 
-                                placeholder="Full name as per bank account"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Bank Account Number *</label>
-                            <input type="text" 
-                                name="bank_account_number" 
-                                placeholder="Account number"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
+                    <!-- ====================== ONE MODAL ====================== -->
+                    <div x-show="showReceiptModal" 
+                        x-cloak
+                        class="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center p-3 sm:p-4"
+                        @click.self="showReceiptModal = false">
 
-                        <!-- FIXED Payment Receipt Section for Bank Transfer -->
-                        <div class="sm:col-span-2">
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="block text-sm font-medium text-gray-700">Payment Receipt *</label>
-                                <button type="button" 
-                                        @click="openReceiptModal('bank')"
-                                        class="text-blue-600 hover:text-blue-700 text-xs font-medium flex items-center gap-1">
-                                    👁 See Example
+                        <div class="bg-white w-full max-w-md sm:max-w-lg rounded-3xl overflow-hidden shadow-2xl max-h-[95vh] flex flex-col">
+
+                            <!-- Header -->
+                            <div class="px-6 py-4 border-b flex justify-between items-center">
+                                <h3 class="font-semibold text-lg" 
+                                    x-text="modalType === 'bank' ? 'Bank Transfer Receipt Example' : 'Mobile Banking Receipt Example'">
+                                </h3>
+                                <button @click="showReceiptModal = false" class="text-3xl text-gray-400 hover:text-gray-600">×</button>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="flex-1 p-6 overflow-y-auto bg-gray-50">
+                                <div class="rounded-2xl overflow-hidden border border-gray-200 shadow-inner">
+                                    <img 
+                                        :src="modalType === 'bank' 
+                                            ? '{% static 'images/banking_example.png' %}' 
+                                            : '{% static 'images/mobile_banking_example.jpg' %}'" 
+                                        alt="Example Receipt"
+                                        class="w-full h-auto">
+                                </div>
+
+                                <p class="text-center text-sm text-gray-600 mt-6" 
+                                x-text="modalType === 'bank' 
+                                        ? 'Send clear photo of your bank transfer slip with reference number visible.' 
+                                        : 'Send clear screenshot of mobile banking transaction like this.'">
+                                </p>
+
+                                <div class="mt-6 text-xs text-gray-500 text-center space-y-1">
+                                    <p>• Make sure transaction ID and amount are clearly visible</p>
+                                    <p>• Avoid blurry or cropped images</p>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="px-5 sm:px-6 py-5 border-t bg-gray-50 flex justify-end">
+                                <button @click="showReceiptModal = false"
+                                        class="px-10 py-3.5 bg-orange-600 hover:bg-orange-700 text-white font-medium rounded-2xl transition">
+                                    Got it, Close
                                 </button>
                             </div>
-                            <input type="file" 
-                                name="receipt_image" 
-                                accept="image/*" 
-                                required
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </template>
-
-        <!-- ====================== COD Advance Payment Fields ====================== -->
-        <template x-if="deliveryType === 'cod' && (paymentMethod === 'mobile_banking' || paymentMethod === 'bank_transfer' || 
-                        (paymentMethod === 'combined' && (combinedPaymentType === 'mobile_banking' || combinedPaymentType === 'bank_transfer')))">
-            
-            <div class="sm:col-span-2 space-y-4 sm:space-y-6">
-                <div class="bg-orange-50 rounded-lg p-4 border border-orange-200">
-                    <h3 class="text-sm font-medium text-orange-800 mb-3 flex items-center">
-                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
-                        </svg>
-                        COD Advance Payment Details
-                    </h3>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                        <!-- Mobile Bank + Agent Number -->
-                        <div x-show="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Bank *</label>
-                            <select name="mobile_bank" 
-                                    x-model="selectedMobileBank"
-                                    @change="updateAgentNumber()"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                                <option value="">Select Mobile Bank</option>
-                                {% for value, label in mobile_banks %}
-                                    <option value="{{ value }}">{{ label }}</option>
-                                {% endfor %}
-                            </select>
-
-                            <div x-show="agentNumber !== ''" class="mt-3 bg-white border border-orange-200 rounded-lg p-4">
-                                <p class="text-xs font-medium text-orange-700 mb-1">Agent Cashout Number</p>
-                                <p class="font-semibold text-orange-900 text-xl">+8801846311646</p>
-                                <p class="text-xs text-orange-600">Send advance to this number</p>
-                            </div>
-                        </div>
-
-                        <!-- Amount -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Amount *</label>
-                            <input type="number" 
-                                name="pay_amount" 
-                                :value="payableNow"
-                                placeholder="0.00"
-                                readonly
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm font-medium">
-                        </div>
-
-                        <div class="hidden">
-                            <input type="text" name="pay_from_wallet" value="{{ wallet_balance }}">
-                        </div>
-
-                        <!-- Mobile Account Number -->
-                        <div x-show="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Mobile Account Number *</label>
-                            <input type="tel" 
-                                name="mobile_account_number" 
-                                placeholder="01XXXXXXXXX"
-                                required
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-
-                        <!-- Bank Fields -->
-                        <div x-show="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Bank Name *</label>
-                            <input type="text" 
-                                name="bank_name" 
-                                placeholder="e.g., Dutch Bangla Bank"
-                                required
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-
-                        <div x-show="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Account Holder Name *</label>
-                            <input type="text" 
-                                name="account_holder_name" 
-                                placeholder="Full name as per bank account"
-                                required
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-
-                        <div x-show="paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer')">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Bank Account Number *</label>
-                            <input type="text" 
-                                name="bank_account_number" 
-                                placeholder="Account number"
-                                required
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-
-                        <!-- Reference ID -->
-                        <div x-show="paymentMethod === 'mobile_banking' || (paymentMethod === 'combined' && combinedPaymentType === 'mobile_banking')">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Reference ID *</label>
-                            <input type="text" 
-                                name="reference_id" 
-                                placeholder="Transaction ID"
-                                required
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm">
-                        </div>
-
-                        <!-- FIXED: Payment Receipt with Correct Example Logic -->
-                        <div class="sm:col-span-2">
-                            <div class="flex items-center justify-between mb-2">
-                                <label class="block text-sm font-medium text-gray-700">Payment Receipt (Required) *</label>
-                                <button type="button" 
-                                        @click="openReceiptModal( paymentMethod === 'bank_transfer' || (paymentMethod === 'combined' && combinedPaymentType === 'bank_transfer') ? 'bank' : 'mobile' )"
-                                        class="flex items-center gap-1 text-orange-600 hover:text-orange-700 text-xs font-medium">
-                                    👁 See Example
-                                </button>
-                            </div>
-                            <input type="file" 
-                                name="receipt_image" 
-                                accept="image/*" 
-                                required
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </template>
-
-        <!-- Hidden COD upfront amount -->
-        <input type="hidden" name="cod_upfront_amount" value="100" x-show="deliveryType === 'cod'">
-
-    </div>
-
-
-    <!-- ====================== ONE MODAL - Different for Mobile & Bank ====================== -->
-    <div x-show="showReceiptModal" 
-         x-cloak
-         class="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center p-3 sm:p-4"
-         @click.self="showReceiptModal = false">
-
-        <div class="bg-white w-full max-w-md sm:max-w-lg rounded-3xl overflow-hidden shadow-2xl max-h-[95vh] flex flex-col">
-
-            <!-- Header -->
-            <div class="px-6 py-4 border-b flex justify-between items-center">
-                <h3 class="font-semibold text-lg" 
-                    x-text="modalType === 'bank' ? 'Bank Transfer Receipt Example' : 'Mobile Banking Receipt Example'">
-                </h3>
-                <button @click="showReceiptModal = false" class="text-3xl text-gray-400 hover:text-gray-600">×</button>
-            </div>
-
-            <!-- Content -->
-            <div class="flex-1 p-6 overflow-y-auto bg-gray-50">
-                <div class="rounded-2xl overflow-hidden border border-gray-200 shadow-inner">
-                    <img 
-                        :src="modalType === 'bank' 
-                            ? '{% static 'images/banking_example.png' %}' 
-                            : '{% static 'images/mobile_banking_example.jpg' %}'" 
-                        alt="Example Receipt"
-                        class="w-full h-auto">
-                </div>
-
-                <p class="text-center text-sm text-gray-600 mt-6" 
-                   x-text="modalType === 'bank' 
-                        ? 'Send clear photo of your bank transfer slip with reference number visible.' 
-                        : 'Send clear screenshot of mobile banking transaction like this.'">
-                </p>
-
-                <div class="mt-6 text-xs text-gray-500 text-center space-y-1">
-                    <p>• Make sure transaction ID and amount are clearly visible</p>
-                    <p>• Avoid blurry or cropped images</p>
-                </div>
-            </div>
-
-            <!-- Footer -->
-            <div class="px-5 sm:px-6 py-5 border-t bg-gray-50 flex justify-end">
-                <button @click="showReceiptModal = false"
-                        class="px-10 py-3.5 bg-orange-600 hover:bg-orange-700 text-white font-medium rounded-2xl transition">
-                    Got it, Close
-                </button>
-            </div>
-        </div>
-    </div>
-
-
-
-
-
-
-
-
-
-                            
                         </div>
                     </div>
 
@@ -1222,8 +836,8 @@
                             </span>
                         </button>
                         <a href="/cart" 
-                           :class="isLoading ? 'pointer-events-none opacity-50' : 'hover:border-orange-300 hover:text-orange-600'"
-                           class="flex-1 sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-700 font-medium rounded-lg border-2 border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all text-center">
+                        :class="isLoading ? 'pointer-events-none opacity-50' : 'hover:border-orange-300 hover:text-orange-600'"
+                        class="flex-1 sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-white text-gray-700 font-medium rounded-lg border-2 border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 transition-all text-center">
                             <span class="flex items-center justify-center">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
@@ -1231,7 +845,6 @@
                                 Back to Cart
                             </span>
                         </a>
-
                     </div>
                 </form>
             </div>
