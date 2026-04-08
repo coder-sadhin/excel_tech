@@ -18,8 +18,6 @@ STATIC_DIR = os.getenv('STATIC_DIR', STATIC_DIR)
 MEDIA_DIR = os.getenv('MEDIA_DIR', MEDIA_DIR)
 LOGS_DIR = os.getenv('LOGS_DIR', LOGS_DIR)
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = SECRET_KEY
@@ -28,9 +26,13 @@ SECRET_KEY = SECRET_KEY
 DEBUG = DEBUG
 
 ALLOWED_HOSTS = ALLOWED_HOSTS
+if DEBUG:
+    ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'http'
+else:
+    ACCOUNT_DEFAULT_HTTP_PROTOCOL = 'https'
 
-# Add this to your settings.py
 handler404 = 'Core.views.custom_404_view'
+
 # Application definition
 INSTALLED_APPS = [
     'jazzmin',
@@ -80,7 +82,7 @@ JAZZMIN_SETTINGS = {
     "icons": {
         "orders.Order": "fas fa-shopping-cart",
     },
-    "order_with_respect_to": ["orders"],  # put your orders app first
+    "order_with_respect_to": ["Orders"],  # put your orders app first
 }
 
 MIDDLEWARE = [
@@ -202,11 +204,8 @@ SITE_NAME = 'Excel Tech'
 
 # NEW: Login methods (replaces ACCOUNT_AUTHENTICATION_METHOD)
 ACCOUNT_LOGIN_METHODS = {'email'}
-
 # NEW: Signup fields (replaces ACCOUNT_EMAIL_REQUIRED and ACCOUNT_USERNAME_REQUIRED)
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
-
-# NEW: Rate limiting (replaces ACCOUNT_LOGIN_ATTEMPTS_LIMIT/TIMEOUT)
 # NEW: Rate limiting (replaces ACCOUNT_LOGIN_ATTEMPTS_LIMIT/TIMEOUT)
 ACCOUNT_RATE_LIMITS = {
     'login_failed': '5/d',  # 5 failed attempts per day
@@ -266,7 +265,6 @@ LOGOUT_REDIRECT_URL = '/'
 
 
 # Provider specific settings 
-# Provider specific settings 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'SCOPE': ['profile', 'email'],
@@ -278,6 +276,10 @@ SOCIALACCOUNT_PROVIDERS = {
 CSRF_TRUSTED_ORIGINS = [
     'https://exceltech.com.bd',
     'https://www.exceltech.com.bd',
+    'http://localhost',
+    'http://127.0.0.1',
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
 ]
 
 # Also recommended for production

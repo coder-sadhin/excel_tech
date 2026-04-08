@@ -31,10 +31,8 @@ class MySocialAccountAdapter(DefaultSocialAccountAdapter):
         """
         user = sociallogin.user
 
-        # Always generate a unique username
-        user.username = f"user_{uuid.uuid4().hex[:12]}"
+        # Generate unique username ONLY if your model has the field
+        if hasattr(user, 'username') and (not user.username or User.objects.filter(username=user.username).exists()):
+            user.username = f"user_{uuid.uuid4().hex[:12]}"
 
-        user.save()
-        sociallogin.save(request)
-
-        return user
+        return super().save_user(request, sociallogin, form=form)
