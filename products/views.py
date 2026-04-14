@@ -67,6 +67,8 @@ class ProductDetailView(DetailView):
     def get_context_data(self, **kwargs):
         start_time = time.time()
         device_ref = self.kwargs.get('device_ref')
+        if device_ref:
+            device_ref = device_ref.lower()
         logger.info("Entering ProductDetailView for device_ref: %s", device_ref)
         
         try:
@@ -299,6 +301,8 @@ class ProductDetailView(DetailView):
         """Override get method to add comprehensive logging and error handling"""
         start_time = time.time()
         device_ref = kwargs.get('device_ref')
+        if device_ref:
+            device_ref = device_ref.lower()
         
         # Log request details
         user_info = request.user.username if request.user.is_authenticated else 'Anonymous'

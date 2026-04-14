@@ -15,6 +15,8 @@ class AccessoryDetailView(View):
 
     def get(self, request, device_ref: str, *args, **kwargs) -> render:
         # Retrieve the accessory or return 404
+        if device_ref:
+            device_ref = device_ref.lower()
         accessory = get_object_or_404(Accessorise, device_ref=device_ref)
         
         # Safely get the default color name or fallback to 'Unknown'
