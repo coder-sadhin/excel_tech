@@ -236,10 +236,6 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 # it effectively "resets" the login state for all users.
 SESSION_COOKIE_NAME = 'excel_tech_sessionid'
 
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-USE_X_FORWARDED_HOST = True
-
-
 # # Keep these existing settings (they're still valid)
 # ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
 # ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
