@@ -270,7 +270,7 @@ SOCIALACCOUNT_PROVIDERS = {
         'SCOPE': ['profile', 'email'],
         'AUTH_PARAMS': {'access_type': 'online'},
         'OAUTH_PKCE_ENABLED': True,
-        'REDIRECT_URI': 'https://yourdomain.com/custom-callback-url/',
+        'REDIRECT_URI': 'https://exceltech.com.bd/custom-callback-url/',
     }
 }
 
