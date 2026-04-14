@@ -44,6 +44,15 @@
                 && this.deliveryType !== 'incash';
         },
 
+        showReceiptModal: false,
+        modalType: 'mobile',
+
+        openReceiptModal(type) {
+            this.modalType = type;
+            this.showReceiptModal = true;
+        },
+
+
         init() {
             this.updatePaymentFields();
         }
