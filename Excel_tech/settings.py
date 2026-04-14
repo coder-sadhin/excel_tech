@@ -255,17 +255,14 @@ USE_X_FORWARDED_HOST = True
 # SOCIALACCOUNT_AUTO_SIGNUP = True
 
 
-LOGIN_REDIRECT_URL = '/'  # Redirect to the home page after login
-SOCIALACCOUNT_LOGIN_ON_GET = True  # Redirect to the login page after successful login
-LOGIN_REDIRECT_URL = '/'  # Redirect to the home page after login
 
+SOCIALACCOUNT_LOGIN_ON_GET = True  # Redirect to the login page after successful login
 # Optional but useful settings
 LOGIN_URL = 'login'
 LOGOUT_URL = 'logout'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
-
-
+ACCOUNT_LOGOUT_REDIRECT_URL = '/'  # Redirect to homepage after logout
 
 # Provider specific settings 
 SOCIALACCOUNT_PROVIDERS = {
@@ -273,6 +270,7 @@ SOCIALACCOUNT_PROVIDERS = {
         'SCOPE': ['profile', 'email'],
         'AUTH_PARAMS': {'access_type': 'online'},
         'OAUTH_PKCE_ENABLED': True,
+        'REDIRECT_URI': 'https://yourdomain.com/custom-callback-url/',
     }
 }
 
