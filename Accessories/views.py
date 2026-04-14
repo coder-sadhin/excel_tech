@@ -48,6 +48,7 @@ class AccessoryDetailView(View):
         except Exception:
             first_image_field = None
 
+        # Fetch URL if valid
         candidate_url = first_image_field.url if first_image_field and hasattr(first_image_field, 'url') else None
 
         if candidate_url:
@@ -57,6 +58,7 @@ class AccessoryDetailView(View):
             # Fallback to a public static image on your domain
             og_image_url = request.build_absolute_uri(static('images/og.jpg'))
 
+        # Generate alt text dynamically
         og_image_alt = (f"{(accessory.brand or '').strip()} {(accessory.name or '').strip()} {(default_color or '').strip()}").strip() or "Excel Tech Accessory"
     
 

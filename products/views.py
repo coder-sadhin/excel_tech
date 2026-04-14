@@ -102,6 +102,7 @@ class ProductDetailView(DetailView):
             
             # Compute dynamic OG image URL (absolute) from variant color stock image, with safe fallback
             try:
+                # Initialize og_image_url as None
                 og_image_url: Optional[str] = None
 
                 # Prefer the first variant's first color stock that has an image
@@ -114,36 +115,41 @@ class ProductDetailView(DetailView):
                                 try:
                                     candidate_url = image_field.url
                                     if candidate_url:
+                                        # Build absolute URL for og_image_url
                                         og_image_url = self.request.build_absolute_uri(candidate_url)
                                         break
                                 except Exception:
-                                    # image field exists but invalid; continue to next
+                                    # Image field exists but invalid; continue to next
                                     continue
                         if og_image_url:
                             break
                 except Exception as e:
                     logger.debug("Variant image scanning error: %s", str(e))
-                
+
                 # Fallback to the device's main image if available
                 if not og_image_url:
                     try:
                         main_image = getattr(device, 'image', None)
                         if main_image and hasattr(main_image, 'url'):
+                            # Use device's main image as fallback for OG image URL
                             og_image_url = self.request.build_absolute_uri(main_image.url)
                     except Exception:
                         og_image_url = None
 
                 # Final fallback to a static banner if no product image was found
                 if not og_image_url:
+                    # If no image is found, use a default static image
                     og_image_url = self.request.build_absolute_uri(static('images/og.jpg'))
 
                 # Ensure HTTPS if the current request is secure
                 try:
                     if og_image_url and self.request.is_secure() and og_image_url.startswith("http://"):
+                        # Force HTTPS if the current request is over HTTPS
                         og_image_url = "https://" + og_image_url[len("http://"):]
                 except Exception:
                     pass
 
+                # Pass the final og_image_url and twitter_image_url to the context
                 context['og_image_url'] = og_image_url
                 context['twitter_image_url'] = og_image_url
 
@@ -153,8 +159,11 @@ class ProductDetailView(DetailView):
                 except Exception:
                     context['og_image_alt'] = "Excel Tech"
 
+                # Debugging output to ensure og_image_url is set correctly
                 logger.debug("OG image URL set: %s", og_image_url)
+
             except Exception as e:
+                # Handle any errors and log them
                 logger.warning("Error building og_image_url for device %s: %s", device.device_ref, str(e))
             
             # # Create search term: brand + model
