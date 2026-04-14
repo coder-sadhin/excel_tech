@@ -289,23 +289,33 @@ CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:8000',
 ]
 
-# Also recommended for production
-# Force HTTP to HTTPS redirection (for all incoming traffic)
-SECURE_SSL_REDIRECT = True
 
-# Ensure CSRF cookie is only sent over HTTPS
-CSRF_COOKIE_SECURE = True
+IS_PRODUCTION = not DEBUG 
+if IS_PRODUCTION:
+    # Force all traffic to use HTTPS in production
+    SECURE_SSL_REDIRECT = True
 
-# Ensure session cookie is only sent over HTTPS
-SESSION_COOKIE_SECURE = True
+    # Ensure cookies are only sent over HTTPS in production
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
 
-# Enable HTTP Strict Transport Security (HSTS) for one year
-SECURE_HSTS_SECONDS = 31536000  # 1 year in seconds
-SECURE_HSTS_INCLUDE_SUBDOMAINS = True  # Optional: applies to all subdomains
-SECURE_HSTS_PRELOAD = True  # Optional: Allows your site to be included in browsers' HSTS preload list
+    # Enable HTTP Strict Transport Security (HSTS) to force HTTPS connections for a year
+    SECURE_HSTS_SECONDS = 31536000  # 1 year in seconds
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True  # Apply to all subdomains
+    SECURE_HSTS_PRELOAD = True  # Optionally allow browsers to preload the HTTPS requirement
 
-# Enable XSS (Cross-Site Scripting) filter for added security
-SECURE_BROWSER_XSS_FILTER = True
+    # Enable the browser’s built-in XSS filter for added security
+    SECURE_BROWSER_XSS_FILTER = True
+
+    # Handle proxy headers when behind a reverse proxy (e.g., Nginx or Cloudflare)
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    USE_X_FORWARDED_HOST = True
+else:
+    # Disable SSL-related settings for local development
+    SECURE_SSL_REDIRECT = False
+    CSRF_COOKIE_SECURE = False
+    SESSION_COOKIE_SECURE = False
+    SECURE_BROWSER_XSS_FILTER = False 
 
 # Logging Configuration
 if os.getenv('DISABLE_LOGGING', False):  # for celery in jenkins ci only
