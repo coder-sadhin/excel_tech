@@ -4,7 +4,7 @@ import os
 from .local_settings import (
     SECRET_KEY, DEBUG, ALLOWED_HOSTS, DB_CONFIG, STEADFAST_API, MAINTENANCE, MAINTENANCE_END,
     TEMPLATES_DIR, STATICFILES_DIR, STATIC_DIR, MEDIA_DIR, LOGS_DIR, EMAIL_USER, EMAIL_PASSWORD, DEFAULT_EMAIL, 
-    SITE_DOMAIN, SITE_URL, Client_ID, Clinet_SECRET
+    SITE_DOMAIN, SITE_URL, CLIENT_ID, CLIENT_SECRET
 )
 from Excel_tech.logging import LOGGING
 
@@ -65,6 +65,9 @@ INSTALLED_APPS = [
     'Banner',
     'Blogs',
 ]
+
+SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = CLIENT_ID
+SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = CLIENT_SECRET
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
@@ -270,12 +273,10 @@ SOCIALACCOUNT_PROVIDERS = {
         'SCOPE': ['profile', 'email'],
         'AUTH_PARAMS': {'access_type': 'online'},
         'OAUTH_PKCE_ENABLED': True,
-        'REDIRECT_URI': 'https://exceltech.com.bd/custom-callback-url/',
     }
 }
 
-SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = Client_ID
-SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = Clinet_SECRET
+
 
 CSRF_TRUSTED_ORIGINS = [
     'https://exceltech.com.bd',
