@@ -290,8 +290,22 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # Also recommended for production
+# Force HTTP to HTTPS redirection (for all incoming traffic)
+SECURE_SSL_REDIRECT = True
+
+# Ensure CSRF cookie is only sent over HTTPS
 CSRF_COOKIE_SECURE = True
+
+# Ensure session cookie is only sent over HTTPS
 SESSION_COOKIE_SECURE = True
+
+# Enable HTTP Strict Transport Security (HSTS) for one year
+SECURE_HSTS_SECONDS = 31536000  # 1 year in seconds
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True  # Optional: applies to all subdomains
+SECURE_HSTS_PRELOAD = True  # Optional: Allows your site to be included in browsers' HSTS preload list
+
+# Enable XSS (Cross-Site Scripting) filter for added security
+SECURE_BROWSER_XSS_FILTER = True
 
 # Logging Configuration
 if os.getenv('DISABLE_LOGGING', False):  # for celery in jenkins ci only
