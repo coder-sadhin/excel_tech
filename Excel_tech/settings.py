@@ -230,28 +230,10 @@ ACCOUNT_EMAIL_VERIFICATION = "none"  # Disable email verification for social acc
 
 # Ensure that the session cookie is renewed on every login
 SESSION_SAVE_EVERY_REQUEST = True
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True 
-
-# This is the name of the cookie. If you change this, 
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True  
 # it effectively "resets" the login state for all users.
 SESSION_COOKIE_NAME = 'excel_tech_sessionid'
 
-# # Keep these existing settings (they're still valid)
-# ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
-# ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
-# ACCOUNT_LOGOUT_ON_GET = True
-# ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS = 3
-
-# # Redirect URLs
-# LOGIN_REDIRECT_URL = '/'
-# ACCOUNT_LOGOUT_REDIRECT_URL = '/'
-
-# # Social account settings
-# SOCIALACCOUNT_QUERY_EMAIL = True
-# SOCIALACCOUNT_EMAIL_REQUIRED = True
-# SOCIALACCOUNT_STORE_TOKENS = False
-# # Auto-connect social accounts
-# SOCIALACCOUNT_AUTO_SIGNUP = True
 
 
 

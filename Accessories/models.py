@@ -16,10 +16,10 @@ class BaseModel(models.Model):
 # this is the model for device
 class Accessorise(BaseModel):
     name = models.CharField(max_length=100)
-    model = models.CharField(max_length=255, blank=True, null=True)
+    model = models.CharField(max_length=2555, blank=True, null=True)
     brand = models.CharField(max_length=20,blank=True, null=True, help_text="Write Product Brand Name")
     device_ref = models.CharField(max_length=20, unique=True, primary_key=True, blank=True, editable=False)
-    tags = models.CharField(max_length=255, blank=True, null=True, help_text="Comma-separated tags for the accessory, e.g., 'wireless, bluetooth, waterproof'")
+    tags = models.CharField(max_length=2555, blank=True, null=True, help_text="Comma-separated tags for the accessory, e.g., 'wireless, bluetooth, waterproof'")
     is_featured = models.BooleanField(default=False)
     available = models.BooleanField(default=True)
     device_type = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="+")
