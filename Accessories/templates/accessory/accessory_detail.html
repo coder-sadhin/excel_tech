@@ -151,6 +151,30 @@
         const found = this.colorStocks.find(cs => cs.color === this.selectedColor);
         return found ? Number(found.price) : 0;
     }
+
+    window.__accColorStocks = this.colorStocks;
+
+    window.dataLayer = window.dataLayer || [];
+    const price = this.getVariantPrice();
+
+    window.dataLayer.push({ ecommerce: null });
+    window.dataLayer.push({
+      event: "view_item",
+      ecommerce: {
+        currency: "BDT",
+        value: price,
+        items: [{
+          item_id: "{{ accessory.device_ref|escapejs }}",
+          item_name: "{{ accessory.name|escapejs }}",
+          item_brand: "{{ accessory.brand|default:''|escapejs }}",
+          item_category: "{{ accessory.device_type.name|escapejs }}",
+          item_variant: this.selectedModel ? String(this.selectedModel) : "",
+          item_color: this.selectedColor ? String(this.selectedColor) : "",
+          price: price,
+          quantity: 1
+        }]
+      }
+    });
 }"
 >
 
@@ -301,6 +325,45 @@
                           // This line injects it at the bottom of the <body>
                           document.body.insertAdjacentHTML('beforeend', data.modal_html);
                       } else if (data.status === 'success') {
+
+
+
+                          // add data layer event for add_to_cart
+                          window.dataLayer = window.dataLayer || [];
+
+                          var itemId = "{{ accessory.device_ref|escapejs }}";
+                          var itemName = "{{ accessory.name|escapejs }}";
+                          var itemBrand = "{{ accessory.brand|default:''|escapejs }}";
+                          var itemCategory = "{{ accessory.device_type.name|escapejs }}";
+
+                          var color = formData.get("color") || "";
+                          var model = formData.get("a_model") || "";
+                          var qty = parseInt(formData.get("quantity") || "1", 10);
+
+                          var stocks = window.__accColorStocks || [];
+                          var found = stocks.find(function (cs) { return String(cs.color) === String(color); });
+                          var price = found ? Number(found.price) : 0;
+
+                          window.dataLayer.push({ ecommerce: null });
+                          window.dataLayer.push({
+                            event: "add_to_cart",
+                            ecommerce: {
+                              currency: "BDT",
+                              value: price * qty,
+                              items: [{
+                                item_id: itemId,
+                                item_name: itemName,
+                                item_brand: itemBrand,
+                                item_category: itemCategory,
+                                item_variant: model,
+                                item_color: color,
+                                price: price,
+                                quantity: qty
+                              }]
+                            }
+                          });
+
+
                           // If it worked perfectly, maybe show a toast or go to cart
                           if (formData.get('buy_now')) {
                               window.location.href = '{% url 'cart' %}';

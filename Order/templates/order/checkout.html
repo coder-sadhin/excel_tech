@@ -1051,4 +1051,39 @@ input:focus, select:focus, textarea:focus {
     transition-duration: 150ms;
 }
 </style>
+
+
+{% block extra_js %}
+<script>
+(function () {
+  window.dataLayer = window.dataLayer || [];
+
+  window.dataLayer.push({ ecommerce: null });
+  window.dataLayer.push({
+    event: "begin_checkout",
+    ecommerce: {
+      currency: "BDT",
+      value: {{ total|floatformat:2 }},
+      coupon: {% if cart.coupon %}"{{ cart.coupon.code|escapejs }}"{% else %}null{% endif %},
+      items: [
+        {% for item in cart_items %}
+        {
+          item_id: "{{ item.product.device_ref|escapejs }}",
+          item_name: "{% if item.content_type.model == 'device' %}{{ item.product.brand|escapejs }} {{ item.product.model_name|escapejs }}{% else %}{{ item.product.name|escapejs }}{% endif %}",
+          item_brand: "{% if item.product.brand %}{{ item.product.brand|escapejs }}{% else %}{% endif %}",
+          item_category: "{{ item.product.device_type.name|escapejs }}",
+          item_variant: "{% if item.content_type.model == 'device' and item.variant %}{{ item.variant.ram|escapejs }} / {{ item.variant.storage|escapejs }}{% else %}{% endif %}",
+          item_color: "{% if item.color %}{{ item.color|escapejs }}{% else %}{% endif %}",
+          price: {{ item.unit_price|floatformat:2 }},
+          quantity: {{ item.quantity }}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ]
+    }
+  });
+})();
+</script>
+{% endblock %}
+
+
 {% endblock %}

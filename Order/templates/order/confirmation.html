@@ -160,4 +160,40 @@
     animation: float 2s ease-in-out infinite;
 }
 </style>
+
+{% block extra_js %}
+<script>
+(function () {
+  window.dataLayer = window.dataLayer || [];
+
+  window.dataLayer.push({ ecommerce: null });
+  window.dataLayer.push({
+    event: "purchase",
+    ecommerce: {
+      transaction_id: "{{ order.order_ref|escapejs }}",
+      currency: "BDT",
+      value: {{ order.final_price|floatformat:2 }},
+      shipping: {{ order.delivery_charge|floatformat:2 }},
+      coupon: {% if order.coupon %}"{{ order.coupon.code|escapejs }}"{% else %}null{% endif %},
+      items: [
+        {% for item in order_items %}
+        {
+          item_id: "{{ item.object_id|escapejs }}",
+          item_name: "{{ item.product_name|escapejs }}",
+          item_brand: "{% if item.brand %}{{ item.brand|escapejs }}{% else %}{% endif %}",
+          item_variant: "{% if item.variant %}{{ item.variant.ram|escapejs }} / {{ item.variant.storage|escapejs }}{% else %}{% endif %}",
+          item_color: "{% if item.color %}{{ item.color|escapejs }}{% else %}{% endif %}",
+          price: {{ item.unit_price|floatformat:2 }},
+          quantity: {{ item.quantity }}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ]
+    }
+  });
+})();
+</script>
+{% endblock %}
+
+
+
 {% endblock %}

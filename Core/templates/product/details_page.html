@@ -92,6 +92,7 @@
     // Default selections
     selectedColor: '',
     selectedStorage: {% if variants.first %}'{{ variants.first.ram }} / {{ variants.first.storage }}'{% else %}'none'{% endif %},
+    
     quantity: 1,
 
     variants: [
@@ -184,6 +185,8 @@
         });
     },
 
+    
+
     getVariantPrice() {
         const variant = this.variants.find(v => v.storage === this.selectedStorage);
         return variant ? Number(variant.price).toLocaleString('en-BD', { style: 'currency', currency: 'BDT' }) : 'N/A';
@@ -198,7 +201,11 @@
         const variant = this.variants.find(v => v.storage === this.selectedStorage);
         const colorStock = variant?.colors.find(c => c.name === color);
         return colorStock?.stock || 0;
-    }
+    },
+
+    window.__productVariants = this.variants;
+    window.__selectedStorage = this.selectedStorage;
+
 }">
 
       <!-- Product Image -->
@@ -308,6 +315,41 @@
                           if (data.status === 'conflict') {
                               document.body.insertAdjacentHTML('beforeend', data.modal_html);
                           } else if (data.status === 'success') {
+                              
+                          
+                          // this is for the dataLayer event tracking (Google Analytics)
+                              var deviceRef = formData.get("device_ref") || "";
+                              var variantId = formData.get("variant_id") || "";
+                              var color = formData.get("color") || "";
+                              var quantity = parseInt(formData.get("quantity") || "1", 10);
+
+                              var variants = window.__productVariants || [];
+                              var v = variants.find(function (x) { return String(x.id) === String(variantId); }) || variants[0] || null;
+                              var price = v ? parseFloat(v.price || 0) : 0;
+
+                              window.dataLayer = window.dataLayer || [];
+                              window.dataLayer.push({ ecommerce: null });
+                              window.dataLayer.push({
+                                event: "add_to_cart",
+                                ecommerce: {
+                                  currency: "BDT",
+                                  value: price * quantity,
+                                  items: [{
+                                    item_id: deviceRef,
+                                    item_name: "{{ device.brand|escapejs }} {{ device.model_name|escapejs }}",
+                                    item_brand: "{{ device.brand|escapejs }}",
+                                    item_category: "{{ device.device_type.name|escapejs }}",
+                                    item_variant: v ? String(v.storage) : "",
+                                    item_color: color,
+                                    price: price,
+                                    quantity: quantity
+                                  }]
+                                }
+                              });
+
+
+
+
                               if (formData.get('buy_now')) {
                                   window.location.href = '{% url 'cart' %}';
                               } else {
@@ -479,5 +521,42 @@
 
   
 </section>
+
+
+  {% block extra_js %}
+    <script>
+      (function () {
+        window.dataLayer = window.dataLayer || [];
+
+        function getSelectedVariant() {
+          var variants = (window.__productVariants || []);
+          var selectedStorage = (window.__selectedStorage || "");
+          var v = variants.find(function (x) { return String(x.storage) === String(selectedStorage); });
+          return v || variants[0] || null;
+        }
+
+        var variant = getSelectedVariant();
+        var price = variant ? parseFloat(variant.price || 0) : 0;
+
+        window.dataLayer.push({ ecommerce: null });
+        window.dataLayer.push({
+          event: "view_item",
+          ecommerce: {
+            currency: "BDT",
+            value: price,
+            items: [{
+              item_id: "{{ device.device_ref|escapejs }}",
+              item_name: "{{ device.brand|escapejs }} {{ device.model_name|escapejs }}",
+              item_brand: "{{ device.brand|escapejs }}",
+              item_category: "{{ device.device_type.name|escapejs }}",
+              item_variant: variant ? String(variant.storage) : "",
+              price: price,
+              quantity: 1
+            }]
+          }
+        });
+      })();
+    </script>
+  {% endblock %}
 
 {% endblock content %}

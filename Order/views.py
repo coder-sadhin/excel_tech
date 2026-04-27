@@ -849,3 +849,20 @@ def download_invoice_pdf(request, order_ref):
     
     return response
 
+
+
+class OrderConfirmationView(View):
+    template_name = 'order/confirmation.html'
+
+    def get(self, request, order_ref, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect('login')
+
+        order = get_object_or_404(Order, order_ref=order_ref, user=request.user)
+        order_items = order.items.select_related('variant').all()
+
+        return render(request, self.template_name, {
+            'order_ref': order_ref,
+            'order': order,
+            'order_items': order_items,
+        })
