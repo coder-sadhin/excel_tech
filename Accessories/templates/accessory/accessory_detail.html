@@ -133,6 +133,31 @@
         // Set default model
         const firstModel = document.querySelector('.model-btn')?.dataset?.model;
         if (firstModel) this.selectedModel = firstModel;
+
+
+        window.__accColorStocks = this.colorStocks;
+
+        window.dataLayer = window.dataLayer || [];
+        const price = this.getVariantPrice();
+
+        window.dataLayer.push({ ecommerce: null });
+        window.dataLayer.push({
+          event: "view_item",
+          ecommerce: {
+            currency: "BDT",
+            value: price,
+            items: [{
+              item_id: "{{ accessory.device_ref|escapejs }}",
+              item_name: "{{ accessory.name|escapejs }}",
+              item_brand: "{{ accessory.brand|default:''|escapejs }}",
+              item_category: "{{ accessory.device_type.name|escapejs }}",
+              item_variant: this.selectedModel ? String(this.selectedModel) : "",
+              item_color: this.selectedColor ? String(this.selectedColor) : "",
+              price: price,
+              quantity: 1
+            }]
+          }
+        });
     },
 
     updateImage() {
@@ -152,29 +177,7 @@
         return found ? Number(found.price) : 0;
     }
 
-    window.__accColorStocks = this.colorStocks;
-
-    window.dataLayer = window.dataLayer || [];
-    const price = this.getVariantPrice();
-
-    window.dataLayer.push({ ecommerce: null });
-    window.dataLayer.push({
-      event: "view_item",
-      ecommerce: {
-        currency: "BDT",
-        value: price,
-        items: [{
-          item_id: "{{ accessory.device_ref|escapejs }}",
-          item_name: "{{ accessory.name|escapejs }}",
-          item_brand: "{{ accessory.brand|default:''|escapejs }}",
-          item_category: "{{ accessory.device_type.name|escapejs }}",
-          item_variant: this.selectedModel ? String(this.selectedModel) : "",
-          item_color: this.selectedColor ? String(this.selectedColor) : "",
-          price: price,
-          quantity: 1
-        }]
-      }
-    });
+    
 }"
 >
 

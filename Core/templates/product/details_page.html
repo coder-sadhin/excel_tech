@@ -183,6 +183,15 @@
                 this.switching = false;
             }, 150);
         });
+
+        window.__productVariants = this.variants;
+        window.__selectedStorage = this.selectedStorage;
+
+        this.$watch('selectedStorage', (newStorage) => {
+          window.__selectedStorage = newStorage;
+        });
+
+
     },
 
     
@@ -202,9 +211,6 @@
         const colorStock = variant?.colors.find(c => c.name === color);
         return colorStock?.stock || 0;
     },
-
-    window.__productVariants = this.variants;
-    window.__selectedStorage = this.selectedStorage;
 
 }">
 
