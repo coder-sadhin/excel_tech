@@ -324,10 +324,10 @@
                               
                           
                           // this is for the dataLayer event tracking (Google Analytics)
-                              var deviceRef = formData.get("device_ref") || "";
-                              var variantId = formData.get("variant_id") || "";
-                              var color = formData.get("color") || "";
-                              var quantity = parseInt(formData.get("quantity") || "1", 10);
+                              var deviceRef = formData.get('device_ref') || '';
+                              var variantId = formData.get('variant_id') || '';
+                              var color = formData.get('color') || '';
+                              var quantity = parseInt(formData.get('quantity') || '1', 10);
 
                               var variants = window.__productVariants || [];
                               var v = variants.find(function (x) { return String(x.id) === String(variantId); }) || variants[0] || null;
@@ -336,16 +336,16 @@
                               window.dataLayer = window.dataLayer || [];
                               window.dataLayer.push({ ecommerce: null });
                               window.dataLayer.push({
-                                event: "add_to_cart",
+                                event: 'add_to_cart',
                                 ecommerce: {
-                                  currency: "BDT",
+                                  currency: 'BDT',
                                   value: price * quantity,
                                   items: [{
                                     item_id: deviceRef,
-                                    item_name: "{{ device.brand|escapejs }} {{ device.model_name|escapejs }}",
-                                    item_brand: "{{ device.brand|escapejs }}",
-                                    item_category: "{{ device.device_type.name|escapejs }}",
-                                    item_variant: v ? String(v.storage) : "",
+                                    item_name: '{{ device.brand|escapejs }} {{ device.model_name|escapejs }}',
+                                    item_brand: '{{ device.brand|escapejs }}',
+                                    item_category: '{{ device.device_type.name|escapejs }}',
+                                    item_variant: v ? String(v.storage) : '',
                                     item_color: color,
                                     price: price,
                                     quantity: quantity
