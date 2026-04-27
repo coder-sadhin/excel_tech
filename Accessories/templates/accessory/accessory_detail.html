@@ -159,7 +159,7 @@
           }
         });
 
-        
+
     },
 
     updateImage() {
@@ -336,14 +336,14 @@
                           // add data layer event for add_to_cart
                           window.dataLayer = window.dataLayer || [];
 
-                          var itemId = "{{ accessory.device_ref|escapejs }}";
-                          var itemName = "{{ accessory.name|escapejs }}";
-                          var itemBrand = "{{ accessory.brand|default:''|escapejs }}";
-                          var itemCategory = "{{ accessory.device_type.name|escapejs }}";
+                          var itemId = '{{ accessory.device_ref|escapejs }}';
+                          var itemName = '{{ accessory.name|escapejs }}';
+                          var itemBrand = '{{ accessory.brand|default:''|escapejs }}';
+                          var itemCategory = '{{ accessory.device_type.name|escapejs }}';
 
-                          var color = formData.get("color") || "";
-                          var model = formData.get("a_model") || "";
-                          var qty = parseInt(formData.get("quantity") || "1", 10);
+                          var color = formData.get('color') || '';
+                          var model = formData.get('a_model') || '';
+                          var qty = parseInt(formData.get('quantity') || '1', 10);
 
                           var stocks = window.__accColorStocks || [];
                           var found = stocks.find(function (cs) { return String(cs.color) === String(color); });
@@ -351,9 +351,9 @@
 
                           window.dataLayer.push({ ecommerce: null });
                           window.dataLayer.push({
-                            event: "add_to_cart",
+                            event: 'add_to_cart',
                             ecommerce: {
-                              currency: "BDT",
+                              currency: 'BDT',
                               value: price * qty,
                               items: [{
                                 item_id: itemId,
