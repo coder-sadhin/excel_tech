@@ -206,11 +206,11 @@
                     x-transition:enter-start="opacity-0 transform scale-95"
                     x-transition:enter-end="opacity-100 transform scale-100"
                     :class="viewMode === 'grid' ? 'product-card-grid' : 'product-card-list'"
-                    class="bg-white rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 group"
+                    class="bg-white rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 group flex flex-col h-full"
                     aria-label="View details for {{ product.name }}"
                 >
                     <template x-if="viewMode === 'grid'">
-                        <div>
+                        <div class="flex flex-col h-full">
                             <!-- Grid View -->
                             <div class="relative  overflow-hidden">
 
@@ -235,7 +235,7 @@
                                     </span>
                                 </div>
                             </div>
-                            <div class="p-2 xs:p-3 sm:p-4 lg:p-6">
+                            <div class="p-2 xs:p-3 sm:p-4 lg:p-6 flex flex-col flex-grow">
                                 <h3 class="product-title text-sm sm:text-base font-semibold mb-2 text-gray-800 group-hover:text-orange-500 transition-colors duration-300 line-clamp-2 w-full" 
                                     data-full-text="{% if product.type == 'device' %}{{ product.brand }} {{ product.name }}{% else %}{{ product.name }}{% endif %}"
                                     title="{% if product.type == 'device' %}{{ product.brand }} {{ product.name }}{% else %}{{ product.name }}{% endif %}">
@@ -280,18 +280,15 @@
                                         </span>
                                     {% endif %}
                                 </div>
-                                <a 
-                                    href="{{ product.detail_url }}" 
-                                    aria-label="View details for {{ product.name }}"
-
-                                    class="block w-full text-center bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-2 rounded-lg hover:from-orange-600 hover:to-red-600 transition-all duration-300 font-semibold text-xs sm:text-sm shadow-lg hover:shadow-xl transform hover:-translate-y-1 min-h-[40px] flex items-center justify-center"
+                                <div 
+                                    class="mt-auto block w-full text-center bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-2 rounded-lg hover:from-orange-600 hover:to-red-600 transition-all duration-300 font-semibold text-xs sm:text-sm shadow-lg hover:shadow-xl transform hover:-translate-y-1 min-h-[40px] flex items-center justify-center"
                                 >
                                     <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" 
                                             d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                                     </svg>
                                     Buy Now
-                                </a>
+                                </div>
                             </div>
                         </div>
                     </template>
